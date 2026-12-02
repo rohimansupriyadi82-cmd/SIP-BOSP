@@ -238,7 +238,7 @@ details.sp-card>summary::-webkit-details-marker{display:none}
 details.sp-card>summary:after{content:"▾";float:right}details.sp-card[open]>summary:after{content:"▴"}
 #si_cls select{padding:4px 6px;border:1px solid #c9d8f2;border-radius:8px;font-size:12px;font-family:inherit}
 .si-pg{background:#fff;color:#000;max-width:800px;margin:16px auto;padding:22px 30px;box-shadow:0 8px 26px #0b3d9122;border-radius:6px;font-family:Tahoma,Arial,sans-serif;font-size:11pt;line-height:1.35}
-.si-kop{margin-bottom:10px;border-bottom:3px double #000;padding-bottom:6px;position:relative}
+.si-kop{margin-bottom:10px;position:relative}.si-kop.si-kn{border-bottom:3px double #000;padding-bottom:6px}
 .si-kop>img{width:100%;display:block}.si-kn{text-align:center;min-height:30px}.si-kn .si-logo{position:absolute;left:0;top:0;height:78px;max-width:100px;object-fit:contain}
 .si-kt{padding:0 0 0 0}.si-kn .si-logo~.si-kt{padding:0 0 0 100px}.si-k:empty{display:none}
 .si-k0{font-weight:700;font-size:12pt}.si-k1{font-weight:700;font-size:14pt}.si-k2{font-weight:700;font-size:16pt}.si-k3{font-weight:700;font-size:11pt}.si-k4{font-size:9.5pt}.si-k5{font-size:9.5pt}
@@ -257,6 +257,11 @@ details.sp-card>summary:after{content:"▾";float:right}details.sp-card[open]>su
 .si-x{border:0;background:#fde2e2;color:#c00;border-radius:6px;cursor:pointer;font-size:11px;padding:2px 6px}
 .si-sg{margin-top:14px;text-align:center;page-break-inside:avoid}.si-sd{font-weight:700;margin-bottom:4px}.si-sr{display:flex;justify-content:space-around;gap:20px}.si-sr>div{min-width:200px}.si-sp{height:62px}
 .si-ttl2{text-align:center;font-weight:700;font-size:11pt;margin:0 0 8px}
+.si-sg2{margin-top:16px;text-align:center;page-break-inside:avoid}.si-sg2 .si-sd{font-size:12pt;margin-bottom:6px}
+.si-s2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0;width:440px;max-width:100%;margin:0 auto;align-items:start}.si-s2 .si-sc{text-align:center}
+.si-mt{text-align:center;font-style:italic;font-size:8pt;color:#333;height:116px;width:3cm;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.si-s2n .si-sc b{font-size:11.5pt}.si-nip{font-size:11.5pt;margin-top:1px;letter-spacing:.2px}
+@media print{.si-mt{height:106px;width:3cm}}
 .si-ei{width:100%;padding:5px 7px;border:1px solid #c9d8f2;border-radius:8px;font-family:inherit;font-size:12px;background:#fbfdff}
 .si-ei:focus{outline:2px solid #f5a300;background:#fffbe6}
 .si-edt td,.si-edt th{vertical-align:top}.si-bd{font-size:10px;padding:1px 6px;border-radius:8px;background:#e6f7ec;color:#17803d;white-space:nowrap}.si-bd.m{background:#fff0cf;color:#a16100}
@@ -433,8 +438,9 @@ header{padding-top:8px;padding-bottom:8px}
 <section id="v-si" class="hide"><div class="vt"><i>🏦</i><div><h2>Cetak SI (Standing Instruction)</h2><p>SI Non Tunai, SI Tunai &amp; SI Pajak otomatis dari file RKAS per triwulan — semua isian bisa diedit sebelum dicetak</p></div></div>
   <div class="tools">
     <div><label>TRIWULAN</label><select id="si_tw" onchange="siTwChg()"><option value="1">Triwulan 1 (Jan-Mar)</option><option value="2">Triwulan 2 (Apr-Jun)</option><option value="3">Triwulan 3 (Jul-Sep)</option><option value="4">Triwulan 4 (Okt-Des)</option></select></div>
-    <div><label>TAMPILKAN / CETAK</label><select id="si_jenis" onchange="siRender()"><option value="all">Semua (Non Tunai, Tunai, Pajak)</option><option value="nt">SI Non Tunai</option><option value="t">SI Tunai</option><option value="pj">SI Pajak</option></select></div>
-    <div class="bg"><button class="btn y" onclick="siRebuild()">↻ Susun Ulang dari RKAS</button><button class="btn" onclick="siOpenEd()">✏ Edit Data SI</button><button class="btn g" onclick="siExport()">📗 Export Excel</button><button class="btn" onclick="window.print()">🖨 CETAK</button></div>
+    <div><label>TAMPILKAN / CETAK</label><select id="si_jenis" onchange="siJenisChg()"><option value="all">Semua (Non Tunai, Tunai, Pajak)</option><option value="nt">SI Non Tunai</option><option value="t">SI Tunai</option><option value="pj">SI Pajak</option></select></div>
+    <div><label>SAVE PDF — PILIH JENIS SI</label><select id="si_pdf"><option value="nt">SI Non Tunai</option><option value="t">SI Tunai</option><option value="pj">SI Pajak</option></select></div>
+    <div class="bg"><button class="btn y" onclick="siRebuild()">↻ Susun Ulang dari RKAS</button><button class="btn" onclick="siOpenEd()">✏ Edit Data SI</button><button class="btn g" onclick="siExport()">📗 Export Excel</button><button class="btn r" onclick="siPdf()">📄 SAVE PDF</button><button class="btn" onclick="siPrint()">🖨 CETAK</button></div>
   </div>
   <div class="sp-info" id="si_info"></div>
   <div class="stats" id="si_stats"></div>
@@ -454,8 +460,10 @@ header{padding-top:8px;padding-bottom:8px}
     </div></div>
     <div id="si_ks" class="wide hide"><label>UNGGAH KOP SEKOLAH / LEMBAGA (SUDAH JADI, PNG/JPG)</label><button class="btn y" style="padding:7px 12px" onclick="$('si_kf').click()">⬆ Unggah Gambar Kop</button><input type="file" id="si_kf" class="hide" accept="image/png,image/jpeg" onchange="siUpKop(this)"><div id="si_kp" style="margin-top:6px"></div></div>
     <h4>Kepala Sekolah &amp; Bendahara</h4>
-    <div><label>NAMA KEPALA SEKOLAH</label><input data-k="ksN" oninput="siBind(this)"></div><div><label>NIK KEPALA SEKOLAH</label><input data-k="ksNik" oninput="siBind(this)" inputmode="numeric"></div>
-    <div><label>NAMA BENDAHARA</label><input data-k="bdN" oninput="siBind(this)"></div><div><label>NIK BENDAHARA</label><input data-k="bdNik" oninput="siBind(this)" inputmode="numeric"></div>
+    <div><label>NAMA KEPALA SEKOLAH</label><input data-k="ksN" oninput="siBind(this)"></div><div><label>NIP KEPALA SEKOLAH (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="ksNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="196806042006042004"></div>
+    <div><label>NIK KEPALA SEKOLAH</label><input data-k="ksNik" oninput="siBind(this)" inputmode="numeric"></div><div></div>
+    <div><label>NAMA BENDAHARA</label><input data-k="bdN" oninput="siBind(this)"></div><div><label>NIP BENDAHARA (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="bdNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="198001062014092021"></div>
+    <div><label>NIK BENDAHARA</label><input data-k="bdNik" oninput="siBind(this)" inputmode="numeric"></div><div></div>
     <h4>Rekening &amp; Surat</h4>
     <div><label>ATAS NAMA REKENING</label><input data-k="rekAn" oninput="siBind(this)"></div><div><label>NO. REKENING</label><input data-k="rekNo" oninput="siBind(this)" inputmode="numeric"></div>
     <div><label>BANK TUJUAN SURAT (KEPADA YTH.)</label><input data-k="bankTujuan" oninput="siBind(this)"></div><div><label>NAMA BANK PENERIMA (DEFAULT)</label><input data-k="bankDef" oninput="siBind(this)"></div>
@@ -1263,13 +1271,15 @@ function siInit(){if(!siIn){siIn=true;try{const d=JSON.parse(localStorage.getIte
  if(!siS.thn&&rkMeta&&rkMeta.thn)siS.thn=rkMeta.thn;
  try{siGuruSync(true)}catch(e){}
  $('si_tw').value=siTw;siPanel();siRender()}
-function siPanel(){document.querySelectorAll('#si_sch [data-k]').forEach(e=>{const v=siGet(e.dataset.k);e.value=v==null?'':v});
+const siNipC=v=>String(v==null?'':v).replace(/^\s*NIP\s*:?/i,'').replace(/\D/g,'');
+function siPanel(){siS.ksNip=siNipC(siS.ksNip);siS.bdNip=siNipC(siS.bdNip);document.querySelectorAll('#si_sch [data-k]').forEach(e=>{const v=siGet(e.dataset.k);e.value=v==null?'':v});
  siKopUi()}
 function siKopUi(){const sw=siS.tipe==='swasta';$('si_kn').classList.toggle('hide',sw);$('si_ks').classList.toggle('hide',!sw);
  $('si_kp').innerHTML=siS.kop?'<img src="'+siS.kop+'" style="max-width:100%;max-height:120px;border:1px solid #c9d8f2;border-radius:8px"> <button class="btn r" style="padding:4px 10px;font-size:12px" onclick="siDelKop()">✖ Hapus</button>':'<small style="color:#5a6f99">Belum ada gambar kop</small>';
  $('si_lp').innerHTML=siS.logo?'<img src="'+siS.logo+'" style="max-height:60px;vertical-align:middle"> <button class="btn r" style="padding:4px 10px;font-size:12px" onclick="siDelLogo()">✖ Hapus</button>':'<small style="color:#5a6f99">Opsional</small>'}
 function siBind(el){const k=el.dataset.k;let v;
  if(el.matches('input,select')){v=el.type==='number'?(parseFloat(el.value)||0):el.value}else v=el.innerText.replace(/\n+/g,' ');
+ if(k==='ksNip'||k==='bdNip'){v=siNipC(v);if(el.matches('input')&&el.value!==v)el.value=v}
  siSetV(k,v);
  if(k==='tgl'||k==='kota'){siS.tglTxt=siTglTxt()}
  document.querySelectorAll('[data-k="'+k+'"],[data-k="tglTxt"]').forEach(e=>{if(e===el)return;const kk=e.dataset.k,vv=siGet(kk);if(e.matches('input,select'))e.value=vv==null?'':vv;else e.textContent=vv==null?'':vv});
@@ -1382,7 +1392,10 @@ function siHead(j){const D=siDt();return siKop()+'<div class="si-ttl">STANDING I
  '<table class="si-o"><tr><td class="l">Nama</td><td>: '+siCe('ksN')+'</td></tr><tr><td class="l">NIK</td><td>: '+siCe('ksNik')+'</td></tr><tr><td class="l">Nama</td><td>: '+siCe('bdN')+'</td></tr><tr><td class="l">NIK</td><td>: '+siCe('bdNik')+'</td></tr>'+
  '<tr><td class="l">Atas Nama Rekening</td><td>: '+siCe('rekAn')+'</td></tr><tr><td class="l">No. Rekening</td><td>: '+siCe('rekNo')+'</td></tr></table>'}
 function siFoot(j){return '<div class="si-p" style="margin-top:12px">'+(j==='t'?'Demikian Standing Instruction kami buat untuk dipergunakan sebagaimana mestinya dan akibat apapun yang mungkin timbul dari pelaksanaan penarikan tunai berdasarkan Standing Instruction ini menjadi tanggung jawab kami.':'Demikian Standing Instruction kami buat untuk dipergunakan sebagaimana mestinya dan akibat apapun yang mungkin timbul dari pelaksanaan pemindahbukuan dan transfer berdasarkan Standing Instruction ini menjadi tanggung jawab kami.')+'</div>'+
- '<div class="si-sg"><div class="si-sd">'+siCe('sd')+'</div><div class="si-sr"><div><div>Kepala Sekolah/Ketua Penyelenggara</div><div class="si-sp"></div><b><u data-k="ksN">'+esc(siS.ksN)+'</u></b></div><div><div>Bendahara</div><div class="si-sp"></div><b><u data-k="bdN">'+esc(siS.bdN)+'</u></b></div></div></div>'}
+ '<div class="si-sg2"><div class="si-sd">'+siCe('sd')+'</div>'+
+ '<div class="si-s2"><div class="si-sc">Kepala Sekolah/<br>Ketua Penyelenggara</div><div class="si-sc">Bendahara</div></div>'+
+ '<div class="si-mt">Materai 10.000</div>'+
+ '<div class="si-s2 si-s2n"><div class="si-sc"><b><u data-k="ksN">'+esc(siS.ksN)+'</u></b><div class="si-nip">NIP <span data-k="ksNip">'+esc(siNipC(siS.ksNip))+'</span></div></div><div class="si-sc"><b><u data-k="bdN">'+esc(siS.bdN)+'</u></b><div class="si-nip">NIP <span data-k="bdNip">'+esc(siNipC(siS.bdNip))+'</span></div></div></div></div>'}
 
 const siNI=(j,i,f,v)=>'<input class="si-n" inputmode="numeric" data-j="'+j+'" data-i="'+i+'" data-f="'+f+'" value="'+(v?rp(v):'')+'" oninput="siCell(this)" onchange="this.value=this.value?rp(siNum(this.value)):\'\'">';
 const siTI=(j,i,f,v,id)=>'<span class="si-ce" contenteditable="true" '+(id?'id="'+id+'" ':'')+'data-j="'+j+'" data-i="'+i+'" data-f="'+f+'" oninput="siCell(this)">'+esc(v)+'</span>';
@@ -1404,6 +1417,13 @@ function siPage(j){const D=siDt(),R=D[j],emp=n=>'<tr class="si-np"><td colspan="
  h+='<div class="si-p" style="margin-top:8px"><b>Terbilang :</b> <i id="si_tbt_'+j+'">'+siTb(tot)+'</i></div>';
  h+='<div class="si-np" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" style="padding:6px 12px;font-size:12px" onclick="siRowAdd(\''+j+'\')">＋ Tambah Baris</button>'+(j==='nt'?'<button class="btn" style="padding:6px 12px;font-size:12px" onclick="siMerge()">⇲ Gabungkan baris dengan rekening sama</button>':'')+'</div>';
  return h+siFoot(j)+'</div>'}
+function siFname(j){const nm=String(siS.sd||siS.k[2]||'Sekolah').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();return (j==='all'?'SI Semua':(SI_JN[j]||'SI'))+'_'+nm}
+let siOldT=null;
+function siJenisChg(){const v=$('si_jenis').value;if(v!=='all'&&$('si_pdf'))$('si_pdf').value=v;siRender()}
+function siPrint(){const j=$('si_jenis').value,t=siFname(j);siOldT=document.title;document.title=t;try{if(window.top!==window)window.top.document.title=t}catch(e){}
+ setTimeout(()=>window.print(),150)}
+function siPdf(){const j=$('si_pdf').value;$('si_jenis').value=j;siRender();toast('Menyimpan '+SI_JN[j]+' — pada jendela cetak pilih "Simpan sebagai PDF". Nama file: '+siFname(j)+'.pdf');siPrint()}
+window.addEventListener('afterprint',()=>{if(siOldT!==null){document.title=siOldT;try{if(window.top!==window)window.top.document.title=siOldT}catch(e){}siOldT=null}});
 function siDoc(){const jn=$('si_jenis').value,L=jn==='all'?['nt','t','pj']:[jn];$('si_doc').innerHTML=L.map(siPage).join('')}
 function siRender(){siDoc();
  $('si_info').innerHTML='🏦 <b>'+esc(siS.sd||'Sekolah')+'</b> &nbsp;•&nbsp; Triwulan '+siTw+' Tahun Anggaran '+esc(siS.thn||'-')+' &nbsp;•&nbsp; '+(rkRows.length?'Sumber: RKAS terimpor':'<span class="sp-bad">RKAS belum diimpor — menu Import RKAS Triwulan</span>');
@@ -1481,7 +1501,7 @@ async function siExport(){if(!window.ExcelJS)return toast('Library Excel belum t
  const D=siDt(),jn=$('si_jenis').value,L=jn==='all'?['nt','t','pj']:[jn];
  try{const wb=new ExcelJS.Workbook();wb.creator='Aplikasi BOSP';wb.calcProperties={fullCalcOnLoad:true};const F='Tahoma',B={style:'thin'},BD={top:B,left:B,bottom:B,right:B},NF='#,##0';
  const dw=wb.addWorksheet('Data');dw.getColumn(1).width=26;dw.getColumn(2).width=46;
- const dv=[['Tanggal SI',siS.tglTxt],['Nomor Surat',siS.nomor],['Nama Kepala Sekolah',siS.ksN],['NIK Kepala Sekolah',siS.ksNik],['Nama Bendahara',siS.bdN],['NIK Bendahara',siS.bdNik],['Atas Nama Rekening',siS.rekAn],['No Rekening',siS.rekNo],['Nama Sekolah',siS.sd],['Bank Tujuan',siS.bankTujuan]];
+ const dv=[['Tanggal SI',siS.tglTxt],['Nomor Surat',siS.nomor],['Nama Kepala Sekolah',siS.ksN],['NIK Kepala Sekolah',siS.ksNik],['Nama Bendahara',siS.bdN],['NIK Bendahara',siS.bdNik],['Atas Nama Rekening',siS.rekAn],['No Rekening',siS.rekNo],['Nama Sekolah',siS.sd],['Bank Tujuan',siS.bankTujuan],['NIP Kepala Sekolah',siNipC(siS.ksNip)],['NIP Bendahara',siNipC(siS.bdNip)]];
  dv.forEach((r,i)=>{dw.getCell(i+1,1).value=r[0];dw.getCell(i+1,1).font={name:F,bold:true,size:10};const c=dw.getCell(i+1,2);c.value=String(r[1]==null?'':r[1]);c.numFmt='@';c.font={name:F,size:10}});
  let img=null;if(siS.tipe==='swasta'&&siS.kop)img=wb.addImage({base64:siS.kop,extension:'jpeg'});
  const W=[5,28,22,8,16,13,28],NC=7;
@@ -1513,8 +1533,10 @@ async function siExport(){if(!window.ExcelJS)return toast('Library Excel belum t
   cell(r,1,'Terbilang',{font:{bold:true}});mg(r,3,r,NC);cell(r,3,siTb(tot),{font:{italic:true}});r+=2;
   mg(r,1,r+1,NC);cell(r,1,j==='t'?'Demikian Standing Instruction kami buat untuk dipergunakan sebagaimana mestinya dan akibat apapun yang mungkin timbul dari pelaksanaan penarikan tunai berdasarkan Standing Instruction ini menjadi tanggung jawab kami.':'Demikian Standing Instruction kami buat untuk dipergunakan sebagaimana mestinya dan akibat apapun yang mungkin timbul dari pelaksanaan pemindahbukuan dan transfer berdasarkan Standing Instruction ini menjadi tanggung jawab kami.',{al:{wrapText:true,vertical:'top'}});ws.getRow(r).height=24;ws.getRow(r+1).height=24;r+=3;
   mg(r,1,r,NC);cell(r,1,{formula:'Data!B9',result:siS.sd},{font:{bold:true},al:{horizontal:'center'}});r++;
-  mg(r,2,r,3);mg(r,5,r,7);cell(r,2,'Kepala Sekolah/Ketua Penyelenggara',{al:{horizontal:'center'}});cell(r,5,'Bendahara',{al:{horizontal:'center'}});r+=5;
-  mg(r,2,r,3);mg(r,5,r,7);cell(r,2,{formula:'Data!B3',result:siS.ksN},{font:{bold:true,underline:true},al:{horizontal:'center'}});cell(r,5,{formula:'Data!B5',result:siS.bdN},{font:{bold:true,underline:true},al:{horizontal:'center'}})});
+  mg(r,2,r+1,3);mg(r,5,r+1,7);cell(r,2,'Kepala Sekolah/\nKetua Penyelenggara',{al:{horizontal:'center',vertical:'top',wrapText:true}});cell(r,5,'Bendahara',{al:{horizontal:'center',vertical:'top'}});r+=2;
+  mg(r,1,r+1,NC);cell(r,1,'Materai 10.000',{font:{italic:true,size:8},al:{horizontal:'center',vertical:'middle'}});r+=3;
+  mg(r,2,r,3);mg(r,5,r,7);cell(r,2,{formula:'Data!B3',result:siS.ksN},{font:{bold:true,underline:true},al:{horizontal:'center'}});cell(r,5,{formula:'Data!B5',result:siS.bdN},{font:{bold:true,underline:true},al:{horizontal:'center'}});r++;
+  mg(r,2,r,3);mg(r,5,r,7);cell(r,2,{formula:'"NIP "&Data!B11',result:'NIP '+siNipC(siS.ksNip)},{al:{horizontal:'center'}});cell(r,5,{formula:'"NIP "&Data!B12',result:'NIP '+siNipC(siS.bdNip)},{al:{horizontal:'center'}})});
  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  a.download='SI_TW'+siTw+'_'+(siS.sd||'sekolah').replace(/[^\w]+/g,'_')+'_'+(siS.thn||'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('File Excel SI berhasil dibuat')}
  catch(e){toast('Gagal membuat Excel: '+(e.message||e))}}

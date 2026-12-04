@@ -57,7 +57,9 @@ function remoteCall(fn,a,t){t=t||0;const used=akGet();
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a,key:used}),redirect:'follow'})
  .then(r=>{if(!r.ok)throw new Error('Server '+r.status);return r.json()})
  .then(j=>{if(j.ok)return j.result;
-  if(j.code==='AUTH')throw new Error('Server masih meminta kode akses — tempel Code.gs terbaru lalu Deploy > Kelola deployment > Versi baru');
+  if(j.code==='AUTH'){try{sessionStorage.removeItem(AK)}catch(e){}
+   if(t>=3)throw new Error('Kode akses salah. Muat ulang halaman lalu coba lagi.');
+   return akAsk().then(k=>{if(!k)throw new Error('Kode akses diperlukan untuk mengambil data dari server');akSet(k);return remoteCall(fn,a,t+1)})}
   throw new Error(j.error||'Permintaan gagal')})}
 let busy=0;
 /* Server hanya dibaca (getSummary/getLembaga/getAbsen/getBku). Semua perubahan data disimpan di browser perangkat ini. */

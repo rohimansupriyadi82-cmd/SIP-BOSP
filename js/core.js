@@ -90,7 +90,7 @@ const g=(fn,...a)=>{
   const L=[];(s.lembaga||[]).forEach(l=>{const o=LO.data[l.npsn];if(o&&o.del)return;L.push(o?{npsn:l.npsn,nama:o.lembaga||l.nama,orang:o.rows.length,total:lTot(o.rows)}:l)});
   Object.keys(LO.data).forEach(z=>{const o=LO.data[z];if(o.del||L.some(l=>l.npsn===z))return;L.push({npsn:z,nama:o.lembaga,orang:o.rows.length,total:lTot(o.rows)})});
   const p=L.reduce((t,l)=>t+l.orang,0);return{spj:L.length,absen:p,kwitansi:p,lembaga:L}});
- if(fn==='getLembaga')return srvC('getLembaga',a,CC.lem,n).catch(()=>null).then(s=>lemMerge(n,s));
+ if(fn==='getLembaga'){let fail=false;return srvC('getLembaga',a,CC.lem,n).catch(()=>{fail=true;return null}).then(s=>{const r=lemMerge(n,s);if(fail&&!r.rows.length)r.srvErr=1;return r})}
  if(fn==='getAbsen'){const k=n+'|'+a[1];if(LO.abs[k])return Promise.resolve(cl(LO.abs[k]));return srvC('getAbsen',a,CC.abs,k).catch(()=>({}))}
  if(fn==='saveLembaga'){const l=rowsN(a[2]);LO.data[n]=l.length?{lembaga:T(a[1]),rows:l}:{lembaga:'',rows:[],del:true};loSave();return Promise.resolve(true)}
  if(fn==='saveSet'){LO.set[n]=cl(a[1])||{};loSave();return Promise.resolve(true)}
@@ -466,7 +466,7 @@ function imp(inp){const f=inp.files[0];if(!f)return;if(!window.XLSX){inp.value='
   const list=rows.map(x=>({npsn:v(x,'npsn'),lembaga:mode(by[v(x,'npsn')].map(y=>tidy(v(y,'lembaga')))),nama:tidy(v(x,'nama')),jabatan:tidy(v(x,'jabatan'))||'Guru',satuan:num(v(x,'honor')),bank:v(x,'bank').toUpperCase(),norek:v(x,'norek').replace(/\s/g,'')}));
   g('importRows',list,meta).then(n=>{toast(n+' lembaga, '+list.length+' pegawai berhasil diimpor'+(mergedN.size?' (NPSN berbeda dengan nama sekolah sama digabung ke NPSN '+list[0].npsn+')':''));summary();$('npsn').value=list[0].npsn;load()})}catch(e){toast('File tidak bisa dibaca: '+e.message)}inp.value=''};r.readAsArrayBuffer(f)}
 function load(){const n=$('npsn').value.trim();if(!n)return toast('Isi NPSN dahulu');
- g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=($('nsek').value||'').trim().toUpperCase(),s0=r.set||{};cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';toast('NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
+ g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=($('nsek').value||'').trim().toUpperCase(),s0=r.set||{};cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';toast(r.srvErr?'Server tidak dapat dihubungi atau kode akses ditolak — data sekolah belum bisa dimuat. Muat ulang halaman lalu coba lagi.':'NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
   cur={npsn:n,lembaga:r.lembaga,rows:r.rows,libur:Array.isArray(r.set.libur)?{}:(r.set.libur||{}),abs:{},lain:{}};const s=r.set;
   $('kepsek').value=s.kepsek||'';$('bend').value=s.bend||'';if(s.tw)$('tw').value=s.tw;if(s.thn)$('thn').value=s.thn;if(s.bln!=null)$('bln').value=s.bln;if(s.kota)$('kota').value=s.kota;$('pjk').value=s.pjk||0;$('jb').value=s.jb||3;
   $('nsek').value=r.lembaga||'';toast('Dimuat: '+r.lembaga);try{siGuruSync()}catch(e){}loadAbs().then(draw,draw)})}

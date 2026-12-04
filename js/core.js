@@ -80,7 +80,7 @@ const rowsN=l=>(l||[]).map(x=>({nama:String(x.nama||'').trim(),jabatan:String(x.
 const LK='bosp_local_v2';let LO={data:{},set:{},abs:{}};try{LO=Object.assign({data:{},set:{},abs:{}},JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 const loSave=()=>{try{localStorage.setItem(LK,JSON.stringify(LO))}catch(e){toast('Penyimpanan browser penuh / tidak tersedia')}};
 const lTot=r=>(r||[]).reduce((t,x)=>t+(+x.satuan||0),0);
-const srvC=(fn,a,C,k)=>{const f=()=>g0(fn,...a).then(r=>{C[k]=cl(r);ccSave();return r});if(C[k]){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
+const srvC=(fn,a,C,k)=>{const f=()=>g0(fn,...a).then(r=>{C[k]=cl(r);ccSave();return r});if(C[k]&&!(fn==='getLembaga'&&!((C[k].rows||[]).length))){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
 const lemMerge=(n,s)=>{s=cl(s)||{rows:[],lembaga:'',set:{}};const o=LO.data[n],r={rows:s.rows||[],lembaga:s.lembaga||'',set:Object.assign({},s.set||{},LO.set[n]||{})};
  if(o){if(o.del){r.rows=[];r.lembaga=''}else{r.rows=cl(o.rows);r.lembaga=o.lembaga||r.lembaga}}return r};
 const g=(fn,...a)=>{

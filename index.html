@@ -360,6 +360,120 @@ header{padding-top:8px;padding-bottom:8px}
 .bkm-c h3{margin:0 0 4px;font-size:19px}.bkm-c p{margin:0 0 12px;font-size:13px;color:#475a7a;line-height:1.5}
 .bkm-i{background:#eef4ff;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.7;margin-bottom:14px}
 .bkm-c .btn{display:block;width:100%;margin:0 0 9px;text-align:center}
+/* ===== SP3B: Rekap Belanja Triwulan (tab tambahan) ===== */
+.sp3-tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.sp3-tabs button{border:0;border-radius:12px;padding:10px 18px;font:700 13px Poppins,Arial,sans-serif;cursor:pointer;background:#fff;color:#0b3d91;box-shadow:0 4px 12px #0b3d9122}
+.sp3-tabs button.on{background:linear-gradient(#ffd54f,#f5a300);color:#0b2a5b}
+#v-sp3b.rk3on>.tools,#v-sp3b.rk3on>.sp-info,#v-sp3b.rk3on>.stats,#v-sp3b.rk3on>.sp-card{display:none!important}
+#v-sp3b:not(.rk3on)>#sp_rk{display:none}
+#sp_rk .tools{margin-top:0}
+.rk3-b{padding:9px 14px;border-radius:10px;background:#e8f1ff;border:1px solid #b8c9ea;font-weight:700;font-size:13px;color:#0b3d91;white-space:nowrap}
+.rk3-leg{margin-top:10px;font-size:12px;color:#334e86;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rk3-j{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.rk3-j.j0{background:#e3f2fd;color:#0b3d91}.rk3-j.j1{background:#fff3e0;color:#b45f06}.rk3-j.j2{background:#e8f5e9;color:#0c7a35}.rk3-j.jx{background:#eceff4;color:#6b7a99}
+.rk3-chs{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 10px}
+.rk3-g{display:flex;gap:4px;align-items:center;background:#f3f7ff;border:1px solid #dbe6fb;border-radius:12px;padding:4px 6px}
+.rk3-g>b{font-size:11px;color:#5a6f99;padding:0 4px}
+.rk3-ch{border:1px solid #b8c9ea;background:#fff;color:#0b3d91;border-radius:8px;padding:4px 9px;font:600 12px Poppins,Arial,sans-serif;cursor:pointer}
+.rk3-ch.on{background:#1565d8;color:#fff;border-color:#1565d8}
+.rk3-ch.dn:not(.on){background:#e8f5e9;border-color:#2fc36b;color:#0c7a35}
+.rk3-ch:disabled{opacity:.4;cursor:not-allowed}
+.rk3-wrap{padding:16px;overflow:auto}
+.rk3-t{border-collapse:collapse;width:100%;max-width:980px;min-width:660px;margin:0 auto;font-family:Calibri,Carlito,Arial,sans-serif;font-size:17px;color:#000;background:#fff}
+.rk3-t td,.rk3-t th{border:1px solid #000;padding:4px 8px;height:36px}
+.rk3-t td.g{background:#70ad47;font-weight:700}
+.rk3-t th.h{background:#000;color:#f4b183;font-weight:700;text-align:center;font-size:18px}
+.rk3-t td.lb{background:#70ad47;text-align:left;width:30%}
+.rk3-t td.v{text-align:right;background:#fff}
+.rk3-t tr.jm td{background:#70ad47;font-weight:700;text-align:right}
+.rk3-t tr.jm td:first-child{text-align:left}
+.rk3-t tr.tm th{background:#fff;color:#000;font-size:17px}
+.rk3-t tr.tm td{text-align:center;background:#fff}
+.rk3-di input{font:12px Poppins,Arial,sans-serif;padding:2px 4px;border:1px solid #9ab;border-radius:6px;margin-top:4px;max-width:140px}
+.rk3-rs{border:0;background:#fff3e0;border-radius:6px;cursor:pointer;margin-left:4px;padding:2px 6px;font-weight:700}
+@media print{#v-sp3b .rk3-np{display:none!important}.rk3-wrap{padding:0;overflow:visible}.rk3-t{max-width:none;min-width:0;font-size:13pt}.rk3-t th.h{font-size:13pt}#v-sp3b>#sp_rk .sp-card{margin:0}}
+/* ===== SP3B: Dokumen otomatis (SP3B, SPTJM, Realisasi, Buku Kas) dari Rekap Belanja Triwulan ===== */
+#v-sp3b.dkon>.tools,#v-sp3b.dkon>.sp-info,#v-sp3b.dkon>.stats,#v-sp3b.dkon>.sp-card{display:none!important}
+#v-sp3b:not(.dkon)>#sp_dk{display:none}
+#sp_dk .tools{margin-top:12px}
+.dk-sec{font-size:12px;font-weight:700;color:#0b3d91;margin:14px 2px 0}
+.dk-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tb th{background:#f3f7ff;color:#0b3d91;padding:6px 8px;text-align:left;font-size:11px;border-bottom:2px solid #dbe6fb}
+.dk-tb td{padding:5px 8px;border-bottom:1px solid #eef2f9}
+.dk-tb td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-tb tr.t td{font-weight:700;background:#fff8dc}
+.dk-wn{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;background:#fff1f0;color:#a61b1b;border:1px solid #f3b4b0}
+.dk-ok{background:#e8f7ee;color:#116b37;border-color:#b6e3c6}
+.dk-in{background:#eef4ff;color:#0b3d91;border-color:#b8c9ea}
+#dk_doc{overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 0 18px}
+.dk-pg{display:block;width:215mm;margin:14px auto;padding:12mm 15mm 15mm;background:#fff;color:#000;box-shadow:0 10px 30px #0b2a6b30;box-sizing:border-box;font-family:Calibri,Carlito,'Segoe UI',Arial,'Liberation Sans',sans-serif;font-size:11pt;line-height:1.3;text-align:left}
+@media(max-width:900px){.dk-pg{margin:10px 0}}
+.dk-pg table{border-collapse:collapse}
+.dk-pg .ak-kop{margin:0 0 6pt}
+.dk-ttl{text-align:center;font-weight:700;line-height:1.35;margin:6pt 0 10pt}
+.dk-ttl u{text-decoration:underline}
+.dk-ttl .s{font-weight:400}
+.dk-w{display:flex;justify-content:space-between;gap:4px}
+.dk-mn{font-weight:700}
+/* SP3B */
+.dk-box{border:1px solid #000}
+.dk-hd{display:flex;border-bottom:1px solid #000}
+.dk-lg{width:30%;border-right:1px solid #000;display:flex;align-items:center;justify-content:center;padding:3mm}
+.dk-lg img{width:26mm;height:auto;max-height:30mm;object-fit:contain}
+.dk-ht{flex:1;padding:3mm 3mm 2mm 4mm}
+.dk-ht .k1{text-align:center;font-weight:700;font-size:11pt;margin-bottom:2pt}
+.dk-ht .k2{text-align:center;font-weight:700;font-size:12pt;white-space:nowrap;margin-bottom:3pt}
+.dk-mt td{padding:0 0 1pt;vertical-align:top;font-size:11pt}.dk-mt td:first-child{width:30mm}
+.dk-bd{padding:3mm 2mm 4mm;border-bottom:1px solid #000}
+.dk-bd p{margin:3pt 0 14pt;text-align:justify}
+.dk-sr{width:100%;table-layout:fixed}.dk-sr td{padding:1.1pt 0;font-size:11pt}
+.dk-sr td.pf{font-weight:700;padding-left:9mm}.dk-sr td.a{text-align:right;font-variant-numeric:tabular-nums}
+.dk-sr tr.b td{font-weight:700}
+.dk-sg{padding:3mm 2mm 4mm}
+.dk-sgc{margin-left:auto;width:60%;text-align:center}
+.dk-gap{height:22mm}
+/* SPTJM */
+.dk-if{border-collapse:collapse;margin:0 0 9pt}.dk-if td{padding:1pt 0;vertical-align:top}.dk-if td:first-child{width:36mm}.dk-if td:nth-child(2){width:4mm}
+.dk-ps{text-align:justify;margin:0 0 9pt;line-height:1.4}
+.dk-am{width:100%;margin:0 0 9pt}.dk-am td{padding:1.2pt 0}
+.dk-am td.l1{width:52%}.dk-am td.l1.i{padding-left:6mm}.dk-am td.rp{width:8%}.dk-am td.a{width:26%;text-align:right;font-variant-numeric:tabular-nums}
+.dk-am tr.b td{font-weight:700}
+.dk-sgl{margin-left:56%;text-align:left}
+/* Realisasi */
+.dk-rt{width:100%;border:1px solid #000;font-size:10pt}
+.dk-rt th,.dk-rt td{border:1px solid #000;padding:2pt 4pt;vertical-align:middle}
+.dk-rt th{font-weight:400;text-align:center;line-height:1.25;padding:5pt 3pt}
+.dk-rt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dk-rt tr.b td{font-weight:700}
+.dk-rt td.c{text-align:center}
+.dk-rt td.sp{padding-left:10pt}
+/* Buku Kas */
+.dk-bk{width:100%;border:1px solid #000;font-size:10.5pt;margin-top:8pt}
+.dk-bk th,.dk-bk td{border:1px solid #000;padding:2pt 5pt}
+.dk-bk th{background:#d9d9d9;font-weight:700;text-align:center}
+.dk-bk td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dk-bk td.c{text-align:center}
+.dk-bk tr.g td{background:#d9d9d9;font-weight:700}
+.dk-bk td.i{padding-left:12pt}
+.dk-bs{display:flex;justify-content:space-between;margin-top:12pt;font-size:10.5pt}
+.dk-bs>div{width:46%}
+.dk-bs .nm{margin-top:20mm;font-weight:700;text-decoration:underline}
+@media print{
+ #sp_dk{padding:0!important;margin:0!important}
+ #dk_doc{overflow:visible!important;padding:0!important}
+ .dk-pg{width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important}
+ .dk-pg+.dk-pg{break-before:page;page-break-before:always}
+ .dk-pg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== Panduan per menu ===== */
+.pg-guide{margin:10px 0 12px;background:#fff;border:1px solid #cfe0ff;border-radius:12px;box-shadow:0 2px 8px #0b2a6b12}
+.pg-guide>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#0b3d91;font-size:13.5px}
+.pg-b{padding:2px 16px 12px;font-size:13px;line-height:1.55;color:#1f2d4d}
+.pg-b h5{margin:10px 0 4px;font-size:13px;color:#0b3d91}
+.pg-b ol{margin:0 0 4px 18px;padding:0}.pg-b li{margin:3px 0}
+.pg-b .pg-t{margin-top:10px;padding:8px 10px;background:#eef4ff;border-radius:8px;color:#0b3d91}
+@media print{.pg-guide{display:none!important}}
 </style>
 <style id="npsx">
 /* ===== NPSN Guard (masking + unlock) & Honorarium F4 ===== */
@@ -574,8 +688,8 @@ table.t.ht thead{display:table-header-group}
   <div class="nav on" data-v="home" onclick="go('home')"><span class="ni i-home"><svg class="si"><use href="#i-home"/></svg></span><span class="nt">Beranda</span></div>
   <div class="sep"></div>
   <div class="nav" data-v="bku" onclick="go('bku')"><span class="ni i-bku"><svg class="si"><use href="#i-bku"/></svg></span><span class="nt">Cek Pengerjaan BKU</span></div>
-  <div class="nav" data-v="sp3b" onclick="go('sp3b')"><span class="ni i-sp3b"><svg class="si"><use href="#i-sp3b"/></svg></span><span class="nt">Persiapan SP3B</span></div>
   <div class="nav" data-v="rkas" onclick="go('rkas')"><span class="ni i-rkas"><svg class="si"><use href="#i-rkas"/></svg></span><span class="nt">Import RKAS Triwulan</span></div>
+  <div class="nav" data-v="sp3b" onclick="go('sp3b')"><span class="ni i-sp3b"><svg class="si"><use href="#i-sp3b"/></svg></span><span class="nt">Persiapan SP3B</span></div>
   <div class="nav" data-v="si" onclick="go('si')"><span class="ni i-si"><svg class="si"><use href="#i-si"/></svg></span><span class="nt">Cetak SI</span></div>
   <div class="nav" data-v="spj" onclick="go('spj')"><span class="ni i-spj"><svg class="si"><use href="#i-spj"/></svg></span><span class="nt">SPJ Tanda Terima Honor</span></div>
   <div class="nav" data-v="absen" onclick="go('absen')"><span class="ni i-absen"><svg class="si"><use href="#i-absen"/></svg></span><span class="nt">Absen Kehadiran Honor</span></div>
@@ -678,6 +792,7 @@ table.t.ht thead{display:table-header-group}
   <audio id="bk_audio" src="https://assets.mixkit.co/active_storage/sfx/2012/2012-preview.mp3" preload="none"></audio>
 </section>
 <section id="v-sp3b" class="hide"><div class="vt"><i>🧮</i><div><h2>Persiapan SP3B</h2><p>Import BKU (PDF), filter bertingkat tanggal &rarr; kode rekening, nominal terjumlah otomatis</p></div></div>
+  <div class="sp3-tabs rk3-np" id="sp3_tabs"><button class="on" id="sp3_t1" onclick="rk3Tab(0)">📋 Rincian Transaksi</button><button id="sp3_t2" onclick="rk3Tab(1)">🧾 Rekap Belanja (Triwulan)</button><button id="sp3_d0" onclick="dkTab(0)">📄 SP3B</button><button id="sp3_d1" onclick="dkTab(1)">📝 SPTJM</button><button id="sp3_d2" onclick="dkTab(2)">📊 Realisasi</button><button id="sp3_d3" onclick="dkTab(3)">📒 Buku_Kas</button></div>
   <div class="tools">
     <div><label>IMPOR BKU TAHUNAN (.PDF)</label><button class="btn y" onclick="$('sp_f').click()">⬆ Import File PDF</button><input type="file" id="sp_f" class="hide" accept=".pdf,application/pdf" multiple onchange="spImport(this)"></div>
     <div><label>TANGGAL (TAHUN › BULAN › TGL)</label><button class="btn" id="sp_db" onclick="spPop(event)">📅 Semua Tanggal ▾</button></div>
@@ -690,6 +805,8 @@ table.t.ht thead{display:table-header-group}
   <div class="stats" id="sp_stats"></div>
   <div class="bk-card sp-card" id="sp_code"></div>
   <div class="bk-card sp-card" id="sp_doc"></div>
+  <div id="sp_rk"></div>
+  <div id="sp_dk"></div>
 </section>
 <section id="v-rkas" class="hide"><div class="vt"><i>📑</i><div><h2>Import RKAS Triwulan</h2><p>Import PDF Kertas Kerja RKAS per Triwulan, pilih triwulan &amp; uraian belanja/kegiatan, export Excel (F4) berumus</p></div></div>
   <div class="tools">
@@ -1555,7 +1672,9 @@ function spRender(){let S=spStages();spOpt('sp_kk',S.d.map(r=>r.kk),'Semua');S=s
  `</tbody><tfoot><tr><td colspan="6">TOTAL (${S.f.length} baris)</td><td class="n">${rp(sum(S.f,'pm'))}</td><td class="n">${rp(sum(S.f,'pl'))}</td><td></td></tr></tfoot></table></div>`}
 /* --- Filter tanggal gaya Excel --- */
 var spZero=false;const spBlank=r=>!r.kr||r.kr==='(tanpa kode)'||!/\d/.test(r.kr),spTaxRe=/\b(ppn|pph|pph\s*2[123]|pajak|pjk|ntpn|e-?billing|pb\s*1|pasal\s*2[123]|ppn\s*siplah)\b/i,spTaxEx=/kendaraan|stnk|bumi|bangunan|pbb|bermotor/i,
-spTax=r=>spTaxRe.test(r.ur||'')&&!spTaxEx.test(r.ur||''),spTaxOn=false,
+/* Baris "Terima/Setor ..." berisi PPN/PPh/pajak/SIPLah = baris pajak, apa pun kata lain di uraiannya (mis. "...Bangunan dan Ruang"); pengecualian spTaxEx (PBB, STNK, dll.) hanya untuk pembayaran pajak biasa */
+spTaxTS=/^\s*(terima|setor)\b/i,spTaxTS2=/\b(ppn|pph|pajak|pjk)\b|siplah/i,
+spTax=r=>{const u=r.ur||'';return(spTaxTS.test(u)&&spTaxTS2.test(u))||(spTaxRe.test(u)&&!spTaxEx.test(u))},spTaxOn=false,
 spNz=r=>!spBlank(r)&&(spTaxOn||!spTax(r))&&(spZero||r.pm||r.pl),spAD=()=>[...new Set(spRows.filter(spNz).map(r=>r.iso))].sort(),spLab=d=>d.slice(8)+'-'+d.slice(5,7)+'-'+d.slice(0,4),spMn=d=>BLN[+d.slice(5,7)-1];
 function spVis(){const q=spPQ.toLowerCase(),A=spAD();return q?A.filter(d=>(spLab(d)+' '+spMn(d)+' '+d.slice(0,4)).toLowerCase().indexOf(q)>-1):A}
 function spPT(){const V=spVis(),q=!!spPQ,t=$('sp_pt'),sc=t.scrollTop,S=a=>{const n=a.filter(d=>spTmp.has(d)).length;return n?(n===a.length?1:2):0};
@@ -2174,6 +2293,308 @@ async function spXl(){if(!spRows.length)return toast('Import file BKU dahulu');i
  m.per.forEach((p,k)=>{const c=3+k*3;[0,1].forEach(j=>{const L=ws.getColumn(c+j).letter;put(ws,qt,c+j,{formula:`SUM(${L}${q0}:${L}${qe})`,result:m.tot[k][j]},{f:{bold:true},b:1,fill:'FFFFF2CC',nf:NF})});const A=ws.getColumn(c).letter,B=ws.getColumn(c+1).letter;put(ws,qt,c+2,{formula:`${A}${qt}-${B}${qt}`,result:m.tot[k][0]-m.tot[k][1]},{f:{bold:true},b:1,fill:'FFFFF2CC',nf:NF})});
  ws.getColumn(1).width=22;ws.getColumn(2).width=46;for(let c=3;c<15;c++)ws.getColumn(c).width=15;
  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=spFn('xlsx');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('Excel SP3B diunduh: '+F.length+' baris')}
+
+/* ===== SP3B: Rekap Belanja per Triwulan (Barang & Jasa / KIB-B / KIB-E) — tab tambahan ===== */
+const RK3_LS='sp3b_rekap_belanja',RK3_TW=['Jan–Mar','Apr–Jun','Jul–Sep','Okt–Des'],
+RK3_J=[{k:'5102',n:'BARANG DAN JASA',s:'Barang & Jasa',p:'5.1.02'},{k:'5202',n:'BELANJA MODAL KIB-B',s:'KIB-B',p:'5.2.02'},{k:'5205',n:'BELANJA MODAL KIB-E',s:'KIB-E',p:'5.2.05'}];
+let rk3={sel:{},tm:{},dana:'BOSP/BOP REGULER',bl:'',yr:'',id:undefined},rk3In=false,rk3L=[];
+const rk3Save=()=>{try{localStorage.setItem(RK3_LS,JSON.stringify(rk3))}catch(e){}};
+function rk3Load(){if(rk3In)return;rk3In=true;try{const d=JSON.parse(localStorage.getItem(RK3_LS)||'null');if(d&&typeof d==='object')rk3=Object.assign(rk3,d);if(!rk3.sel||typeof rk3.sel!=='object')rk3.sel={};if(!rk3.tm||typeof rk3.tm!=='object')rk3.tm={}}catch(e){}}
+/* kode rekening → jenis belanja (5.1.02 = Barjas, 5.2.02 = KIB-B, 5.2.05 = KIB-E); selain itu -1 */
+const rk3J=kr=>{const d=String(kr||'').replace(/\D/g,'');for(let i=0;i<RK3_J.length;i++)if(d.indexOf(RK3_J[i].k)===0)return i;return -1};
+const rk3Rows=()=>spRows.filter(r=>r.iso&&!spBlank(r)&&(spTaxOn||!spTax(r))&&(+r.pl||0)>0);
+const rk3Yrs=()=>[...new Set(rk3Rows().map(r=>r.iso.slice(0,4)))].sort();
+function rk3Yr(){const Y=rk3Yrs();if(rk3.yr&&Y.indexOf(rk3.yr)>-1)return rk3.yr;const t=String((spMeta||{}).thn||'');return Y.indexOf(t)>-1?t:(Y[Y.length-1]||'')}
+const rk3Ms=()=>{const y=rk3Yr();return [...new Set(rk3Rows().filter(r=>r.iso.slice(0,4)===y).map(r=>r.iso.slice(0,7)))].sort()};
+function rk3Bln(){const M=rk3Ms();if(M.indexOf(rk3.bl)<0)rk3.bl=M[0]||'';return rk3.bl}
+const rk3Tw=ym=>Math.ceil(+ym.slice(5,7)/3),rk3R=x=>Math.round(x*100)/100,rk3D=iso=>iso?(+iso.slice(8,10))+' '+BLN[+iso.slice(5,7)-1]+' '+iso.slice(0,4):'',rk3ML=ym=>BLN[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+function rk3Codes(ym){const G={};rk3Rows().filter(r=>r.iso.slice(0,7)===ym).forEach(r=>{const g=G[r.kr]=G[r.kr]||{kr:r.kr,n:0,pl:0,j:rk3J(r.kr)};g.n++;g.pl+=r.pl});return Object.values(G).map(g=>(g.pl=rk3R(g.pl),g)).sort((a,b)=>a.kr.localeCompare(b.kr))}
+/* Hitung rekap: bulan terpilih → triwulan otomatis, kode rekening terpilih → jenis belanja otomatis */
+function rk3Calc(){const yr=rk3Yr(),A=[0,1,2,3].map(()=>[0,0,0]),act=[0,0,0,0],last=['','','',''],G={};
+ rk3Rows().forEach(r=>{if(r.iso.slice(0,4)!==yr)return;const ym=r.iso.slice(0,7),S=rk3.sel[ym];if(!S||S.indexOf(r.kr)<0)return;const j=rk3J(r.kr);if(j<0)return;
+  const t=rk3Tw(ym)-1;A[t][j]+=r.pl;act[t]=1;if(r.iso>last[t])last[t]=r.iso;const k=ym+'|'+r.kr,g=G[k]=G[k]||{ym:ym,t:t+1,kr:r.kr,j:j,n:0,pl:0};g.n++;g.pl+=r.pl});
+ A.forEach(a=>a.forEach((v,i)=>a[i]=rk3R(v)));const det=Object.values(G).map(g=>(g.pl=rk3R(g.pl),g)).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a.kr.localeCompare(b.kr));
+ return{yr:yr,A:A,act:act,last:last,det:det,tot:A.map(a=>rk3R(a[0]+a[1]+a[2]))}}
+const rk3TmOf=(C,t)=>{const ov=rk3.tm[C.yr+'-'+(t+1)]||'';return{ov:ov,d:ov||(C.act[t]?C.last[t]:'')}};
+function rk3Tab(n){const s=$('v-sp3b');s.classList.toggle('rk3on',!!n);$('sp3_t1').classList.toggle('on',!n);$('sp3_t2').classList.toggle('on',!!n);if(typeof spPClose==='function')spPClose();if(n)rk3Render();else spRender()}
+function rk3Render(){const el=$('sp_rk');if(!el)return;rk3Load();
+ if(!spRows.length){el.innerHTML='<div class="bk-card sp-card"><div class="sp-em"><div style="font-size:56px">🧾</div><b style="font-size:16px">Belum ada data BKU</b><br>Buka tab <b>Rincian Transaksi</b> → <b>Import File PDF</b> (Buku Kas Umum Tahunan), lalu kembali ke tab ini.</div></div>';return}
+ const id=(spMeta.npsn||'')+'|'+(spMeta.thn||'');if(rk3.id!==undefined&&rk3.id!==id){rk3.sel={};rk3.tm={};rk3.bl='';rk3.yr=''}if(rk3.id!==id){rk3.id=id;rk3Save()}
+ const Y=rk3Yrs(),yr=rk3Yr(),M=rk3Ms(),cur=rk3Bln(),tw=cur?rk3Tw(cur):0,C=rk3Calc();rk3L=cur?rk3Codes(cur):[];const SS=new Set(rk3.sel[cur]||[]);
+ const info=`<div class="sp-info rk3-np"><b>${esc(spMeta.nama||'-')}</b> &nbsp;•&nbsp; NPSN ${npsM(spMeta.npsn)} &nbsp;•&nbsp; ${esc(spMeta.dana||'-')} &nbsp;•&nbsp; Tahun ${esc(yr)}<br><small style="color:#64748b">Baris pajak (PPN/PPh Siplah) &amp; kode rekening kosong tidak dihitung. Nominal yang dijumlahkan = kolom <b>Pengeluaran</b> BKU.</small></div>`;
+ const opM=M.map(m=>{const n=(rk3.sel[m]||[]).length;return `<option value="${m}" ${m===cur?'selected':''}>${rk3ML(m)} — Triwulan ${rk3Tw(m)}${n?' ('+n+' kode ✓)':''}</option>`}).join('');
+ const ctl=`<div class="tools rk3-np" style="margin-top:12px">`+(Y.length>1?`<div><label>TAHUN</label><select onchange="rk3SetYr(this.value)">${Y.map(y=>`<option value="${y}" ${y===yr?'selected':''}>${y}</option>`).join('')}</select></div>`:'')+
+ `<div><label>BULAN BELANJA</label><select onchange="rk3SetBl(this.value)">${opM||'<option value="">(tidak ada data belanja)</option>'}</select></div>
+ <div><label>TRIWULAN (OTOMATIS)</label><div class="rk3-b">${tw?'Triwulan '+tw+' · '+RK3_TW[tw-1]:'-'}</div></div>
+ <div><label>JUDUL SUMBER DANA</label><input value="${esc(rk3.dana)}" oninput="rk3Dana(this.value)" placeholder="BOSP/BOP REGULER"></div>
+ <div class="bg"><button class="btn g" onclick="rk3Xl()">📗 Export Excel</button><button class="btn r" onclick="rk3Pdf()">📄 SAVE PDF</button><button class="btn y" onclick="window.print()">🖨 CETAK</button><button class="btn r" onclick="rk3Reset()">↺ Reset Pilihan</button></div></div>
+ <div class="rk3-leg rk3-np"><b>Aturan otomatis:</b> <span class="rk3-j j0">5.1.02 → Barang dan Jasa</span> <span class="rk3-j j1">5.2.02 → KIB-B (peralatan &amp; mesin)</span> <span class="rk3-j j2">5.2.05 → KIB-E (aset tetap lainnya, mis. buku)</span></div>`;
+ const okL=rk3L.filter(g=>g.j>=0&&SS.has(g.kr)),selSum=rk3R(okL.reduce((a,g)=>a+g.pl,0)),allSum=rk3R(rk3L.reduce((a,g)=>a+g.pl,0));
+ const chips=[1,2,3,4].map(t=>`<div class="rk3-g"><b>T${t}</b>`+[0,1,2].map(i=>{const m=(t-1)*3+i+1,ym=yr+'-'+String(m).padStart(2,'0'),has=M.indexOf(ym)>-1,n=(rk3.sel[ym]||[]).length;return `<button class="rk3-ch ${ym===cur?'on':''} ${n?'dn':''}" ${has?`onclick="rk3SetBl('${ym}')"`:'disabled'}>${BLN[m-1].slice(0,3)}${n?' ✓'+n:''}</button>`}).join('')+'</div>').join('');
+ const trs=rk3L.map((g,i)=>{const ok=g.j>=0,on=ok&&SS.has(g.kr);return `<tr class="${on?'sel':''}" style="${ok?'cursor:pointer':'opacity:.55;cursor:not-allowed'}" ${ok?`onclick="rk3Tog(${i})"`:''}><td class="c"><input type="checkbox" style="pointer-events:none" ${on?'checked':''} ${ok?'':'disabled'}></td><td><b>${esc(g.kr)}</b></td><td>${ok?`<span class="rk3-j j${g.j}">${RK3_J[g.j].n}</span>`:'<span class="rk3-j jx">Di luar 5.1.02 / 5.2.02 / 5.2.05 (tidak dihitung)</span>'}</td><td class="c">${g.n}</td><td class="n">${rp(g.pl)}</td></tr>`}).join('')||'<tr><td colspan="5" class="sp-em">Tidak ada belanja pada bulan ini</td></tr>';
+ const cd=`<div class="bk-card sp-card rk3-np"><div class="sp-h"><span>🔢 Pilih Kode Rekening — ${cur?rk3ML(cur):'-'} <small>(Triwulan ${tw||'-'} · klik baris untuk memilih)</small></span><span><button class="btn g" onclick="rk3All()">Pilih Semua</button> <button class="btn" onclick="rk3None()">Kosongkan Bulan Ini</button></span></div><div class="rk3-chs">${chips}</div>
+ <div class="sp-tw" style="max-height:38vh"><table class="sp-t" style="min-width:640px"><thead><tr><th></th><th>KODE REKENING</th><th>JENIS BELANJA (OTOMATIS)</th><th>JML TRANSAKSI</th><th>PENGELUARAN</th></tr></thead><tbody>${trs}</tbody><tfoot><tr><td colspan="3">${okL.length} KODE TERPILIH (dari ${rk3L.length} kode bulan ini)</td><td class="c">${okL.reduce((a,g)=>a+g.n,0)}</td><td class="n">${rp(selSum)} <small style="font-weight:600;color:#64748b">/ ${rp(allSum)}</small></td></tr></tfoot></table></div></div>`;
+ const row=j=>`<tr><td class="lb">${RK3_J[j].n}</td>`+[0,1,2,3].map(t=>`<td class="v">${C.act[t]?rp(C.A[t][j]):''}</td>`).join('')+'</tr>';
+ const tmr='<tr class="tm"><th>TANGGAL TITI MANGSA</th>'+[0,1,2,3].map(t=>{const o=rk3TmOf(C,t);return `<td><span>${rk3D(o.d)}</span><div class="rk3-np rk3-di"><input type="date" value="${o.d}" onchange="rk3Tm(${t+1},this.value)" title="Ubah tanggal titi mangsa">${o.ov?`<button class="rk3-rs" onclick="rk3Tm(${t+1},'')" title="Kembali ke tanggal otomatis">↺</button>`:''}</div></td>`}).join('')+'</tr>';
+ const rc=`<div class="bk-card sp-card"><div class="sp-h rk3-np"><span>🧾 Rekap Belanja <small>(otomatis dari bulan &amp; kode rekening terpilih — Tahun ${esc(yr)}; tanggal titi mangsa default = tanggal transaksi terakhir pada triwulan itu, bisa diubah)</small></span></div>
+ <div class="rk3-wrap"><table class="rk3-t"><tr><td class="g">INFORMASI REKAP BELANJA</td><td class="g" colspan="4" style="text-align:center" id="rk3_dnh">${esc(rk3.dana||'BOSP/BOP REGULER')}</td></tr><tr><th class="h">JENIS BELANJA</th>`+[1,2,3,4].map(t=>`<th class="h">TRIWULAN ${t}</th>`).join('')+`</tr>${row(0)}${row(1)}${row(2)}<tr class="jm"><td>JUMLAH</td>`+C.tot.map(v=>`<td>${rp(v)}</td>`).join('')+`</tr>${tmr}</table></div></div>`;
+ const dsum=rk3R(C.det.reduce((a,g)=>a+g.pl,0)),dn=C.det.reduce((a,g)=>a+g.n,0);
+ const dt=C.det.map(g=>`<tr><td class="c">${g.t}</td><td>${rk3ML(g.ym)}</td><td><b>${esc(g.kr)}</b></td><td><span class="rk3-j j${g.j}">${RK3_J[g.j].n}</span></td><td class="c">${g.n}</td><td class="n">${rp(g.pl)}</td></tr>`).join('')||'<tr><td colspan="6" class="sp-em">Belum ada kode rekening yang dipilih. Pilih bulan, lalu centang kode rekening di atas.</td></tr>';
+ const dc=`<div class="bk-card sp-card rk3-np"><div class="sp-h"><span>📑 Rincian Sumber Angka Rekap <small>(${C.det.length} kode terpilih)</small></span></div><div class="sp-tw" style="max-height:40vh"><table class="sp-t" style="min-width:700px"><thead><tr><th>TRIWULAN</th><th>BULAN</th><th>KODE REKENING</th><th>JENIS BELANJA</th><th>JML TRANSAKSI</th><th>PENGELUARAN</th></tr></thead><tbody>${dt}</tbody><tfoot><tr><td colspan="4">TOTAL</td><td class="c">${dn}</td><td class="n">${rp(dsum)}</td></tr></tfoot></table></div></div>`;
+ el.innerHTML=info+ctl+cd+rc+dc}
+function rk3Tog(i){const g=rk3L[i];if(!g||g.j<0)return;const ym=rk3Bln(),S=new Set(rk3.sel[ym]||[]);S.has(g.kr)?S.delete(g.kr):S.add(g.kr);if(S.size)rk3.sel[ym]=[...S];else delete rk3.sel[ym];rk3Save();rk3Render()}
+function rk3All(){const ym=rk3Bln(),v=rk3L.filter(g=>g.j>=0).map(g=>g.kr);if(!v.length)return toast('Tidak ada kode 5.1.02 / 5.2.02 / 5.2.05 pada bulan ini');rk3.sel[ym]=v;rk3Save();rk3Render()}
+function rk3None(){delete rk3.sel[rk3Bln()];rk3Save();rk3Render()}
+function rk3Reset(){ask('Hapus semua pilihan kode rekening &amp; tanggal titi mangsa pada Rekap Belanja?',1).then(y=>{if(!y)return;rk3.sel={};rk3.tm={};rk3Save();rk3Render();toast('Pilihan Rekap Belanja direset')})}
+function rk3SetBl(v){rk3.bl=v;rk3Save();rk3Render()}
+function rk3SetYr(v){rk3.yr=v;rk3.bl='';rk3Save();rk3Render()}
+function rk3Dana(v){rk3.dana=v;rk3Save();const e=$('rk3_dnh');if(e)e.textContent=v||'BOSP/BOP REGULER'}
+function rk3Tm(t,v){const k=rk3Yr()+'-'+t;if(v)rk3.tm[k]=v;else delete rk3.tm[k];rk3Save();rk3Render()}
+function rk3Pdf(){if(!spRows.length)return toast('Import file BKU dahulu');const t=document.title,n='REKAP_BELANJA_'+spFn();toast('Pada jendela cetak pilih "Simpan sebagai PDF". Nama file: '+n+'.pdf');document.title=n;setTimeout(()=>{window.print();setTimeout(()=>{document.title=t},1500)},300)}
+async function rk3Xl(){if(!spRows.length)return toast('Import file BKU dahulu');if(!window.ExcelJS)return toast('Library Excel belum termuat, periksa koneksi internet');
+ const C=rk3Calc();if(!C.det.length)return toast('Pilih bulan dan kode rekening terlebih dahulu');
+ const M=spMeta||{},wb=new ExcelJS.Workbook();wb.creator='Aplikasi BOSP';wb.created=new Date();
+ const T={style:'thin',color:{argb:'FF000000'}},BD={top:T,left:T,bottom:T,right:T},NF='#,##0',FN='Calibri',GR='FF70AD47',YL='FFFFF2CC',fl=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+ const put=(ws,r,c,v,o)=>{o=o||{};const x=ws.getCell(r,c);x.value=v;x.font={name:FN,size:o.sz||12,bold:!!o.b,italic:!!o.i,color:{argb:o.fc||'FF000000'}};if(!o.nb)x.border=BD;if(o.fill)x.fill=fl(o.fill);if(o.nf)x.numFmt=o.nf;x.alignment={vertical:'middle',horizontal:o.al||'left',wrapText:!!o.w};return x};
+ const n=C.det.length,r0=6,re=r0+n-1,rt=re+1,dsum=rk3R(C.det.reduce((a,g)=>a+g.pl,0)),dn=C.det.reduce((a,g)=>a+g.n,0);
+ const ws=wb.addWorksheet('Rekap Belanja'),wd=wb.addWorksheet('Rincian');
+ /* Sheet Rincian: sumber angka */
+ put(wd,1,1,'RINCIAN PILIHAN KODE REKENING — SUMBER REKAP BELANJA',{b:1,sz:13,nb:1});put(wd,2,1,M.nama||'-',{b:1,nb:1});put(wd,3,1,'NPSN '+(M.npsn||'-')+'  •  Tahun '+C.yr,{nb:1,sz:10});
+ ['TRIWULAN','BULAN','KODE REKENING','JENIS BELANJA','JML TRANSAKSI','PENGELUARAN'].forEach((t,i)=>put(wd,5,i+1,t,{b:1,fill:'FFD9D9D9',al:'center',w:1,sz:11}));
+ C.det.forEach((g,i)=>{const q=r0+i;put(wd,q,1,g.t,{al:'center',sz:11});put(wd,q,2,rk3ML(g.ym),{sz:11});put(wd,q,3,g.kr,{sz:11});put(wd,q,4,RK3_J[g.j].n,{sz:11});put(wd,q,5,g.n,{al:'center',sz:11});put(wd,q,6,g.pl,{nf:NF,sz:11})});
+ put(wd,rt,1,'TOTAL',{b:1,fill:YL,sz:11});for(let c=2;c<=4;c++)put(wd,rt,c,null,{fill:YL});wd.mergeCells(rt,1,rt,4);
+ put(wd,rt,5,{formula:`SUM(E${r0}:E${re})`,result:dn},{b:1,al:'center',fill:YL,sz:11});put(wd,rt,6,{formula:`SUM(F${r0}:F${re})`,result:dsum},{b:1,nf:NF,fill:YL,sz:11});
+ [11,18,26,28,16,18].forEach((w,i)=>wd.getColumn(i+1).width=w);wd.views=[{state:'frozen',ySplit:5}];
+ /* Sheet Rekap Belanja: format sesuai tabel, nilai = rumus SUMIFS dari sheet Rincian */
+ put(ws,1,1,'INFORMASI REKAP BELANJA',{b:1,sz:14,fill:GR});put(ws,1,2,rk3.dana||'BOSP/BOP REGULER',{b:1,sz:14,fill:GR,al:'center'});for(let c=3;c<=5;c++)put(ws,1,c,null,{fill:GR});ws.mergeCells(1,2,1,5);
+ put(ws,2,1,'JENIS BELANJA',{b:1,sz:13,fill:'FF000000',fc:'FFF4B183',al:'center'});[1,2,3,4].forEach(t=>put(ws,2,t+1,'TRIWULAN '+t,{b:1,sz:13,fill:'FF000000',fc:'FFF4B183',al:'center'}));
+ const L=['B','C','D','E'];
+ RK3_J.forEach((J,j)=>{const q=3+j;put(ws,q,1,J.n,{sz:13,fill:GR});[0,1,2,3].forEach(t=>{if(C.act[t])put(ws,q,t+2,{formula:`SUMIFS(Rincian!$F$${r0}:$F$${re},Rincian!$A$${r0}:$A$${re},${t+1},Rincian!$D$${r0}:$D$${re},$A${q})`,result:C.A[t][j]},{sz:13,nf:NF,al:'right'});else put(ws,q,t+2,null,{sz:13,nf:NF})})});
+ put(ws,6,1,'JUMLAH',{b:1,sz:13,fill:GR});[0,1,2,3].forEach(t=>put(ws,6,t+2,{formula:`SUM(${L[t]}3:${L[t]}5)`,result:C.tot[t]},{b:1,sz:13,fill:GR,nf:NF,al:'right'}));
+ put(ws,7,1,'TANGGAL TITI MANGSA',{b:1,sz:13,al:'center'});[0,1,2,3].forEach(t=>{const o=rk3TmOf(C,t);put(ws,7,t+2,o.d?rk3D(o.d):'',{sz:13,al:'center'})});
+ put(ws,9,1,'Catatan: angka dihitung otomatis dengan rumus SUMIFS dari sheet "Rincian" (Barang dan Jasa = kode 5.1.02, KIB-B = 5.2.02, KIB-E = 5.2.05; triwulan menurut bulan transaksi).',{i:1,sz:9,nb:1});
+ for(let r=1;r<=7;r++)ws.getRow(r).height=26;[36,22,22,22,22].forEach((w,i)=>ws.getColumn(i+1).width=w);
+ ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+ const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='REKAP_BELANJA_'+spFn('xlsx');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('Excel Rekap Belanja diunduh: '+n+' kode rekening')}
+(function(){const r=spRender;spRender=function(){const v=r.apply(this,arguments);if($('v-sp3b').classList.contains('rk3on'))rk3Render();return v}})();
+/* ===== SP3B: Dokumen otomatis — SP3B, SPTJM, Realisasi, Buku Kas (bersumber dari Rekap Belanja Triwulan + BKU + RKAS) ===== */
+const DK_LS='sp3b_dokumen',DK_DOC=['SP3B','SPTJM','Realisasi','Buku_Kas'];
+let dk={tab:0,tw:0,id:undefined,f:{},all:false},dkIn=false;
+const dkSave=()=>{try{localStorage.setItem(DK_LS,JSON.stringify({tw:dk.tw,id:dk.id,f:dk.f}))}catch(e){}};
+function dkLoad(){if(dkIn)return;dkIn=true;try{const d=JSON.parse(localStorage.getItem(DK_LS)||'null');if(d&&typeof d==='object'){dk.tw=+d.tw||0;dk.id=d.id;dk.f=d.f&&typeof d.f==='object'?d.f:{}}}catch(e){}}
+const dkT=v=>String(v==null?'':v).trim(),dkR=x=>Math.round((+x||0)*100)/100;
+const dkDt=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?(+m[3])+' '+BLN[+m[2]-1]+' '+m[1]:'…………'};
+const dkToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dkFmt=(n,d)=>Math.abs(n).toLocaleString('id-ID',{minimumFractionDigits:d?2:0,maximumFractionDigits:d?2:0});
+const dkF=(n,d)=>{n=dkR(n);return n?(n<0?'-':'')+dkFmt(n,d):'-'};
+const dkZ=n=>dkFmt(dkR(n),0);
+const dkC=(n,d)=>{n=dkR(n);return n?'<div class="dk-w"><span>'+(n<0?'-':'')+'</span><span>'+dkFmt(n,d)+'</span></div>':'<div class="dk-w"><span></span><span>-</span></div>'};
+const dkNum=s=>{s=dkT(s);if(!s)return null;s=s.replace(/[^\d,.-]/g,'');if(!s)return null;if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?v:null};
+const dkOv=(k,auto)=>{const v=dkNum(dk.f[k]);return v==null?auto:v};
+const dkAdm=()=>{if(!admIn){try{admLoad()}catch(e){}}};
+/* Saldo tahun sebelumnya: uraian berawalan "Saldo ..." (mis. Saldo Bank/Tunai Bulan Desember 2025) → bukan pendapatan, menjadi saldo awal */
+const dkIsSaldo=r=>/^\s*saldo\b/i.test(r.ur||'')||/saldo\s*(awal|tahun|lalu|sebelum|periode|kas|bank|tunai)/i.test(r.ur||'');
+/* Baris yang TIDAK ikut SP3B: bunga bank, administrasi bank, pajak (termasuk pajak Siplah) */
+const dkExcl=r=>spTax(r)||/\b(pajak|ppn|pph|pjk)\b/i.test(r.ur||'')||/bunga|jasa\s*giro/i.test(r.ur||'')||/(adm|administrasi|admin)\.?\s*(bank|rek)|biaya\s*(adm|admin|administrasi|bank|rekening)|potongan\s*bank|pajak\s*bunga|pph\s*bunga/i.test(r.ur||'');
+/* Pendapatan SP3B = HANYA dana BOSP/BOP yang diterima (Tahap I/II, Reguler/Kinerja). Baris penerimaan lain (tarik tunai, pemindahbukuan, pengembalian, koreksi, dll.) tidak dihitung. Dapat dikoreksi per baris lewat centang di panel "Sumber Angka Otomatis". */
+const DK_DANA=/\b(bosp|bos|bop)\b|bantuan\s*operasional|tahap\s*(iii|ii|i|[1-3])\b|dana\s*(reguler|kinerja)|reguler|kinerja|rkud|kas\s*daerah|bendahara\s*umum|transfer\s*dana/i,
+DK_BUKAN=/tarik|ambil|pindah|mutasi|setor|pengembalian|koreksi|retur|restitusi|tunai|antar\s*rekening|kas\s*ke\s*bank|bank\s*ke\s*kas/i;
+const dkPxKey=r=>'px:'+r.iso+'|'+(+r.pm||0)+'|'+String(r.ur||'').replace(/\s+/g,' ').trim().slice(0,50);
+const dkIsPend=r=>{if((+r.pm||0)<=0)return false;const ov=(dk.f||{})[dkPxKey(r)];if(ov==='1')return true;if(ov==='0')return false;
+ return !dkIsSaldo(r)&&!dkExcl(r)&&!/^5/.test(String(r.kr||'').replace(/\D/g,''))&&DK_DANA.test(r.ur||'')&&!DK_BUKAN.test(r.ur||'')};
+function dkPx(k,on){dkLoad();dk.f[decodeURIComponent(k)]=on?'1':'0';dkSave();dkRender()}
+/* Belanja per triwulan dari pilihan Rekap, tanpa baris bunga/adm bank/pajak */
+function dkBel(){const yr=rk3Yr(),A=[0,1,2,3].map(()=>[0,0,0]),act=[0,0,0,0];let n=0;
+ rk3Rows().forEach(r=>{if(dkExcl(r)||r.iso.slice(0,4)!==yr)return;const ym=r.iso.slice(0,7),S=rk3.sel[ym];if(!S||S.indexOf(r.kr)<0)return;const j=rk3J(r.kr);if(j<0)return;const t=rk3Tw(ym)-1;A[t][j]+=r.pl;act[t]=1;n++});
+ A.forEach(a=>a.forEach((v,i)=>a[i]=rk3R(v)));return{yr:yr,A:A,act:act,det:new Array(n),tot:A.map(a=>rk3R(a[0]+a[1]+a[2]))}}
+const dkCls=r=>{const k=/kinerja/i.test(r.ur||'');let th=0;if(!k){const m=(r.ur||'').match(/tahap\s*(iii|ii|i|[1-3])\b/i);if(m){const s=m[1].toLowerCase();th=(s==='i'||s==='1')?1:2}else th=+r.iso.slice(5,7)<=6?1:2}return{k:k,th:th}};
+
+/* Anggaran (pagu) dari RKAS yang sudah diimpor */
+function dkRk(){if(!rkRows.length){try{const d=JSON.parse(localStorage.getItem(RK_LS)||'null');if(d&&d.rows){rkRows=d.rows;if(d.meta)rkMeta=d.meta}}catch(e){}}
+ const o={has:false,j:[0,0,0],pr:0,pk:0};
+ /* RKAS harus milik sekolah yang sama dengan BKU (NPSN, atau nama bila NPSN tak terbaca); jika beda, anggaran tidak dipakai */
+ {const mm=rkMeta||{},sm=spMeta||{},dg=x=>(String(x||'').match(/\d{8}/)||[''])[0],nn=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),a=nn(mm.nama),b=nn(sm.nama),
+   sameN=dg(mm.npsn)&&dg(sm.npsn)&&dg(mm.npsn)===dg(sm.npsn),sameNm=a&&b&&(a.indexOf(b)>-1||b.indexOf(a)>-1),diffN=dg(mm.npsn)&&dg(sm.npsn)&&!sameN,diffNm=a&&b&&!sameNm;
+  /* dianggap sekolah sama bila NPSN sama ATAU nama sama; dianggap beda bila yang terbaca tidak ada yang cocok */
+  if((rkRows||[]).length&&!sameN&&!sameNm&&(diffN||diffNm)){o.mis=mm.nama||'sekolah lain';o.misN=dg(mm.npsn);return o}}
+ (rkRows||[]).forEach(r=>{if(r.t!=='i'||!r.rek)return;o.has=true;const j=rk3J(r.rek);if(j<0)return;o.j[j]+=((r.tw||[]).reduce((a,b)=>a+(+b||0),0))||(+r.harga||0)});
+ const m=rkMeta||{};
+ if(Array.isArray(m.pen)&&m.pen.length)m.pen.forEach(p=>{if(/saldo|sisa/i.test(p.nama||''))return;const v=+p.jml||0;/kinerja/i.test(p.nama||'')?o.pk+=v:o.pr+=v});
+ else if(m.penTotal)o.pr=+m.penTotal||0;
+ o.j=o.j.map(dkR);o.pr=dkR(o.pr);o.pk=dkR(o.pk);return o}
+
+/* Model perhitungan: satu sumber untuk keempat dokumen */
+function dkCalc(){rk3Load();const C=dkBel(),yr=C.yr,Rk=dkRk();
+ let T=+dk.tw;if(!T){for(let t=3;t>=0;t--)if(C.act[t]){T=t+1;break}if(!T){const ms=rk3Ms();T=ms.length?rk3Tw(ms[ms.length-1]):1}}
+ const p2=n=>String(n).padStart(2,'0'),qs=yr+'-'+p2((T-1)*3+1)+'-01',qe=yr+'-'+p2(T*3)+'-31';
+ const R=spRows.map((r,i)=>({r:r,i:i})).filter(x=>x.r.iso&&x.r.iso.slice(0,4)===yr).sort((a,b)=>a.r.iso<b.r.iso?-1:a.r.iso>b.r.iso?1:a.i-b.i).map(x=>x.r);
+ const Rn=R.filter(r=>!dkExcl(r)),cum=lim=>Rn.filter(r=>r.iso<lim).reduce((a,r)=>a+(+r.pm||0)-(+r.pl||0),0),op=R.length?(R[0].sd-R[0].pm+R[0].pl):0,inQ=R.filter(r=>r.iso>=qs&&r.iso<=qe);
+ const sa=dkR(op+cum(qs)+inQ.filter(dkIsSaldo).reduce((a,r)=>a+(+r.pm||0)-(+r.pl||0),0));
+ /* Rincian & pemeriksaan saldo awal (hanya penjelas; tidak mengubah angka): saldo awal = saldo akhir tahun lalu (baris "Saldo ..." di BKU) + penerimaan − belanja SEBELUM triwulan ini */
+ const sdRows=R.filter(r=>dkIsSaldo(r)&&r.iso<=qe&&(r.iso>=qs||!dkExcl(r))),pre=Rn.filter(r=>r.iso<qs&&!dkIsSaldo(r)),
+  sb={saldoThn:dkR(op+sdRows.reduce((a,r)=>a+(+r.pm||0)-(+r.pl||0),0)),preIn:dkR(pre.reduce((a,r)=>a+(+r.pm||0),0)),preOut:dkR(pre.reduce((a,r)=>a+(+r.pl||0),0)),sdRows:sdRows.map(r=>({tg:r.tg,ur:r.ur,v:(+r.pm||0)-(+r.pl||0)}))};
+ /* saldo awal menurut kolom SALDO di BKU pada baris terakhir sebelum triwulan (dikurangi bunga/adm bank/pajak yang tidak ikut SP3B) */
+ {let ip=-1;R.forEach((r,i)=>{if(r.iso<qs||(r.iso<=qe&&dkIsSaldo(r)))ip=i});sb.bku=dkR(ip<0?op:R[ip].sd-R.slice(0,ip+1).filter(dkExcl).reduce((a,r)=>a+(+r.pm||0)-(+r.pl||0),0))}
+ const pall=inQ.filter(r=>(+r.pm||0)>0&&!dkIsSaldo(r)&&!dkExcl(r)).map(r=>{const c=dkCls(r);return{key:dkPxKey(r),tg:r.tg,ur:r.ur,v:+r.pm||0,on:dkIsPend(r),k:c.k,th:c.th}});
+ const exq=inQ.filter(dkExcl).map(r=>({tg:r.tg,ur:r.ur,pm:+r.pm||0,pl:+r.pl||0}));
+ const pq={t1:0,t2:0,k:0},pp={r:0,k:0,t1:0,t2:0},plist=[];
+ R.filter(dkIsPend).forEach(r=>{const c=dkCls(r),v=+r.pm||0;if(r.iso>=qs&&r.iso<=qe){c.k?pq.k+=v:(c.th===1?pq.t1+=v:pq.t2+=v);plist.push({tg:r.tg,ur:r.ur,v:v,k:c.k,th:c.th})}else if(r.iso<qs){if(c.k)pp.k+=v;else{pp.r+=v;c.th===1?pp.t1+=v:pp.t2+=v}}});
+ let t1=dkR(pq.t1),t2=dkR(pq.t2),pk=dkR(pq.k);
+ const ovR=dkNum(dk.f.pr),ovK=dkNum(dk.f.pk);
+ if(ovR!=null){t1=T<=2?ovR:0;t2=T>2?ovR:0}if(ovK!=null)pk=ovK;
+ /* SiLPA kuncian: input manual, DITAMBAHKAN ke saldo awal (saldo tahun lalu dari BKU) pada semua triwulan & semua dasar SP3B */
+ const silpa=dkR(dkNum(dk.f.silpa)||0);
+ const auto={sa:dkR((dk.f.mode!=='k'?sa:sb.saldoThn)+silpa),pr:dkR(pq.t1+pq.t2),pk:dkR(pq.k)};
+ const PR=dkR(t1+t2),PK=pk,SA=dkOv('sa',dkR(sa+silpa));
+ /* Realisasi penerimaan (menu Realisasi) = pendapatan BOSP/BOP + saldo tahun sebelumnya yang dicatat di BKU (contoh TK: 325.000 + 11.050.000 = 11.375.000). SP3B tetap memisahkan saldo awal dari pendapatan. */
+ const sdIn=dkR(inQ.filter(dkIsSaldo).reduce((a,r)=>a+(+r.pm||0),0)),sdPre=dkR(R.filter(r=>r.iso<qs&&dkIsSaldo(r)).reduce((a,r)=>a+(+r.pm||0),0));
+ const rl={rPre:dkR(pp.r+sdPre+(T>1?silpa:0)),rCur:dkR(PR+sdIn+(T===1?silpa:0)),sdIn:dkR(sdIn+(T===1?silpa:0))};
+ const fk=/kinerja/i.test(rk3.dana||''),Aq=C.A[T-1].slice(),Ap=[0,1,2].map(j=>dkR([0,1,2,3].filter(t=>t<T-1).reduce((a,t)=>a+C.A[t][j],0)));
+ const Z=[0,0,0],bR=fk?Z.slice():Aq.slice(),bK=fk?Aq.slice():Z.slice(),pR=fk?Z.slice():Ap.slice(),pK=fk?Ap.slice():Z.slice();
+ const sum=a=>dkR(a.reduce((x,y)=>x+y,0)),belTot=sum(Aq),SK=dkR(SA+PR+PK-belTot);
+ /* DASAR SP3B (default = PER TRIWULAN sesuai format Dinas; mode 'k' = kumulatif): Saldo Awal = saldo akhir tahun lalu di BKU (baris "Saldo Bank/Tunai Bulan Desember ..."), pendapatan & belanja dihitung kumulatif 1 Januari s/d akhir triwulan terpilih. Mode "q" = per triwulan (saldo awal = saldo akhir triwulan sebelumnya). Menu Realisasi tetap memakai kolom s/d triwulan sebelumnya + triwulan ini. */
+ const qm=dk.f.mode!=='k',cA=Aq.map((v,j)=>dkR(v+Ap[j])),cSA=dkOv('sa',dkR(sb.saldoThn+silpa)),cT1=dkR(pp.t1+t1),cT2=dkR(pp.t2+t2),cPK=dkR(pp.k+pk),cPR=dkR(cT1+cT2),cbR=fk?Z.slice():cA.slice(),cbK=fk?cA.slice():Z.slice(),cbel=sum(cA),
+  cumM={SA:cSA,t1:cT1,t2:cT2,PR:cPR,PK:cPK,bR:cbR,bK:cbK,belTot:cbel,belR:sum(cbR),belK:sum(cbK),SK:dkR(cSA+cPR+cPK-cbel)};
+ const aj=[0,1,2].map(j=>dkOv('abj'+j,Rk.j[j])),apr=dkOv('apr',Rk.pr||(Rk.has?dkR(Rk.j[0]+Rk.j[1]+Rk.j[2]):0)),apk=dkOv('apk',Rk.pk);
+ const bkuEnd=dkR(op+Rn.filter(r=>r.iso<=qe).reduce((a,r)=>a+(+r.pm||0)-(+r.pl||0),0)+silpa);
+ /* cek kelengkapan rekap: belanja BKU (5.1.02/5.2.02/5.2.05) vs yang dipilih di Rekap */
+ const gap=[];for(let t=0;t<T;t++){const b=dkR(rk3Rows().filter(r=>!dkExcl(r)&&r.iso.slice(0,4)===yr&&rk3Tw(r.iso.slice(0,7))===t+1&&rk3J(r.kr)>=0).reduce((a,r)=>a+r.pl,0));if(Math.abs(b-C.tot[t])>.5)gap.push({t:t+1,bku:b,rekap:C.tot[t]})}
+ return{T:T,yr:yr,qs:qs,qe:qe,C:C,fk:fk,sa:sa,SA:SA,t1:t1,t2:t2,PR:PR,PK:PK,bR:bR,bK:bK,pR:pR,pK:pK,belTot:belTot,belR:sum(bR),belK:sum(bK),SK:SK,
+  ang:{pr:apr,pk:apk,j:aj,auto:Rk},pp:pp,plist:plist,bkuEnd:bkuEnd,diff:dkR(SK-bkuEnd),gap:gap,exq:exq,rl:rl,pall:pall,has:C.det.length>0,hasQ:C.act[T-1]===1,sel:{sa:sa},sb:sb,auto:auto,cumM:cumM,qm:qm,silpa:silpa}}
+
+/* Identitas, pejabat & kop — mengikuti menu Cetak Adm. BOSP */
+function dkCtx(){dkAdm();const f=dk.f,Mt=spMeta||{};
+ const sek=dkT(f.sek)||dkT(Mt.nama)||dkT(A.sek)||'………………',SEK=sek.toUpperCase();
+ const kec=dkT(f.kec)||dkT(admKec()),tmp=dkT(f.tmp)||kec||'………………';
+ const jn=(f.jenis==='BOP'||f.jenis==='BOS')?f.jenis:(/(^|\s)(TK|TKIT|KB|RA|PAUD|TPA|SPS|PG|PKBM)(\s|$|-)|PAUD|PRE-?SCHOOL|KELOMPOK BERMAIN|TAMAN KANAK/.test(SEK)?'BOP':'BOS');
+ const kep=dkT(f.kep)||dkT(A.kN),kn=dkT(f.kepNip)||dkT(A.kNip)||dkT(A.kNik),bd=dkT(f.bend)||dkT(A.bN),bn=dkT(f.bendNip)||dkT(A.bNip)||dkT(A.bNik),kab=dkT(A.kab)||'Kabupaten Bekasi';
+ return{sek:sek,SEK:SEK,kec:kec,tmp:tmp,jn:jn,jp:jn==='BOP'?'BOP PAUD':'BOS',kep:kep.toUpperCase()||'………………',kepNip:kn||'-',bend:bd.toUpperCase()||'………………',bendNip:bn||'-',
+  jab:(dkT(f.jab)||'KEPALA').toUpperCase(),skpd:(dkT(f.skpd)||'DINAS PENDIDIKAN').toUpperCase(),opd:dkT(f.opd)||'DISDIK',klas:dkT(f.klas)||dkT(A.nSpKl)||'400.3.5.5',urut:dkT(f.urut),
+  tgl:dkT(f.tgl)||dkToday(),KAB:kab.toUpperCase(),lg:admLogoSrc(),keg:dkT(f.keg)||('Pengelolaan Dana '+(jn==='BOP'?'BOP PAUD':'BOS'))}}
+const dkView=M=>M.qm?M:Object.assign({},M,M.cumM,{diff:dkR(M.cumM.SK-M.bkuEnd)});
+const dkNomor=(X,M)=>X.klas+'/'+(X.urut||'…')+'/SP3B-TW'+M.T+'/'+X.opd+'/'+M.yr;
+const dkPer=M=>BLN[M.qm?(M.T-1)*3:0].toUpperCase()+' s/d '+BLN[M.T*3-1].toUpperCase()+' '+M.yr;
+
+/* ---------- 1. SP3B ---------- */
+function dkSP3B(X,M){
+ const r=(pf,lab,v,b)=>'<tr class="'+(b?'b':'')+'"><td class="pf">'+pf+'</td><td>'+lab+'</td><td class="rp">Rp</td><td class="a">'+dkF(v)+'</td><td></td></tr>';
+ const jn=['Belanja Barang dan Jasa','Belanja Modal Peralatan dan Mesin','Belanja Modal Aset Tetap Lainnya'];
+ let rows=r('a.','Saldo Awal',M.SA,1)+r('b.','Pendapatan',M.PR+M.PK,1)+r('','BOSP REGULER',M.PR)+r('','BOSP KINERJA',M.PK)+r('c.','Belanja',M.belTot,1)+r('','BOSP REGULER',M.belR);
+ jn.forEach((n,i)=>rows+=r('',(i+1)+'. '+n,M.bR[i]));rows+=r('','BOSP KINERJA',M.belK);jn.forEach((n,i)=>rows+=r('',(i+1)+'. '+n,M.bK[i]));rows+=r('d.','Saldo Akhir',M.SK,1);
+ return'<div class="dk-pg" data-doc="sp3b"><div class="dk-box"><div class="dk-hd"><div class="dk-lg">'+(X.lg?'<img src="'+X.lg+'" alt="">':'')+'</div><div class="dk-ht"><div class="k1 dk-fit">PEMERINTAH '+esc(X.KAB)+'</div><div class="k2 dk-fit">SURAT PERMINTAAN PENGESAHAN PENDAPATAN DAN BELANJA (SP3B)</div>'+
+ '<table class="dk-mt"><tr><td>Nama Sub Unit</td><td>: '+esc(X.SEK)+'</td></tr><tr><td>Tanggal</td><td>: '+esc(dkDt(X.tgl))+'</td></tr><tr><td>Nomor</td><td>: '+esc(dkNomor(X,M))+'</td></tr><tr><td>Tahun Anggaran</td><td>: '+esc(M.yr)+'</td></tr></table></div></div>'+
+ '<div class="dk-bd"><p>Kepala SKPD '+esc(admTitle(X.skpd))+' memohon kepada Bendahara Umum Daerah selaku PPKD agar mengesahkan dan membukukan pendapatan dan belanja sejumlah:</p><table class="dk-sr"><colgroup><col style="width:16mm"><col style="width:78mm"><col style="width:11mm"><col style="width:30mm"><col></colgroup>'+rows+'</table></div>'+
+ '<div class="dk-sg"><div class="dk-sgc"><div>'+esc(X.tmp)+', '+esc(dkDt(X.tgl))+'</div><div>'+esc(X.jab)+' '+esc(X.SEK)+'</div><div class="dk-gap"></div><div>'+esc(X.kep)+'</div><div>NIP. '+esc(X.kepNip)+'</div></div></div></div></div>'}
+
+/* ---------- 2. SPTJM ---------- */
+function dkSPTJM(X,M){
+ const r=(lab,v,o)=>{o=o||{};return'<tr class="'+(o.b?'b':'')+'"><td class="l1 '+(o.i?'i':'')+'">'+lab+'</td><td class="rp">'+(o.nr?'':'Rp')+'</td><td class="a">'+(o.nr?'':dkF(v,1))+'</td><td></td></tr>'};
+ const jn=['Jenis Belanja Barang dan Jasa','Jenis Belanja Modal Peralatan dan Mesin','Jenis Belanja Modal Alat Kantor Lainnya'],j=X.jn;
+ let rows=r('A. Saldo Awal Dana '+j,M.SA,{b:1})+r('B. Penerimaan Dana '+j,M.PR+M.PK,{b:1})+r('1. '+j+' REGULER Tahap I',M.t1,{i:1})+r('2. '+j+' REGULER Tahap II',M.t2,{i:1})+r('3. KINERJA',M.PK,{i:1})+
+  r('C. Pengeluaran Dana '+j,M.belTot,{b:1})+r('Dana '+j+' REGULER',M.belR,{i:1});
+ jn.forEach((n,i)=>rows+=r((i+1)+'. '+n,M.bR[i],{i:1}));rows+=r('Dana '+j+' KINERJA',M.belK,{i:1});jn.forEach((n,i)=>rows+=r((i+1)+'. '+n,M.bK[i],{i:1}));rows+=r('D. Sisa Dana '+j,M.SK,{b:1});
+ const ie=(a,b)=>'<tr><td>'+a+'</td><td>:</td><td>'+b+'</td></tr>';
+ return'<div class="dk-pg" data-doc="sptjm">'+admKop()+'<div class="dk-ttl"><u>SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK</u><div class="s">'+esc(dkNomor(X,M))+'</div></div>'+
+ '<table class="dk-if">'+ie('1. Nama SKPD',esc(X.skpd))+ie('2. Unit Organisasi',esc(X.SEK))+ie('3. Kecamatan',esc(X.kec||'………………'))+ie('4. Tanggal',esc(dkDt(X.tgl)))+ie('5. Kegiatan',esc(X.keg))+'</table>'+
+ '<p class="dk-ps">Saya yang bertanda tangan dibawah ini menyatakan bahwa bertanggung jawab secara formal dan materiil atas kebenaran realisasi penerimaan dan pengeluaran Dana '+esc(X.jp)+' serta kebenaran perhitungan dan setoran pajak yang telah dipungut atas penggunaan Dana '+esc(X.jp)+' pada triwulan '+M.T+' tahun anggaran '+esc(M.yr)+' dengan rincian sebagai berikut:</p>'+
+ '<table class="dk-am">'+rows+'</table>'+
+ '<p class="dk-ps">Bukti-bukti atas belanja tersebut pada huruf C disimpan pada Satdik '+esc(X.SEK)+' untuk kelengkapan Administrasi dan keperluan pemeriksaan sesuai peraturan perundang-undangan. Apabila bukti-bukti tersebut tidak benar yang mengakibatkan kerugian daerah, saya bertanggungjawab sepenuhnya atas kerugian daerah dimaksud sesuai kewenangan saya berdasarkan ketentuan peraturan perundang-undangan.</p>'+
+ '<p class="dk-ps">Demikian Surat Pernyataan ini dibuat dengan sebenarnya.</p>'+
+ '<div class="dk-sgl"><div>'+esc(X.tmp)+', '+esc(dkDt(X.tgl))+'</div><div>'+esc(X.jab)+' '+esc(X.SEK)+'</div><div class="dk-gap"></div><div>'+esc(X.kep)+'</div><div>NIP. '+esc(X.kepNip)+'</div></div></div>'}
+
+/* ---------- 3. Realisasi ---------- */
+function dkReal(X,M){
+ const j=X.jn,a=M.ang,rw=(no,lab,ag,s,t,o)=>{o=o||{};const jm=dkR(s+t);return'<tr class="'+(o.b?'b':'')+'"><td class="c">'+no+'</td><td class="'+(o.sp?'sp':'')+'" style="'+(o.r?'text-align:right':'')+'">'+lab+'</td><td class="n">'+dkC(ag,1)+'</td><td class="n">'+dkC(s,1)+'</td><td class="n">'+dkC(t,1)+'</td><td class="n">'+dkC(jm,1)+'</td><td class="n"'+(o.nb?' style="font-weight:400"':'')+'>'+dkC(ag-jm,1)+'</td></tr>'};
+ const lb=(no,lab,o)=>'<tr class="'+((o&&o.b)?'b':'')+'"><td class="c">'+no+'</td><td>'+lab+'</td><td class="n">'+((o&&o.ag!=null)?dkC(o.ag,1):'')+'</td><td></td><td></td><td></td><td></td></tr>';
+ const empty='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+ let h=empty+lb('','Penerimaan',{b:1,ag:a.pr+a.pk})+rw('',j+' Reguler',a.pr,M.rl.rPre,M.rl.rCur,{sp:1})+rw('',j+' Kinerja',a.pk,M.pp.k,M.PK,{sp:1})+
+  rw('','Jumlah',a.pr+a.pk,M.rl.rPre+M.pp.k,M.rl.rCur+M.PK,{b:1,r:1,nb:1})+empty+lb('','Pengeluaran',{b:1});
+ const grp=[['a. Belanja Barang dan Jasa',[0]],['b. Belanja Modal:',null],['1) Belanja Modal Peralatan dan Mesin',[1]],['2) Belanja Modal Aset Tetap Lainnya',[2]]];
+ const blk=(i)=>rw('',j+' REGULER',a.j[i],M.pR[i],M.bR[i],{sp:1})+rw('',j+' KINERJA',0,M.pK[i],M.bK[i],{sp:1});
+ h+=lb('',grp[0][0])+blk(0)+lb('',grp[1][0])+lb('',grp[2][0])+blk(1)+lb('',grp[3][0])+blk(2);
+ const sm=x=>x.reduce((p,q)=>p+q,0),agT=dkR(sm(a.j)),sT=dkR(sm(M.pR)+sm(M.pK)),tT=dkR(M.belTot);
+ h+=rw('','Jumlah',agT,sT,tT,{b:1,r:1});
+ return'<div class="dk-pg" data-doc="real">'+admKop()+'<div class="dk-ttl">LAPORAN PENGGUNAAN HIBAH DANA BOSP<br>TRIWULAN '+M.T+'<br>'+esc(X.SEK)+'</div>'+
+ '<p style="margin:0 0 3pt;font-size:10.5pt">Bersama ini kami laporkan realisasi atas penggunaan Dana '+esc(j)+' Reguler untuk triwulan '+M.T+' tahun anggaran '+esc(M.yr)+' sebagai berikut:</p>'+
+ '<table class="dk-rt"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:14.4%"><col style="width:14.4%"><col style="width:14.4%"><col style="width:14.4%"><col style="width:14.4%"></colgroup><thead><tr><th>No.</th><th>Uraian</th><th>Jumlah Anggaran (Rp)</th><th>Realisasi s/d Triwulan sebelumnya (Rp)</th><th>Realisasi Triwulan ini (Rp)</th><th>Jumlah Realisasi s/d Triwulan Ini (Rp)</th><th>Selisih/ Kurang (Rp)</th></tr></thead><tbody>'+h+'</tbody></table>'+
+ '<p class="dk-ps" style="margin-top:10pt;font-size:10.5pt">Laporan realisasi yang disampaikan telah sesuai dengan sasaran penggunaan yang ditetapkan dengan peraturan perundang-undangan dan telah didukung oleh kelengkapan dokumen yang sah sesuai ketentuan yang berlaku dan bertanggungjawab atas kebenarannya. Demikian laporan realisasi ini dibuat untuk digunakan sebagaimana mestinya.</p>'+
+ '<div class="dk-sgc" style="margin-top:8pt"><div>'+esc(X.tmp)+', '+esc(dkDt(X.tgl))+'</div><div>'+esc(X.jab)+' '+esc(X.SEK)+'</div><div class="dk-gap"></div><div>'+esc(X.kep)+'</div><div>NIP. '+esc(X.kepNip)+'</div></div></div>'}
+
+/* ---------- 4. Buku Kas ---------- */
+function dkBuku(X,M){
+ const j=X.jn;let s=M.SA;
+ const rw=(no,ur,pd,bl,sd,o)=>{o=o||{};return'<tr class="'+(o.g?'g':'')+'"><td class="c">'+no+'</td><td></td><td></td><td class="'+(o.i?'i':'')+'">'+ur+'</td><td class="n">'+(pd==null?'':dkZ(pd))+'</td><td class="n">'+(bl==null?'':dkZ(bl))+'</td><td class="n">'+(sd==null?'':dkZ(sd))+'</td></tr>'};
+ const em='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+ let h=rw(1,'SALDO PERIODE SEBELUMNYA',M.SA,null,s)+em;
+ s=dkR(s+M.PR);h+=rw(2,'PENDAPATAN DANA '+j+' - reguler',M.PR,null,s);s=dkR(s+M.PK);h+=rw('','PENDAPATAN DANA '+j+' - kinerja',M.PK,null,s)+em;
+ const nm=['Belanja Barang dan Jasa','Belanja Modal KIB-B','Belanja Modal KIB-E'];
+ h+=rw(3,'BELANJA DANA '+j+' REGULER :',null,null,null);M.bR.forEach((v,i)=>{s=dkR(s-v);h+=rw('',nm[i],null,v,s,{i:1})});
+ h+=rw('','BELANJA DANA '+j+' KINERJA :',null,null,null);M.bK.forEach((v,i)=>{s=dkR(s-v);h+=rw('',nm[i],null,v,s,{i:1})});
+ h+=rw(4,'SALDO AKHIR',dkR(M.SA+M.PR+M.PK),M.belTot,s,{g:1});
+ const ie=(a,b)=>'<tr><td>'+a+'</td><td>:</td><td>'+b+'</td></tr>';
+ return'<div class="dk-pg" data-doc="buku">'+admKop()+'<div class="dk-ttl">BUKU KAS BENDAHARA PENERIMAAN DANA '+esc(j)+' '+esc(X.SEK)+'<br>DALAM RANGKA PENCATATAN PENDAPATAN DAN BELANJA</div>'+
+ '<table class="dk-if" style="margin-bottom:4pt">'+ie('1. Nama SKPD',esc(X.skpd))+ie('2. Unit Organisasi',esc(X.SEK))+ie('3. Bendahara BOS',esc(X.bend))+ie('4. Periode',esc(dkPer(M)))+'</table>'+
+ '<table class="dk-bk"><colgroup><col style="width:6%"><col style="width:12%"><col style="width:11%"><col style="width:33%"><col style="width:13%"><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>NO</th><th>TANGGAL</th><th>NO BUKTI</th><th>URAIAN</th><th>PENDAPATAN</th><th>BELANJA</th><th>SALDO</th></tr></thead><tbody>'+h+'</tbody></table>'+
+ '<div class="dk-bs"><div><div>&nbsp;</div><div>Mengesahkan,</div><div>'+esc(X.jab)+' '+esc(X.SEK)+'</div><div>Selaku Kuasa Pengguna Anggaran</div><div class="nm">'+esc(X.kep)+'</div><div>NIP. '+esc(X.kepNip)+'</div></div>'+
+ '<div><div>'+esc(X.tmp)+', '+esc(dkDt(X.tgl))+'</div><div>&nbsp;</div><div>Bendahara Pengeluaran Pembantu</div><div>&nbsp;</div><div class="nm">'+esc(X.bend)+'</div><div>NIP. '+esc(X.bendNip)+'</div></div></div></div>'}
+
+/* ---------- Render & kontrol ---------- */
+const dkFns=[dkSP3B,dkSPTJM,dkReal,dkBuku];
+function dkFit(){document.querySelectorAll('#dk_doc .ak-l').forEach(l=>{const s=l.firstElementChild;if(!s)return;s.style.transform='';const av=l.clientWidth,w=s.getBoundingClientRect().width;if(av>0&&w>av)s.style.transform='scaleX('+(av/w).toFixed(4)+')'});
+ document.querySelectorAll('#dk_doc .dk-fit').forEach(e=>{e.style.transform='';e.style.transformOrigin='center';const av=e.clientWidth,w=e.scrollWidth;if(av>0&&w>av)e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*av/w*.98)+'px'})}
+function dkDocHtml(){const X=dkCtx(),M=dkCalc(),V=dkView(M);return(dk.all?[0,1,2,3]:[dk.tab]).map(i=>dkFns[i](X,i===2?M:V)).join('')}
+function dkSet(k,v){dkLoad();dk.f[k]=v;dkSave();dkRender()}
+function dkTw(v){dkLoad();dk.tw=+v||0;dkSave();dkRender()}
+function dkClr(k){dkLoad();delete dk.f[k];dkSave();dkRender();toast('Koreksi manual dihapus, angka kembali otomatis dari BKU')}
+function dkReset(){ask('Hapus semua isian &amp; koreksi pada menu dokumen (SP3B, SPTJM, Realisasi, Buku Kas)? Data BKU, Rekap Belanja dan RKAS tidak terhapus.',1).then(y=>{if(!y)return;dk.f={};dk.tw=0;dkSave();dkRender();toast('Isian dokumen direset')})}
+function dkOff(){const s=$('v-sp3b');if(!s)return;s.classList.remove('dkon');[0,1,2,3].forEach(i=>{const b=$('sp3_d'+i);if(b)b.classList.remove('on')});try{pgSet('sp3b')}catch(e){}}
+function dkTab(k){dkLoad();dk.tab=k;dk.all=false;const s=$('v-sp3b');s.classList.add('dkon');s.classList.remove('rk3on');$('sp3_t1').classList.remove('on');$('sp3_t2').classList.remove('on');
+ [0,1,2,3].forEach(i=>$('sp3_d'+i).classList.toggle('on',i===k));if(typeof spPClose==='function')spPClose();dkRender()}
+function dkPrint(all){if(!spRows.length)return toast('Import file BKU dahulu');dk.all=!!all;dkRenderDoc();
+ const t0=document.title,M=dkCalc(),nm=all?'SP3B_SPTJM_Realisasi_BukuKas':DK_DOC[dk.tab],sek=String((spMeta||{}).nama||'Sekolah').replace(/[^\w]+/g,'_');
+ $('pg').textContent='@page{size:215mm 330mm;margin:12mm 15mm}';document.title=nm+'_TW'+M.T+'_'+sek+'_'+M.yr;
+ const done=()=>{removeEventListener('afterprint',done);document.title=t0;dk.all=false;try{pgSet('sp3b')}catch(e){}dkRenderDoc()};
+ addEventListener('afterprint',done);toast('Pada jendela cetak pilih printer atau "Simpan sebagai PDF" (kertas F4 215 × 330 mm)');setTimeout(()=>{dkFit();window.print()},200)}
+function dkRenderDoc(){const el=$('dk_doc');if(!el)return;el.innerHTML=dkDocHtml();dkFit()}
+function dkRender(){const el=$('sp_dk');if(!el)return;dkLoad();
+ if(!spRows.length){el.innerHTML='<div class="bk-card sp-card"><div class="sp-em"><div style="font-size:56px">📄</div><b style="font-size:16px">Belum ada data BKU</b><br>Buka tab <b>Rincian Transaksi</b> → <b>Import File PDF</b> (Buku Kas Umum Tahunan), lalu pilih kode rekening di tab <b>Rekap Belanja (Triwulan)</b>. Keempat dokumen terisi otomatis.</div></div>';return}
+ const id=(spMeta.npsn||'')+'|'+(spMeta.thn||'');if(dk.id!==undefined&&dk.id!==id){dk.f={};dk.tw=0}if(dk.id!==id){dk.id=id;dkSave()}
+ const X=dkCtx(),M=dkView(dkCalc()),f=dk.f,ph=n=>esc(dkFmt(dkR(n),0)),v=k=>esc(f[k]||'');
+ const inp=(k,l,p,t)=>'<div><label>'+l+'</label><input '+(t?'type="'+t+'" ':'')+'value="'+v(k)+'" placeholder="'+esc(p||'')+'" onchange="dkSet(\''+k+'\',this.value)"></div>';
+ const num=(k,l,a)=>'<div><label>'+l+'</label><input inputmode="numeric" value="'+v(k)+'" placeholder="Otomatis: '+ph(a)+'" onchange="dkSet(\''+k+'\',this.value)"></div>';
+ const twOpt='<option value="0" '+(!dk.tw?'selected':'')+'>Otomatis (Triwulan '+M.T+')</option>'+[1,2,3,4].map(t=>'<option value="'+t+'" '+(dk.tw===t?'selected':'')+'>Triwulan '+t+' ('+RK3_TW[t-1]+')</option>').join('');
+ const btn=(i,l)=>'';
+ let warn='';
+ if(!M.has)warn+='<div class="dk-wn">Belum ada kode rekening yang dipilih di tab <b>Rekap Belanja (Triwulan)</b>, jadi seluruh belanja bernilai 0. Buka tab tersebut, pilih bulan lalu centang kode rekening.</div>';
+ else if(!M.hasQ)warn+='<div class="dk-wn">Triwulan '+M.T+' belum memiliki kode rekening terpilih di Rekap Belanja, jadi belanja triwulan ini bernilai 0.</div>';
+ M.gap.forEach(g=>{warn+='<div class="dk-wn">Triwulan '+g.t+': belanja di BKU (5.1.02 / 5.2.02 / 5.2.05) = <b>Rp '+dkFmt(g.bku,0)+'</b>, sedangkan yang terpilih di Rekap = <b>Rp '+dkFmt(g.rekap,0)+'</b>. Lengkapi pilihan kode rekening agar realisasi akurat.</div>'});
+ [['sa','Saldo Awal',M.auto.sa],['pr','Pendapatan Reguler',M.auto.pr],['pk','Pendapatan Kinerja',M.auto.pk]].forEach(a=>{const o=dkNum(f[a[0]]);if(o!=null)warn+='<div class="dk-wn">⚠ <b>Koreksi manual aktif</b> untuk '+a[1]+': dokumen memakai <b>Rp '+dkFmt(o,0)+'</b>, sedangkan hitungan otomatis dari BKU = <b>Rp '+dkFmt(a[2],0)+'</b>. Angka koreksi tersimpan di browser dan tetap dipakai di semua triwulan sampai dikosongkan. <button class="btn y" style="padding:2px 10px;margin-left:6px" onclick="dkClr(\''+a[0]+'\')">Hapus koreksi</button></div>'});
+ if(dkNum(f.sa)==null&&Math.abs(M.sb.bku-M.sa)>.5)warn+='<div class="dk-wn">Saldo awal hitungan (<b>Rp '+dkFmt(M.sa,0)+'</b>) berbeda dari kolom SALDO pada BKU sebelum triwulan ini (<b>Rp '+dkFmt(M.sb.bku,0)+'</b>, setelah bunga/adm bank/pajak dikeluarkan). Periksa baris penerimaan/pengeluaran yang salah terbaca saat impor PDF.</div>';
+ if(Math.abs(M.diff)>.5&&dkNum(f.sa)==null&&dkNum(f.pr)==null&&dkNum(f.pk)==null)warn+='<div class="dk-wn">Saldo akhir hitungan (<b>Rp '+dkFmt(M.SK,0)+'</b>) berbeda <b>Rp '+dkFmt(Math.abs(M.diff),0)+'</b> dari saldo BKU tanpa bunga/adm bank/pajak (<b>Rp '+dkFmt(M.bkuEnd,0)+'</b>). Periksa kode rekening di luar 5.1.02/5.2.02/5.2.05 atau pajak yang belum disetor.</div>';
+ else if(!warn)warn='<div class="dk-wn dk-ok">✔ Saldo akhir hitungan sama dengan saldo BKU (tanpa bunga/adm bank/pajak) akhir triwulan '+M.T+' (Rp '+dkFmt(M.SK,0)+').</div>';
+ const pl=M.pall.map(p=>'<tr><td><input type="checkbox" '+(p.on?'checked ':'')+'onchange="dkPx(\''+encodeURIComponent(p.key).replace(/'/g,'%27')+'\',this.checked)" title="Centang = dihitung sebagai pendapatan BOSP/BOP"></td><td>'+esc(p.tg)+'</td><td>'+esc(p.ur)+'</td><td>'+(p.on?(p.k?'Kinerja':'Reguler'+(p.th?' Tahap '+(p.th===1?'I':'II'):'')):'<span style="color:#a61b1b">Tidak dihitung</span>')+'</td><td class="n">'+dkFmt(p.v,0)+'</td></tr>').join('')||'<tr><td colspan="5" style="color:#64748b">Tidak ada penerimaan dana pada triwulan ini (pendapatan Rp 0).</td></tr>';
+ if(M.pall.some(p=>!p.on))warn+='<div class="dk-wn dk-in">Ada penerimaan di BKU yang <b>tidak dihitung sebagai pendapatan</b> (bukan dana BOSP/BOP, mis. tarik tunai, pemindahbukuan, pengembalian). Jika salah satunya sebenarnya dana BOSP/BOP, centang barisnya pada tabel penerimaan di bawah.</div>';
+ const sr=[[M.qm?'Saldo awal triwulan (saldo BKU akhir triwulan sebelumnya)':'Saldo awal SP3B = saldo akhir tahun lalu di BKU (kumulatif 1 Januari s/d akhir triwulan '+M.T+')',M.SA],['&nbsp;&nbsp;↳ saldo akhir tahun lalu (baris “Saldo …” di BKU'+(M.sb.sdRows.length?': '+M.sb.sdRows.map(x=>esc(x.ur)+' '+dkFmt(x.v,0)).join(' + '):'')+')',M.sb.saldoThn],].concat(M.qm?[['&nbsp;&nbsp;↳ + penerimaan sebelum triwulan ini (di luar bunga/adm bank/pajak)',M.sb.preIn],['&nbsp;&nbsp;↳ − belanja sebelum triwulan ini',M.sb.preOut]]:[]).concat(M.silpa?[['&nbsp;&nbsp;↳ + SiLPA kuncian (input manual)',M.silpa]]:[]).concat([['Pendapatan BOSP/BOP Reguler (SP3B, tanpa saldo tahun lalu)',M.PR],['Penerimaan triwulan ini pada Realisasi (pendapatan + saldo tahun lalu Rp '+dkFmt(M.rl.sdIn,0)+')',M.rl.rCur],['Pendapatan Kinerja',M.PK],['Belanja Barang dan Jasa (5.1.02)',M.bR[0]+M.bK[0]],['Belanja Modal KIB-B (5.2.02)',M.bR[1]+M.bK[1]],['Belanja Modal KIB-E (5.2.05)',M.bR[2]+M.bK[2]]]).map(a=>'<tr><td>'+a[0]+'</td><td class="n">'+dkFmt(a[1],0)+'</td></tr>').join('')+'<tr class="t"><td>Saldo akhir (saldo awal + pendapatan − belanja)</td><td class="n">'+dkFmt(M.SK,0)+'</td></tr>';
+ el.innerHTML='<div class="sp-info rk3-np"><b>'+esc(X.sek)+'</b> &nbsp;•&nbsp; Triwulan '+M.T+' ('+RK3_TW[M.T-1]+' '+esc(M.yr)+') &nbsp;•&nbsp; Dokumen: <b>'+DK_DOC[dk.tab]+'</b><br><small style="color:#64748b">Angka belanja diambil dari tab <b>Rekap Belanja (Triwulan)</b>; saldo &amp; pendapatan dari BKU; anggaran dari RKAS. Kop surat, kepala sekolah &amp; bendahara mengikuti menu <b>Cetak Adm. BOSP</b> (kop saat ini: '+esc(String((A.k&&A.k[2])||'-'))+').</small></div>'+
+ '<div class="tools rk3-np"><div><label>TRIWULAN</label><select onchange="dkTw(this.value)">'+twOpt+'</select></div>'+inp('klas','NOMOR KLASIFIKASI',X.klas)+inp('urut','NOMOR URUT SURAT','mis. 3739')+inp('opd','KODE OPD',X.opd)+inp('tgl','TANGGAL DOKUMEN',dkToday(),'date')+inp('tmp','TEMPAT PENANDATANGANAN',X.tmp)+
+ '<div><label>JENIS DANA</label><select onchange="dkSet(\'jenis\',this.value)"><option value="" '+(!f.jenis?'selected':'')+'>Otomatis ('+X.jn+')</option><option value="BOP" '+(f.jenis==='BOP'?'selected':'')+'>BOP (PAUD/TK/KB)</option><option value="BOS" '+(f.jenis==='BOS'?'selected':'')+'>BOS (SD/SMP)</option></select></div>'+
+ '<div><label>DASAR SP3B</label><select onchange="dkSet(\'mode\',this.value)"><option value="q" '+(f.mode!=='k'?'selected':'')+'>Per triwulan — format Dinas (saldo awal = saldo akhir triwulan sebelumnya)</option><option value="k" '+(f.mode==='k'?'selected':'')+'>Kumulatif s/d triwulan (saldo awal = saldo tahun lalu)</option></select></div>'+inp('silpa','SILPA KUNCIAN (RP) — masuk ke saldo awal','0')+
+ '<div class="bg"><button class="btn y" onclick="dkPrint(0)">🖨 CETAK '+DK_DOC[dk.tab].toUpperCase().replace('_',' ')+'</button><button class="btn r" onclick="dkPrint(0)">📄 SAVE PDF</button><button class="btn g" onclick="dkPrint(1)">🖨 CETAK SEMUA (4)</button><button class="btn r" onclick="dkReset()">↺ Reset Isian</button></div></div>'+
+ '<details class="bk-card sp-card rk3-np" style="margin-top:12px"><summary style="cursor:pointer;padding:12px 16px;font-weight:700;color:#0b3d91">👤 Identitas &amp; Penandatangan <small style="font-weight:400;color:#5a6f99">(kosong = otomatis dari BKU / Cetak Adm. BOSP)</small></summary><div class="tools" style="margin:0 0 12px">'+
+ inp('sek','NAMA SEKOLAH / SUB UNIT',X.sek)+inp('kec','KECAMATAN',X.kec)+inp('skpd','NAMA SKPD',X.skpd)+inp('keg','KEGIATAN (SPTJM)',X.keg)+inp('kep','NAMA KEPALA SEKOLAH',X.kep)+inp('kepNip','NIP KEPALA SEKOLAH',X.kepNip)+inp('jab','JABATAN PENANDATANGAN',X.jab)+inp('bend','NAMA BENDAHARA',X.bend)+inp('bendNip','NIP BENDAHARA',X.bendNip)+'</div></details>'+
+ '<details class="bk-card sp-card rk3-np" style="margin-top:12px"><summary style="cursor:pointer;padding:12px 16px;font-weight:700;color:#0b3d91">🔢 Angka Anggaran &amp; Koreksi Manual <small style="font-weight:400;color:#5a6f99">(kosong = otomatis; isi hanya bila perlu dikoreksi)</small></summary><div class="tools" style="margin:0 0 12px">'+
+ num('sa',M.qm?'SALDO AWAL TRIWULAN (RP)':'SALDO AWAL = SALDO TAHUN LALU (RP)',M.auto.sa)+num('pr','PENDAPATAN REGULER TRIWULAN INI (RP)',M.auto.pr)+num('pk','PENDAPATAN KINERJA TRIWULAN INI (RP)',M.auto.pk)+num('apr','ANGGARAN PENERIMAAN REGULER (RP)',M.ang.auto.pr)+num('apk','ANGGARAN PENERIMAAN KINERJA (RP)',M.ang.auto.pk)+
+ num('abj0','ANGGARAN BELANJA BARANG &amp; JASA (RP)',M.ang.auto.j[0])+num('abj1','ANGGARAN BELANJA MODAL KIB-B (RP)',M.ang.auto.j[1])+num('abj2','ANGGARAN BELANJA MODAL KIB-E (RP)',M.ang.auto.j[2])+'</div>'+
+ (M.ang.auto.mis?'<div class="dk-wn" style="margin:0 16px 12px">RKAS yang terimpor milik <b>'+esc(M.ang.auto.mis)+'</b>'+(M.ang.auto.misN?' (NPSN '+esc(M.ang.auto.misN)+')':'')+', bukan <b>'+esc((spMeta||{}).nama||'sekolah pada BKU')+'</b>'+((spMeta||{}).npsn?' (NPSN '+esc(spMeta.npsn)+')':'')+', sehingga anggarannya <b>tidak dipakai</b>. Impor RKAS yang sesuai di menu <b>Import RKAS Triwulan</b> atau isi manual di atas.</div>':M.ang.auto.has?'':'<div class="dk-wn dk-in" style="margin:0 16px 12px">RKAS belum diimpor, kolom <b>Jumlah Anggaran</b> pada Realisasi akan kosong. Impor di menu <b>Import RKAS Triwulan</b> atau isi manual di atas.</div>')+'</details>'+
+ '<div class="bk-card sp-card rk3-np" style="margin-top:12px"><div class="sp-h"><span>📑 Sumber Angka Otomatis <small>(Triwulan '+M.T+')</small></span></div><div style="padding:0 16px 14px"><table class="dk-tb"><tbody>'+sr+'</tbody></table>'+warn+
+ '<div class="dk-sec">Dikecualikan dari SP3B (bunga bank, adm bank, pajak/Siplah) — triwulan ini</div><table class="dk-tb"><tbody>'+(M.exq.map(p=>'<tr><td>'+esc(p.tg)+'</td><td>'+esc(p.ur)+'</td><td class="n">'+(p.pm?'+'+dkFmt(p.pm,0):'-'+dkFmt(p.pl,0))+'</td></tr>').join('')||'<tr><td style="color:#64748b">Tidak ada baris bunga/adm bank/pajak pada triwulan ini.</td></tr>')+'</tbody></table><div class="dk-sec">Penerimaan dana pada triwulan ini (dari BKU)</div><table class="dk-tb"><thead><tr><th>Hitung</th><th>Tanggal</th><th>Uraian</th><th>Klasifikasi</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>'+pl+'</tbody></table></div></div>'+
+ ((dk.tab===2&&!dk.all&&(!M.ang.auto.has||M.ang.auto.mis))?'<div class="bk-card sp-card rk3-np" style="margin-top:12px"><div style="padding:12px 16px"><div class="dk-wn" style="margin:0 0 10px">'+(M.ang.auto.mis?'RKAS yang terimpor milik <b>'+esc(M.ang.auto.mis)+'</b>'+(M.ang.auto.misN?' (NPSN '+esc(M.ang.auto.misN)+')':'')+', bukan <b>'+esc((spMeta||{}).nama||'sekolah pada BKU')+'</b>'+((spMeta||{}).npsn?' (NPSN '+esc(spMeta.npsn)+')':''):'RKAS belum diimpor')+', sehingga kolom <b>Jumlah Anggaran (Rp)</b> kosong. Anggaran tidak tersedia di file BKU. Impor PDF RKAS Triwulan sekolah ini di menu <b>Import RKAS Triwulan</b>, atau ketik angkanya di bawah ini (tabel langsung terisi).</div><div class="tools" style="margin:0">'+num('apr','ANGGARAN PENERIMAAN REGULER (RP)',M.ang.auto.pr)+num('apk','ANGGARAN PENERIMAAN KINERJA (RP)',M.ang.auto.pk)+num('abj0','ANGGARAN BELANJA BARANG &amp; JASA (RP)',M.ang.auto.j[0])+num('abj1','ANGGARAN BELANJA MODAL KIB-B (RP)',M.ang.auto.j[1])+num('abj2','ANGGARAN BELANJA MODAL KIB-E (RP)',M.ang.auto.j[2])+'</div></div></div>':'')+
+ '<div class="rk3-np" style="margin:10px 0 0;padding:9px 14px;border-radius:10px;background:#eef4ff;border:1px solid #b8c9ea;color:#0b3d91;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Dokumen di bawah ini untuk <b>Triwulan '+M.T+' ('+RK3_TW[M.T-1]+' '+esc(M.yr)+')</b>. Ganti triwulan: <select onchange="dkTw(this.value)" style="padding:4px 8px;border-radius:8px">'+twOpt+'</select></div>'+
+ '<div id="dk_doc"></div>';
+ dkRenderDoc()}
+(function(){const o=rk3Tab;rk3Tab=function(n){dkOff();return o.apply(this,arguments)}})();
+(function(){const r=spRender;spRender=function(){const v=r.apply(this,arguments);if($('v-sp3b').classList.contains('dkon'))dkRender();return v}})();
+
 
 /* ===== SI: peringatan selisih terhadap pagu RKAS triwulan ===== */
 var siWarnLast=null,siWarnT=null;
@@ -2830,6 +3251,41 @@ VT.cov=['📘','Cetak Cover RKAS','Cover RKAS 2 desain, 5 kombinasi warna, cetak
 
 
 uiRestore();
+
+/* ===== PANDUAN PER MENU (📖) — blok lipat di bawah judul tiap menu; tidak mengubah isi menu lain ===== */
+const PG_G={
+bku:{t:'Cek Pengerjaan BKU',intro:'Dipakai untuk memastikan saldo BKU sama dengan saldo rekening koran, bulan demi bulan, sebelum laporan dibuat.',s:[
+['Langkah kerja',['Pilih <b>📅 Periode Laporan</b> (bulan yang sedang dicek).','Isi <b>🔑 NPSN</b> (klik 👁 untuk melihat/menyembunyikan angkanya); <b>🏫 Nama Lembaga</b> terisi otomatis dari NPSN.','Isi <b>🕘 SiLPA Tahun sebelumnya</b> (sisa dana tahun lalu) sesuai BKU.','Isi <b>🏦 Saldo Awal Rek. Koran</b> dan <b>👛 Saldo Akhir Rekening</b> dari rekening koran bank bulan itu.','Isi <b>📖 Saldo BKU</b> (saldo akhir menurut Buku Kas Umum bulan itu).','Lihat <b>Hasil Verifikasi Selisih</b>: bila selisih 0 berarti OK, bila tidak berarti periksa transaksi (bunga, adm bank, pajak yang belum dibukukan, atau transaksi yang belum dicatat).','Klik <b>💾 SIMPAN DATA MONITORING</b> agar status bulan tersebut tercatat di tabel.']],
+['Tombol lain',['Tabel/dashboard <b>📈 Dashboard Pendampingan Sinkronisasi BKU</b> menampilkan status OK/CEK tiap bulan. Klik label <b>OK/CEK</b> pada tabel untuk menghapus status bulan tersebut.','<b>🖨 Cetak Rekap</b> mencetak rekap monitoring.','<b>HAPUS SEMUA DATA BKU</b> menghapus seluruh data monitoring di perangkat ini (minta konfirmasi; buat Backup Data dulu bila ragu).']]]},
+rkas:{t:'Import RKAS Triwulan',intro:'RKAS adalah sumber <b>anggaran/pagu</b> untuk Realisasi, Cetak SI, dan Cetak Adm. BOSP. Impor dulu RKAS sekolah yang sedang dikerjakan.',s:[
+['Langkah kerja',['Klik <b>⬆ Import File PDF</b> lalu pilih PDF <i>Kertas Kerja RKAS per Triwulan</i> dari ARKAS (harus PDF asli, bukan hasil scan). Tunggu sampai tabel muncul.','Pilih <b>TRIWULAN</b> 1–4 atau semua.','Atur <b>TAMPILKAN</b>: <i>Hanya yang bernilai &gt; 0</i> atau <i>Semua uraian</i>; gunakan <b>CARI URAIAN / KODE</b> untuk menyaring.','Centang uraian belanja/kegiatan yang dipakai (centang pada baris induk akan mencentang semua isinya). <b>☑ Pilih Semua</b> dan <b>☐ Kosongkan</b> mempercepat.','Pilih <b>ORIENTASI EXCEL</b> (Landscape/Portrait F4), lalu <b>📗 Export Excel (F4)</b> (harga, jumlah, subtotal, total sudah berumus) atau <b>🖨 CETAK</b>.']],
+['Penting',['Satu RKAS tersimpan di browser dalam satu waktu. Saat pindah sekolah (mis. dari SD ke TK), impor ulang RKAS sekolah baru. RKAS milik sekolah lain tidak dipakai pada kolom Jumlah Anggaran Realisasi.','<b>🗑 Hapus Data</b> menghapus RKAS yang sudah diimpor.']]]},
+sp3b:{t:'Persiapan SP3B',intro:'Urutan kerja: (1) impor BKU tahunan, (2) pilih kode rekening belanja per bulan di Rekap, (3) cek dan cetak SP3B, SPTJM, Realisasi, dan Buku Kas. Keempat dokumen memakai satu sumber angka yang sama.',s:[
+['1. 📋 Rincian Transaksi',['Klik <b>⬆ Import File PDF</b> (BKU Tahunan dari ARKAS). Bisa lebih dari satu file.','Gunakan filter <b>Tanggal</b> (tahun › bulan › tanggal, bisa centang beberapa tanggal), <b>Bulan</b>, <b>Kode Kegiatan</b>, <b>No. Bukti</b>, <b>Cari Uraian / Kode</b>; <b>Baris Nominal 0</b> dan <b>Baris Pajak (Siplah)</b> dapat ditampilkan/disembunyikan.','Centang kode rekening untuk melihat jumlah penerimaan &amp; pengeluarannya. <b>↺ Reset Filter</b> mengembalikan semua filter.','<b>📗 Export Excel</b>, <b>📄 SAVE PDF</b>, <b>🖨 CETAK</b> untuk keluaran; <b>🗑 Hapus Data</b> menghapus BKU yang diimpor.']],
+['2. 🧾 Rekap Belanja (Triwulan)',['Pilih tahun dan bulan, lalu <b>centang kode rekening belanja</b> yang dipakai: 5.1.02 (Barang &amp; Jasa), 5.2.02 (Modal KIB-B Peralatan dan Mesin), 5.2.05 (Modal KIB-E Aset Tetap Lainnya).','Ulangi untuk setiap bulan dalam triwulan. Bila ada selisih antara belanja BKU dan yang dicentang, akan muncul peringatan di Sumber Angka Otomatis.','Pemilihan ini menentukan angka belanja di SP3B, SPTJM, Realisasi, dan Buku Kas.']],
+['3. 📄 SP3B · 📝 SPTJM · 📊 Realisasi · 📒 Buku_Kas',['Pilih <b>Triwulan</b> (otomatis = triwulan terakhir yang ada belanjanya) dan periksa panel <b>Sumber Angka Otomatis</b>: saldo awal, pendapatan, belanja, saldo akhir, dan pesan peringatan.','Panel <b>Penerimaan dana pada triwulan ini</b>: hanya dana BOSP/BOP yang dihitung sebagai pendapatan. Baris lain (tarik tunai, pemindahbukuan, pengembalian) tampil "Tidak dihitung". Bila ada dana BOSP yang tidak terdeteksi, <b>centang kolom Hitung</b> pada barisnya.','Pastikan pesan hijau "Saldo akhir hitungan sama dengan saldo BKU" muncul. Bila merah, ikuti petunjuk di pesan.','Panel <b>Identitas &amp; Penandatangan</b>: lengkapi nama sekolah, kepala sekolah, bendahara, tanggal, nomor surat. Kosong = otomatis dari BKU/Cetak Adm. BOSP.','<b>Realisasi</b>: kolom Jumlah Anggaran diambil dari RKAS sekolah yang sama. Bila kosong, impor RKAS di menu Import RKAS Triwulan, atau ketik anggarannya pada kotak isian di atas dokumen.','Gunakan tombol cetak/Save PDF pada dokumen; <b>Reset</b> pada panel menghapus isian &amp; koreksi dokumen (BKU, Rekap, dan RKAS tidak terhapus).']]]},
+si:{t:'Cetak SI (Standing Instruction)',intro:'SI Non Tunai, SI Tunai, dan SI Pajak disusun otomatis dari RKAS triwulan yang sudah diimpor.',s:[
+['Langkah kerja',['Pastikan RKAS sudah diimpor di menu Import RKAS Triwulan.','Pilih <b>TRIWULAN</b> dan <b>TAMPILKAN / CETAK</b> (Semua, SI Non Tunai, SI Tunai, SI Pajak).','Buka panel <b>🏫 Data Sekolah, Kop, Pejabat &amp; Rekening</b>: isi kop (jenis sekolah Negeri/Swasta, baris kop, logo, atau unggah gambar kop jadi), kepala sekolah &amp; bendahara (NIP angka saja), rekening, tujuan surat, kota, tanggal, nomor, tarif pajak (PPN, PPh 21/22/23) dan batas pemungutan. Klik <b>💾 Simpan</b>.','Panel <b>⚙ Klasifikasi Belanja RKAS</b>: tentukan tiap belanja Tunai / Non Tunai / Pajak, lalu <b>✔ Terapkan ke SI</b>.','Panel <b>🗂 Pengelompokan per Kode Rekening</b>: satu kode = satu baris; <b>＋ Tambah Kode</b> untuk kode baru, <b>👥 Ambil Rekening Guru</b> untuk mengisi dari data guru.','Panel <b>✏ Edit Data SI</b>: koreksi nama barang, atas nama rekening, bank, nomor rekening, nominal &amp; terbilang.','<b>↻ Susun Ulang dari RKAS</b> menyusun ulang SI dari RKAS (isian edit manual dapat tertimpa).','Keluaran: <b>📗 Export Excel</b>, <b>📄 SAVE PDF</b> (pilih jenis SI), <b>🖨 CETAK</b> (F4).']]]},
+spj:{t:'SPJ Tanda Terima Honor',intro:'Menyusun tanda terima honorarium per penerima dan menghitung total serta pajaknya.',s:[
+['Langkah kerja',['Isi data lembaga: ketik <b>NPSN</b> (8 digit; 👁 untuk melihat) lalu <b>Muat Lembaga</b>, atau pakai <b>⬆ Upload Excel</b> (siapkan lewat <b>⬇ Template Excel</b>), atau isi <b>Nama Sekolah (manual)</b>.','Isi <b>Kepala Sekolah</b>, <b>Bendahara</b>, <b>Triwulan</b>, <b>Tahun</b>, <b>Bulan</b>, <b>Kota</b>, <b>Pajak %</b>, dan <b>Jml Bulan</b>.','Pilih jenis honor (Transport, Jam Tatap Muka, Uang Koreksi Soal, Tunjangan, Kasbonan) pada <b>Tambah Penerima</b> lalu klik <b>＋</b>.','Tambah pegawai lewat <b>＋ Tambah Data Pegawai</b> (nama, jabatan, honor, bank, rekening) atau dari Excel.','<b>✔ Cek Data</b> memeriksa kelengkapan (nama, honor, bank, rekening); perbaiki yang ditandai.','<b>🖨 CETAK</b> untuk mencetak tanda terima (A4). <b>🗑 Hapus Lembaga</b> menghapus data lembaga di perangkat ini.']]]},
+absen:{t:'Absen Kehadiran Honor',intro:'Daftar hadir bulanan; rekap dan persentase terhitung otomatis.',s:[
+['Langkah kerja',['Isi data lembaga dan periode seperti di menu SPJ (NPSN/Upload Excel, Bulan, Tahun, Kepala Sekolah, Bendahara).','Pastikan data pegawai ada (<b>＋ Tambah Data Pegawai</b> atau Upload Excel).','Klik sel tanggal untuk mengisi kehadiran; rekap &amp; persentase menghitung sendiri.','<b>✓ Isi Hadir Otomatis</b> mengisi kehadiran sekaligus; koreksi sel yang berbeda secara manual.','<b>✔ Cek Data</b> untuk memeriksa kelengkapan, lalu <b>🖨 CETAK</b> (A4 landscape).']]]},
+kw:{t:'Kwitansi Pembayaran Honor',intro:'Kwitansi per penerima lengkap dengan terbilang, nomor, dan materai otomatis.',s:[
+['Langkah kerja',['Isi data lembaga dan periode (NPSN/Upload Excel, Bulan, Tahun, Kota, Kepala Sekolah, Bendahara).','Pastikan data pegawai dan honor sudah terisi; klik <b>✔ Cek Data</b>.','Terbilang dan nomor kwitansi tersusun otomatis; materai muncul sesuai nominal.','<b>🖨 CETAK</b> (A4 portrait).']]]},
+lain:{t:'Honorarium Kegiatan',intro:'Honorarium guru &amp; staff berdasarkan JTM, kehadiran, tunjangan, dan koreksi soal, dalam format Excel F4 berumus.',s:[
+['Langkah kerja',['Isi <b>Tahun Ajaran</b> dan data lembaga; gunakan <b>Filter Bulan (dari – sampai)</b> lalu <b>🔎 Filter Periode</b> (<b>✕</b> untuk menghapus filter).','<b>⚙ Pengaturan Tarif</b>: isi tarif per JTM/bulan dan tarif per kehadiran, tempat &amp; tanggal tanda tangan, nama terang bendahara.','<b>＋ Tambah Data Honor</b>: isi nama guru/staff, mapel/jabatan, bulan dari–sampai, JTM, jumlah hadir, tunjangan/bulan, dan koreksi soal. Centang "mengajar lebih dari 1 mapel" bila perlu sub-baris. Klik <b>Simpan</b> atau <b>Simpan &amp; Tambah Lagi</b>.','Periksa tabel, lalu <b>📗 Export Excel (.xlsx)</b> atau <b>🖨 Cetak / Export PDF</b> (F4).']]]},
+cov:{t:'Cetak Cover RKAS',intro:'Cover RKAS siap cetak F4 dengan pratinjau langsung.',s:[
+['Langkah kerja',['Pilih <b>Desain 1 (Poster Meriah)</b> atau <b>Desain 2 (Resmi Institusional)</b> dan <b>Kombinasi Warna</b>.','Isi <b>Identitas Cover</b>: nama sekolah, kecamatan, tahun anggaran, tagline.','Logo kiri/kanan: <b>⬆ Unggah</b> gambar sendiri, <b>↺ Bawaan</b> kembali ke logo bawaan, <b>✖ Kosong</b> menghapus logo.','<b>🧹 Reset Default</b> mengembalikan semua isian; <b>🖨 Cetak Cover (F4)</b> mencetak.']]]},
+adm:{t:'Cetak Adm. BOSP',intro:'SK Tim Manajemen BOS, SK Bendahara, SPTJM RKAS, dan Surat Permohonan Pengesahan. Isi data sekali, semua dokumen memakainya.',s:[
+['Langkah kerja',['Pilih dokumen di <b>PILIH DOKUMEN</b>: SK Tim, SK Bendahara, SPTJM RKAS, atau Surat Permohonan Pengesahan.','Isi panel <b>Kop Surat</b> (edit manual + logo kabupaten, atau unggah gambar kop jadi).','Isi <b>Identitas Sekolah, Nomor &amp; Penetapan</b>, <b>Kepala Sekolah &amp; Bendahara</b>, <b>Susunan Keanggotaan Tim BOSP</b> (khusus SK Tim), serta <b>Data SPTJM RKAS &amp; Surat</b> (jenis RKAS Reguler/Perubahan, nomor, tanggal, penandatangan). Pagu &amp; rincian anggaran terisi otomatis dari RKAS.','Tombol bantu: <b>↻ Ambil dari Cetak SI</b>, <b>↻ Ambil dari RKAS</b>, <b>↻ Dari Data Lembaga</b>, <b>🧹 Kosongkan</b>.','Cetak: <b>🖨 CETAK SK Tim</b> / tombol cetak dokumen terpilih, atau <b>🖨 Cetak Keduanya</b> (SPTJM + Surat) — kertas F4.']]]}};
+const PG_WK={spj:1,absen:1,kw:1,lain:1};
+function pgHtml(k){const g=PG_G[k];if(!g)return'';return'<summary>📖 Panduan: '+g.t+'</summary><div class="pg-b"><p>'+g.intro+'</p>'+g.s.map(x=>'<h5>'+x[0]+'</h5><ol>'+x[1].map(i=>'<li>'+i+'</li>').join('')+'</ol>').join('')+'<p class="pg-t">💾 Simpan cadangan berkala lewat menu <b>Backup Data</b> di sidebar. Panduan umum ada di menu <b>Bantuan</b>.</p></div>'}
+function pgEnsure(id,key){const sec=document.getElementById(id);if(!sec)return;let d=sec.querySelector(':scope>details.pg-guide');if(!d){d=document.createElement('details');d.className='pg-guide';const vt=sec.querySelector(':scope>.vt');vt?vt.insertAdjacentElement('afterend',d):sec.prepend(d)}
+ if(d.dataset.k!==key){d.dataset.k=key;d.innerHTML=pgHtml(key);d.open=false}}
+function pgInit(){['bku','sp3b','rkas','si','cov','adm'].forEach(k=>pgEnsure('v-'+k,k))}
+pgInit();
+(function(){const g0=go;go=function(v){const r=g0.apply(this,arguments);try{if(PG_WK[v])pgEnsure('v-work',v)}catch(e){}return r}})();
+
 </script>
 </body>
 </html>

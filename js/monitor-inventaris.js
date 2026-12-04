@@ -46,6 +46,14 @@ function pagu(L,Rk){if(S.pagu>0)return{v:S.pagu,s:'diisi manual'};if(L.P>0)retur
 function schoolName(B){var K=jget('bosp_kalk_v1',null)||{};return(B.meta&&B.meta.nama)||K.sek||''}
 function npsn(B){var K=jget('bosp_kalk_v1',null)||{};return(B.meta&&B.meta.npsn)||K.np||''}
 function inputVal(id){var e=$(id);return e&&e.value?String(e.value).trim():''}
+/* Nama kepala sekolah/bendahara: ikut sekolah milik BKU/NPSN dokumen, bukan sekolah yang kebetulan sedang dimuat di menu SPJ */
+var IDTRY={};
+function idVal(k,np){np=String(np||'').trim();var cu=(typeof cur!=='undefined'&&cur)?cur:null;
+ if(!np||(cu&&String(cu.npsn)===np))return inputVal(k);
+ var v='';try{if(typeof LO!=='undefined'&&LO.set&&LO.set[np]&&LO.set[np][k])v=String(LO.set[np][k]);
+  if(!v&&typeof CC!=='undefined'&&CC.lem&&CC.lem[np]&&CC.lem[np].set&&CC.lem[np].set[k])v=String(CC.lem[np].set[k])}catch(e){}
+ if(!v&&!IDTRY[np]&&typeof g==='function'){IDTRY[np]=1;try{g('getLembaga',np).then(function(){try{if($('x_inv'))invRender()}catch(e){}try{if($('x_hon'))honRender()}catch(e){}}).catch(function(){})}catch(e){}}
+ return v}
 
 /* ---------- klasifikasi kategori juknis ---------- */
 var CATS={hon:'Honor',pem:'Pemeliharaan',buk:'Buku',lain:'Belanja lainnya'};
@@ -207,7 +215,7 @@ function invVals(it,e,regNo){var kt=it.kt,aset=invAset(it,e),jm=e.jml!=null?+e.j
 function tt(k,def){return S.ttd[k]!=null?S.ttd[k]:(def||'')}
 function invDoc(D){var m=D.B.meta||{},K=jget('bosp_kalk_v1',null)||{};
  return{sek:schoolName(D.B),np:npsn(D.B),alamat:tt('alamat',[m.alamat,m.kab].filter(Boolean).join(', ')),sd:tt('sd',m.dana||'BOS Reguler'),
-  thn:S.invAll?'Semua tahun':D.y,tahap:twLabel(),kep:tt('kep',inputVal('kepsek')),nip:tt('nip'),bnd:tt('bnd',inputVal('bend')),nipb:tt('nipb'),
+  thn:S.invAll?'Semua tahun':D.y,tahap:twLabel(),kep:tt('kep',idVal('kepsek',npsn(D.B))),nip:tt('nip'),bnd:tt('bnd',idVal('bend',npsn(D.B))),nipb:tt('nipb'),
   png:tt('png'),nipp:tt('nipp'),kota:tt('kota')}}
 function invRender(){var el=$('x_inv');if(!el)return;var D=invList();INV=D.list;var kib=S.kib,K=KIBN[kib],B=D.B,M=invDoc(D);
  var opt=function(v,cur,l){return'<option value="'+E(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+E(l)+'</option>'};
@@ -342,7 +350,7 @@ function honRender(){var el=$('x_hon');if(!el)return;var P=people(),L=lim(),B=bk
   +'<td class="n">'+(p.hon?N(p.hon):'-')+'</td><td class="c"><span class="xp" style="background:'+st.col+'">'+st.l+'</span><div class="x-sn">'+E(st.n)+'</div></td><td class="x-np"><input value="'+E(s.ket||'')+'" style="min-width:120px" oninput="xhKet('+i+',this.value)"></td><td class="x-np">'+(p.src==='man'?'<button class="del" onclick="xhDel('+i+')">✕</button>':'')+'</td></tr>'}).join('');
  var sum='<div class="x-cards" style="margin-top:12px"><div class="x-card" style="border-top:6px solid '+COL.g+'"><div class="x-ct">● Layak</div><div class="x-big">'+cnt.ok+' orang</div><small>Honor/bln: '+R(amt.ok)+'</small></div><div class="x-card" style="border-top:6px solid '+COL.y+'"><div class="x-ct">▲ Belum lengkap</div><div class="x-big">'+cnt.bl+' orang</div><small>Honor/bln: '+R(amt.bl)+'</small></div><div class="x-card" style="border-top:6px solid '+COL.r+'"><div class="x-ct">✖ Tidak layak</div><div class="x-big">'+cnt.tl+' orang</div><small>Honor/bln: '+R(amt.tl)+'</small></div></div>';
  var alert=(cnt.tl||cnt.bl)&&(amt.tl||amt.bl)?'<div class="x-warn" style="margin-top:12px">⚠ Honor Rp '+N(amt.tl+amt.bl)+' per bulan tercatat untuk '+(cnt.tl+cnt.bl)+' orang yang belum terverifikasi layak. Selesaikan pengecekan sebelum dibayarkan dari BOSP.</div>':'';
- var sig='<div class="x-sig x-ph2"><div><br>Mengetahui,<br>Kepala Sekolah<br><br><br><br><u><b>'+E(inputVal('kepsek'))+'</b></u></div><div>'+today()+'<br>Bendahara<br><br><br><br><u><b>'+E(inputVal('bend'))+'</b></u></div></div>';
+ var sig='<div class="x-sig x-ph2"><div><br>Mengetahui,<br>Kepala Sekolah<br><br><br><br><u><b>'+E(idVal('kepsek',npsn(B)))+'</b></u></div><div>'+today()+'<br>Bendahara<br><br><br><br><u><b>'+E(idVal('bend',npsn(B)))+'</b></u></div></div>';
  el.innerHTML=warn+hd+sum+alert+ctl+'<div class="bk-card sp-card" style="margin-top:12px"><div class="sp-tw"><table class="xt x-wide x-hon">'+head+rows+'</table></div></div>'
  +'<div class="x-nt">✔ = terpenuhi • ✖ = tidak terpenuhi • · = belum dicek • — = syarat tidak berlaku untuk jenis tersebut. Klik tanda untuk berganti. Syarat yang bukan "wajib" hanya menjadi catatan dan tidak menggugurkan kelayakan.</div>'+sig+crit}
 function detailsCrit(){var rows=H.crit.map(function(c,i){return'<tr><td class="c"><input type="checkbox" '+(c.on?'checked':'')+' onchange="xcSet('+i+',\'on\',this.checked?1:0)" title="aktif"></td><td><input value="'+E(c.t)+'" style="width:100%;min-width:320px" oninput="xcSet('+i+',\'t\',this.value,1)"></td><td><select onchange="xcSet('+i+',\'j\',this.value)"><option value="all"'+(c.j==='all'?' selected':'')+'>Semua</option><option value="guru"'+(c.j==='guru'?' selected':'')+'>Guru</option><option value="tendik"'+(c.j==='tendik'?' selected':'')+'>Tendik</option></select></td><td class="c"><input type="checkbox" '+(c.w?'checked':'')+' onchange="xcSet('+i+',\'w\',this.checked?1:0)"></td><td class="c"><button class="del" onclick="xcDel('+i+')">✕</button></td></tr>'}).join('');

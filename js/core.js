@@ -51,13 +51,16 @@ const API_URL='https://script.google.com/macros/s/AKfycbyI5N5uN13SWGtWdsvuqRVtfJ
 const REMOTE=['getSummary','getLembaga','getAbsen','saveLembaga','saveSet','saveAbsen','importRows','backupData','restoreData'];
 /* Kode akses: diminta sekali per sesi (disimpan di sessionStorage), dicocokkan di server (properti KODE_AKSES). */
 const AK='bosp_key';let akP=null;
-const akGet=()=>{try{return sessionStorage.getItem(AK)||''}catch(e){return ''}},akSet=k=>{try{sessionStorage.setItem(AK,k)}catch(e){}};
+const akGet=()=>{try{return sessionStorage.getItem(AK)||localStorage.getItem(AK)||''}catch(e){return ''}},akSet=k=>{try{sessionStorage.setItem(AK,k);localStorage.setItem(AK,k)}catch(e){}};
 function akAsk(){if(!akP)akP=new Promise(r=>setTimeout(()=>{const k=prompt('Masukkan Kode Akses aplikasi:');akP=null;r(k==null?null:k.trim())},0));return akP}
 function remoteCall(fn,a,t){t=t||0;const used=akGet();
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a,key:used}),redirect:'follow'})
  .then(r=>{if(!r.ok)throw new Error('Server '+r.status);return r.json()})
  .then(j=>{if(j.ok)return j.result;
-  if(j.code==='AUTH')throw new Error('Server masih meminta kode akses — tempel Code.gs terbaru lalu Deploy > Kelola deployment > Versi baru');
+  if(j.code==='AUTH'){
+   if(t){akSet('');throw new Error('Kode akses salah — coba lagi, atau kosongkan KODE_AKSES di Script Properties Apps Script jika tidak ingin memakai kode')}
+   if(akGet()&&akGet()!==used)return remoteCall(fn,a,1);
+   return akAsk().then(k=>{if(!k)throw new Error('Kode akses diperlukan. Jika tidak ingin memakai kode, kosongkan KODE_AKSES di Script Properties Apps Script');akSet(k);return remoteCall(fn,a,1)})}
   throw new Error(j.error||'Permintaan gagal')})}
 let busy=0;
 /* Server hanya dibaca (getSummary/getLembaga/getAbsen/getBku). Semua perubahan data disimpan di browser perangkat ini. */
@@ -78,7 +81,7 @@ const rowsN=l=>(l||[]).map(x=>({nama:String(x.nama||'').trim(),jabatan:String(x.
 const LK='bosp_local_v2';let LO={data:{},set:{},abs:{}};try{LO=Object.assign({data:{},set:{},abs:{}},JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 const loSave=()=>{try{localStorage.setItem(LK,JSON.stringify(LO))}catch(e){toast('Penyimpanan browser penuh / tidak tersedia')}};
 const lTot=r=>(r||[]).reduce((t,x)=>t+(+x.satuan||0),0);
-const srvC=(fn,a,C,k)=>{const emp=v=>fn==='getLembaga'&&!((v&&v.rows)||[]).length;const f=()=>g0(fn,...a).then(r=>{if(emp(r)){delete C[k]}else{C[k]=cl(r)}ccSave();return r});if(C[k]&&!emp(C[k])){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
+const srvC=(fn,a,C,k)=>{const emp=v=>fn==='getLembaga'&&!((v&&v.rows)||[]).length;const f=()=>g0(fn,...a).then(r=>{if(emp(r)){delete C[k]}else{C[k]=cl(r)}ccSave();return r});if(fn==='getLembaga'){return f().catch(e=>{if(C[k]&&!emp(C[k]))return cl(C[k]);throw e})}if(C[k]&&!emp(C[k])){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
 const lemMerge=(n,s)=>{s=cl(s)||{rows:[],lembaga:'',set:{}};const o=LO.data[n],r={rows:s.rows||[],lembaga:s.lembaga||'',set:Object.assign({},s.set||{},LO.set[n]||{})};
  if(o){if(o.del){r.rows=[];r.lembaga=''}else{r.rows=cl(o.rows);r.lembaga=o.lembaga||r.lembaga}}return r};
 /* ===== Jalur cadangan pencarian NPSN: ambil seluruh data sheet sekali (backupData) lalu cocokkan di sisi aplikasi.

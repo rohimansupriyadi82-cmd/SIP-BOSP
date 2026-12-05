@@ -332,7 +332,7 @@ table.t.ht thead{display:table-header-group}
 <div class="card c6"><div class="ic">🧮</div><h3>Persiapan SP3B</h3><p>Import BKU (PDF), filter tanggal &amp; kode rekening, jumlah otomatis</p><button class="go" onclick="go('sp3b')">Mulai ❯</button></div>
 <div class="card c7"><div class="ic">📑</div><h3>Import RKAS Triwulan</h3><p>Import PDF RKAS, pilih triwulan &amp; uraian belanja, export Excel F4 berumus</p><button class="go" onclick="go('rkas')">Mulai ❯</button></div>
 <div class="card c8"><div class="ic">🏦</div><h3>Cetak SI</h3><p>SI Non Tunai, Tunai &amp; Pajak otomatis dari RKAS per triwulan, bisa diedit</p><button class="go" onclick="go('si')">Mulai ❯</button></div>
-<div class="card c9"><div class="ic">🗂️</div><h3>Cetak Adm. BOSP</h3><p>Cetak SK Tim, SK Bendahara, SPTJM RKAS &amp; Surat Permohonan Pengesahan lengkap dengan kop &amp; data pejabat</p><button class="go" onclick="go('adm')">Mulai ❯</button></div>
+<div class="card c9"><div class="ic">🗂️</div><h3>Cetak Adm. BOSP</h3><p>Cetak SK Tim, SK Bendahara, SPTJM RKAS &amp; Surat Permohonan Pengesahan lengkap dengan kop &amp; data pejabat, plus Surat Undangan, Berita Acara &amp; Lampiran Rapat RKAS</p><button class="go" onclick="go('adm')">Mulai ❯</button></div>
 <div class="card c10"><div class="ic">📘</div><h3>Cetak Cover RKAS</h3><p>Cover RKAS 2 desain &amp; 5 kombinasi warna, nama sekolah, kecamatan, tahun &amp; logo bisa diedit, cetak F4</p><button class="go" onclick="go('cov')">Mulai ❯</button></div>
 <div class="card c11"><div class="ic">🗓️</div><h3>Kaldik Otomatis</h3><p>Kalender pendidikan, libur &amp; hari efektif tersusun otomatis, cetak F4</p><button class="go" onclick="go('kaldik')">Mulai ❯</button></div>
 <div class="card c12"><div class="ic">🧮</div><h3>Kalkulator Canggih</h3><p>Hitung pagu BOSP TK, SD, SMP &amp; SMA ⇄ jumlah siswa</p><button class="go" onclick="go('kalk')">Mulai ❯</button></div>
@@ -514,7 +514,7 @@ table.t.ht thead{display:table-header-group}
   <div class="cov-st"><div class="cov-sh" id="cov_sh"></div></div>
  </div>
 </section>
-<section id="v-adm" class="hide"><div class="vt"><i>🗂️</i><div><h2>Cetak Adm. BOSP</h2><p>SK Tim Manajemen BOS, SK Bendahara, SPTJM RKAS &amp; Surat Permohonan Pengesahan — isi data sekali, pratinjau langsung, cetak format F4 (215 × 330 mm)</p></div></div>
+<section id="v-adm" class="hide"><div class="vt"><i>🗂️</i><div><h2>Cetak Adm. BOSP</h2><p>SK Tim Manajemen BOS, SK Bendahara, SPTJM RKAS, Surat Permohonan Pengesahan, Surat Undangan, Berita Acara &amp; Lampiran Rapat RKAS — isi data sekali, pratinjau langsung, cetak format F4 (215 × 330 mm)</p></div></div>
   <div class="tools adm-np">
     <div><label>PILIH DOKUMEN</label>
       <button class="btn" id="adm_b_tim" onclick="admShow('tim')">📜 Cetak SK Tim Manajemen BOS</button>
@@ -831,5 +831,373 @@ aside{overflow-y:auto;scrollbar-width:thin}
 <script src="js/monitor-inventaris.js?v=20261205d"></script>
 <style>.bv-box{background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 10px #0b3d9120;overflow-x:auto}.bv-box h3{margin-bottom:8px}.bv-tl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}.bv-tl label{font-size:12px;font-weight:600}@media print{#v-val{display:none!important}}</style>
 <script src="js/validasi.js?v=20261205d"></script>
+<style id="rpcss">
+/* ===== [BARU] Adm. BOSP — Undangan, Berita Acara & Lampiran Rapat (F4 215 x 330 mm) ===== */
+#v-adm:not(.rp-on) #rp_p{display:none!important}
+#v-adm.rp-on #adm_p_tim,#v-adm.rp-on #adm_p_sp,#v-adm.rp-on .adm-tim-only,#v-adm.rp-on .adm-bend-only,#v-adm.rp-on .adm-sj-only,#v-adm.rp-on .adm-sr-only,#v-adm.rp-on .adm-sp-only{display:none!important}
+#v-adm.rp-on #adm_p_id h4,#v-adm.rp-on #adm_p_id .adm-pv,#v-adm.rp-on #adm_p_id div:has(>[data-a=nKl]),#v-adm.rp-on #adm_p_id div:has(>#adm_perda),#v-adm.rp-on #adm_p_id div:has(>[data-a=tmp]),#v-adm.rp-on #adm_p_id div:has(>[data-a=tgl]){display:none!important}
+#rp_p textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:2px solid #c9d6f2;border-radius:10px;font:13px/1.45 Poppins,Arial,sans-serif;resize:vertical;background:#fff;color:#0b2a5b}
+#rp_p textarea:focus{outline:0;border-color:#5b9bff}
+#rp_p .rp-bt{display:flex;gap:8px;flex-wrap:wrap}
+#rp_p .rp-bt .btn{padding:7px 12px;font-size:12px}
+.adm-pg.rp-pg{min-height:330mm;font-family:Calibri,Carlito,'Segoe UI',Arial,'Liberation Sans',sans-serif;font-size:11pt;line-height:1.38}
+.rp-pg .rp-p{margin:0 0 7pt;text-align:justify}
+.rp-pg .rp-p.in{text-indent:12mm}
+.rp-pg .rp-sl{margin:8pt 0}.rp-pg .rp-sl.in{margin-left:12mm}
+.rp-pg .rp-hd{display:grid;grid-template-columns:24mm 4mm 1fr;margin:0 0 9pt}
+.rp-pg .rp-kp{margin:0 0 6pt}.rp-pg .rp-kp ol{margin:2pt 0 0;padding-left:11mm}
+.rp-pg .rp-di{margin:2pt 0 0 4mm}.rp-pg .rp-di span{display:inline-block;margin-left:5mm}
+.rp-pg .rp-dt{display:grid;grid-template-columns:22mm 4mm 1fr;margin:3pt 0 9pt 12mm}
+.rp-pg .rp-dt>span{break-inside:avoid}
+.rp-pg .rp-ag{display:grid;grid-template-columns:5.5mm 1fr}.rp-pg .rp-ag i{font-style:normal}
+.rp-pg .rp-sg{margin:12pt 0 0 105mm;break-inside:avoid;page-break-inside:avoid;text-align:left}
+.rp-pg .rp-sg .sp,.rp-pg .rp-bs .sp{height:42pt}
+.rp-pg .rp-ttl{text-align:center;font-weight:700;font-size:11.5pt;line-height:1.5;margin:6pt 0 20pt}
+.rp-pg .rp-bh{display:grid;grid-template-columns:12mm 1fr;margin:11pt 0 3pt}
+.rp-pg .rp-bp{margin:0 0 4pt 12mm;text-align:justify}
+.rp-pg .rp-nl{margin-left:12mm}
+.rp-pg .rp-nl>div{display:grid;grid-template-columns:7mm 1fr;margin-bottom:2pt;text-align:justify;break-inside:avoid}
+.rp-pg .rp-nl>div i{font-style:normal}
+.rp-pg .rp-nl.big>div{margin-bottom:5pt}
+.rp-pg .rp-bs{display:grid;grid-template-columns:1fr 1fr;margin-top:22pt;break-inside:avoid;page-break-inside:avoid;text-align:center}
+.rp-pg .rp-bs .a.m{grid-column:1/-1;margin-top:12pt}
+.rp-pg .rp-tb{border-collapse:collapse;table-layout:fixed;width:175mm;margin:0 auto}
+.rp-pg .rp-tb th,.rp-pg .rp-tb td{border:.75pt solid #000;padding:1.5pt 4pt;font-size:10.5pt;line-height:1.2;vertical-align:middle;word-break:break-word}
+.rp-pg .rp-tb th{background:#C6E0B4;font-weight:700;text-align:center;height:6.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp-pg .rp-tb td.c{text-align:center}
+.rp-pg .rp-tb tr.hd td{height:8mm}.rp-pg .rp-tb.f td{height:7.3mm}
+.rp-pg .rp-tb td.o{text-align:left}.rp-pg .rp-tb td.e{text-align:left;padding-left:22mm}
+.rp-pg .rp-tb tr{break-inside:avoid;page-break-inside:avoid}
+.rp-pg .rp-fh{display:grid;grid-template-columns:22mm 4mm 1fr 42mm;margin:0 0 4pt;line-height:1.45}
+</style>
+<script>
+/* ===== [BARU] Cetak Adm. BOSP — Surat Undangan, Berita Acara & Lampiran Rapat Penyusunan RKAS =====
+   Modul tambahan: tidak mengubah fungsi lama (admShow/admBind/admPrint dsb).
+   Kop surat, identitas sekolah, kepala sekolah & bendahara diambil dari panel Adm. BOSP yang sudah ada. */
+(function(){
+'use strict';
+var KEY='bosp_rapat_v1';
+var g=function(i){return document.getElementById(i)};
+var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+var LBL={und:'Surat Undangan Rapat',ba:'Berita Acara Rapat',lamp:'Lampiran Rapat'};
+var BTN={und:'rp_b_und',ba:'rp_b_ba',lamp:'rp_b_lamp'};
+var host=g('adm_doc'), root=g('v-adm');
+if(!host||!root) return;
+
+var DEF={
+ jam:'08.00 s.d Selesai',
+ jab:'Kepala Sekolah',
+ nKl:'400.3.10.8', lamp:'-',
+ kepada:'Ketua Komite Sekolah\nBapak, Ibu Guru dan Staf Sekolah',
+ agU:'Evaluasi program kerja tahun sebelumnya.\nAnalisis kebutuhan berdasarkan Rapor Pendidikan.\nPenyusunan rencana anggaran tahun {thn}.\nPembahasan usulan dari tiap unsur.',
+ pU1:'Sehubungan dengan berakhirnya tahun anggaran berjalan dan dalam rangka menyusun perencanaan program sekolah yang transparan, akuntabel, serta berorientasi pada peningkatan mutu pendidikan, kami mengundang Bapak/Ibu untuk hadir dalam rapat **Penyusunan Rencana Kegiatan dan Anggaran Sekolah (RKAS) Tahun Anggaran {thn}** yang akan dilaksanakan pada:',
+ pU2:'Mengingat pentingnya agenda tersebut dalam menentukan arah kebijakan sekolah selama satu tahun ke depan, kami sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya.',
+ pU3:'Demikian undangan ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.',
+ hadir:'Kepala Sekolah, Komite Sekolah, Bendahara, serta Dewan Guru',
+ agB:'Evaluasi pelaksanaan program kerja dan anggaran tahun sebelumnya.\nSinkronisasi program kerja sekolah dengan rapor pendidikan/analisis kebutuhan.\nPembahasan detail komponen pembiayaan (Honorarium, Operasional, Sarana Prasarana, dll).\nPenetapan Draft RKAS Tahun Anggaran {thn}',
+ prio:'Peningkatan literasi, serta penunjang Kegiatan Belajar Mengajar (KBM)',
+ sumber:'Dana BOS Reguler',
+ peny:'Apabila terdapat perubahan regulasi atau jumlah pagu definitif dari pemerintah, maka akan dilakukan revisi RKAS melalui rapat perubahan.',
+ trans:'Dokumen RKAS yang telah disepakati akan diinput ke dalam aplikasi ARKAS dan dipublikasikan secara terbatas pada papan informasi sekolah.',
+ tutup:'Demikian Berita Acara ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan menjadi dasar dalam pelaksanaan pengelolaan keuangan sekolah.',
+ lb:'1', br:'30'
+};
+var S=load(), cur=null, busy=false, tmr=0, pgOld=null;
+
+function load(){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ for(var k in DEF) if(s[k]===undefined) s[k]=DEF[k]; return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function A(k){var e=root.querySelector('[data-a="'+k+'"]');return e?String(e.value||'').trim():''}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function title(s){return String(s).toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+function pd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function dtxt(d){return d?d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear():'.......... ................ ........'}
+function tb(n){n=Math.floor(n);var s=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+ if(n<12)return s[n];if(n<20)return tb(n-10)+' belas';
+ if(n<100)return tb(n/10)+' puluh'+(n%10?' '+tb(n%10):'');
+ if(n<200)return 'seratus'+(n>100?' '+tb(n-100):'');
+ if(n<1000)return tb(n/100)+' ratus'+(n%100?' '+tb(n%100):'');
+ if(n<2000)return 'seribu'+(n>1000?' '+tb(n-1000):'');
+ if(n<1e6)return tb(n/1000)+' ribu'+(n%1000?' '+tb(n%1000):'');
+ return String(n)}
+function T(n){return title(tb(n))}
+function rp(v){var d=String(v||'').replace(/\D/g,'');return d?'Rp '+d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'Rp ....................'}
+function idl(nip,nik){return nip?'NIP : '+esc(nip):(nik?'NIK : '+esc(nik):'')}
+
+/* ---------- konteks data (dari panel Adm. BOSP yang sudah ada + isian modul ini) ---------- */
+function ctx(){
+ var sek=A('sek');
+ var sing=S.sing||A('spSek')||sek.replace(/^(SD|SMP|SMA|SMK)\s+Negeri/i,function(m,a){return a.toUpperCase()+'N'})||'..........';
+ var kec=S.kec||A('spKec')||A('k.3').replace(/^\s*kecamatan\s*/i,'');
+ kec=kec?title(kec):'..........';
+ var tr=pd(S.tgl), ts=pd(S.tglS)||tr;
+ var thn=A('thn')||(tr?String(tr.getFullYear()+(tr.getMonth()>=5?1:0)):'....');
+ var ks=A('nKs')||'SDN.MB01';
+ var nomor=(S.nKl||'...')+'/'+(S.nUr||'...')+'/'+ks+'/'+(ts?ROM[ts.getMonth()]:'...')+'/'+(ts?ts.getFullYear():'....');
+ return {sek:sek,sing:sing,kec:kec,tr:tr,ts:ts,thn:thn,nomor:nomor,
+  tmpR:S.tmpR||('Ruang Kantor '+sing),tmpS:S.tmpS||kec,
+  jab:S.jab||'Kepala Sekolah',
+  kN:A('kN'),kNip:A('kNip'),kNik:A('kNik'),bN:A('bN'),bNip:A('bNip'),bNik:A('bNik'),kom:S.kom||''};
+}
+function jb(c){return (c.jab==='Plt. Kepala Sekolah'?'Plt. Kepala ':'Kepala ')+c.sing}
+function sub(t,c){return String(t).replace(/\{thn\}/g,c.thn).replace(/\{sek\}/g,c.sing).replace(/\{kec\}/g,c.kec)}
+function nm(n){return '<b><u>'+(n?esc(n):'..............................')+'</u></b>'}
+function head3(c,l1){return '<div class="rp-ttl">'+l1+'<br>TAHUN ANGGARAN '+esc(c.thn)+'<br>'+esc(c.sing.toUpperCase())+' KECAMATAN '+esc(c.kec.toUpperCase())+'</div>'}
+
+/* ---------- kop: pakai kop yang sudah dirender menu Adm. BOSP (logo, teks & gambar kop ikut) ---------- */
+function getKop(){
+ var html='';
+ try{
+  if(typeof window.admShow==='function'){
+   window.admShow('surat');
+   var k=host.querySelector('.ak-kop,.ak-kimg,.ak-ph');
+   if(k) html=k.outerHTML;
+  }
+ }catch(e){}
+ return html;
+}
+
+/* ---------- dokumen ---------- */
+function pgOpen(d,extra){return '<div class="adm-pg rp-pg" data-doc="'+d+'" data-rp="1"'+(extra||'')+'>'}
+function docUnd(c,kop){
+ var tgl=c.tr, hari=tgl?HARI[tgl.getDay()]:'..........';
+ var kep=lines(S.kepada), ag=lines(sub(S.agU,c));
+ var h=pgOpen('und')+(kop||'<div class="ak-ph">Kop belum tersedia — isi pada panel “Kop Surat”.</div>');
+ h+='<div class="rp-hd"><span>Nomor</span><span>:</span><span>'+esc(c.nomor)+'</span>'+
+  '<span>Lampiran</span><span>:</span><span>'+esc(S.lamp||'-')+'</span>'+
+  '<span>Perihal</span><span>:</span><span>'+(S.hal?fmt(sub(S.hal,c)):'Undangan Rapat Penyusunan RKAS Tahun Anggaran '+esc(c.thn))+'</span></div>';
+ h+='<div class="rp-kp">Kepada Yth.'+(kep.length?'<ol>'+kep.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':'')+
+  '<div class="rp-di">Di<br><span>Tempat</span></div></div>';
+ h+='<p class="rp-sl"><b>Assalamu’alaikum Warahmatullahi Wabarakatuh,</b></p>';
+ h+='<p class="rp-p">Dengan hormat,</p><p class="rp-p in">'+fmt(sub(S.pU1,c))+'</p>';
+ h+='<div class="rp-dt">'+
+  '<span>Hari</span><span>:</span><span>'+esc(hari)+'</span>'+
+  '<span>Tanggal</span><span>:</span><span>'+esc(dtxt(tgl))+'</span>'+
+  '<span>Jam</span><span>:</span><span>'+esc(S.jam||'')+'</span>'+
+  '<span>Tempat</span><span>:</span><span>'+esc(c.tmpR)+'</span>'+
+  '<span>Agenda</span><span>:</span><span>'+ag.map(function(x,i){return '<div class="rp-ag"><i>'+(i+1)+'.</i><span>'+esc(x)+'</span></div>'}).join('')+'</span></div>';
+ h+='<p class="rp-p in">'+fmt(sub(S.pU2,c))+'</p><p class="rp-p in">'+fmt(sub(S.pU3,c))+'</p>';
+ h+='<p class="rp-sl in"><b>Wassalamu’alaikum Warahmatullahi Wabarakatuh.</b></p>';
+ h+='<div class="rp-sg"><div>'+esc(c.tmpS)+', '+esc(dtxt(c.ts))+'</div><div>'+esc(jb(c))+'</div><div class="sp"></div>'+
+  '<div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div></div>';
+ return h;
+}
+function docBA(c){
+ var tgl=c.tr, hari=tgl?HARI[tgl.getDay()]:'..........';
+ var tg=tgl?T(tgl.getDate()):'..........', bl=tgl?BLN[tgl.getMonth()]:'..........', th=tgl?T(tgl.getFullYear()):'..........';
+ var ag=lines(sub(S.agB,c));
+ var h=pgOpen('ba')+head3(c,'BERITA ACARA RAPAT PENYUSUNAN RKAS');
+ h+='<p class="rp-p">Pada hari ini, '+esc(hari)+' Tanggal <b>'+esc(tg)+'</b> Bulan <b>'+esc(bl)+'</b> Tahun <b>'+esc(th)+'</b> bertempat di <b>'+esc(c.tmpR)+'</b>, telah dilaksanakan Rapat Penyusunan Rencana Kegiatan dan Anggaran Sekolah (RKAS) untuk Tahun Anggaran '+esc(c.thn)+'. Rapat dihadiri oleh '+esc(S.hadir||'')+'.</p>';
+ h+='<div class="rp-bh"><b>I.</b><b>Agenda Rapat</b></div><div class="rp-nl">'+ag.map(function(x,i){return '<div><i>'+(i+1)+'.</i><span>'+esc(x)+'</span></div>'}).join('')+'</div>';
+ h+='<div class="rp-bh"><b>II.</b><b>Hasil Keputusan Rapat</b></div><div class="rp-bp">Berdasarkan hasil musyawarah dan mufakat, seluruh peserta rapat menyepakati poin-poin sebagai berikut:</div>';
+ h+='<div class="rp-nl big">'+
+  '<div><i>1.</i><span><b>Prioritas Anggaran:</b> Alokasi anggaran tahun ini diprioritaskan untuk '+fmt(sub(S.prio||'',c))+'</span></div>'+
+  '<div><i>2.</i><span><b>Besaran Anggaran:</b> Total pagu anggaran yang direncanakan adalah sebesar <b>'+esc(rp(S.pagu))+'</b> yang bersumber dari '+esc(S.sumber||'')+'</span></div>'+
+  '<div><i>3.</i><span><b>Penyesuaian:</b> '+fmt(sub(S.peny||'',c))+'</span></div>'+
+  '<div><i>4.</i><span><b>Transparansi:</b> '+fmt(sub(S.trans||'',c))+'</span></div></div>';
+ h+='<div class="rp-bh"><b>III.</b><b>Penutup</b></div><div class="rp-bp">'+fmt(sub(S.tutup||'',c))+'</div>';
+ h+='<div class="rp-bs">'+
+  '<div class="a"><div>&nbsp;</div><div>Mengetahui</div><div>Ketua Komite '+esc(c.sing)+'</div><div class="sp"></div><div>'+nm(c.kom)+'</div></div>'+
+  '<div class="a"><div>'+esc(c.tmpS)+', '+esc(dtxt(c.ts))+'</div><div>Bendahara</div><div>'+esc(c.sing)+'</div><div class="sp"></div><div>'+nm(c.bN)+'</div><div>'+idl(c.bNip,c.bNik)+'</div></div>'+
+  '<div class="a m"><div>Mengetahui/Menyetujui</div><div>'+esc(jb(c))+'</div><div class="sp"></div><div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div>'+
+  '</div></div>';
+ return h;
+}
+function pesertaList(c){
+ var r=lines(S.pes).map(function(l){var p=l.split('|');return [p[0].trim(),(p[1]||'').trim()]});
+ if(!r.length){
+  if(c.kN) r.push([c.kN,c.jab]); if(c.kom) r.push([c.kom,'Ketua Komite']); if(c.bN) r.push([c.bN,'Bendahara']);
+ }
+ var n=parseInt(S.rows,10)||0; while(r.length<n) r.push(['','']);
+ if(!r.length) for(var i=0;i<15;i++) r.push(['','']);
+ return r;
+}
+function docHadir(c){
+ var r=pesertaList(c), per=30, h='';
+ for(var s=0;s<r.length;s+=per){
+  var ch=r.slice(s,s+per);
+  h+=pgOpen('lamp')+head3(c,'DAFTAR HADIR RAPAT PENYUSUNAN RKAS')+
+   '<table class="rp-tb"><colgroup><col style="width:12mm"><col style="width:68mm"><col style="width:45mm"><col style="width:50mm"></colgroup>'+
+   '<thead><tr><th>No</th><th>Nama Lengkap</th><th>Jabatan / Unsur</th><th>Tanda Tangan</th></tr></thead><tbody>'+
+   ch.map(function(x,i){var n=s+i+1;return '<tr class="hd"><td class="c">'+n+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td class="'+(n%2?'o':'e')+'">'+n+'.</td></tr>'}).join('')+
+   '</tbody></table></div>';
+ }
+ return h;
+}
+function docForm(c){
+ var us=lines(S.unsur).map(function(l){var p=l.split('|');return [p[0].trim(),(p[1]||'').trim()]});
+ var n=us.length||Math.max(1,Math.min(50,parseInt(S.lb,10)||1)), rows=Math.max(5,Math.min(34,parseInt(S.br,10)||30)), h='';
+ for(var i=0;i<n;i++){
+  var u=us[i]||['',''], tr='';
+  for(var j=1;j<=rows;j++) tr+='<tr><td class="c"></td><td></td><td></td><td></td></tr>';
+  h+=pgOpen('lamp')+head3(c,'RENCANA ANGGARAN DAN KEGIATAN DARI MASING-MASING UNSUR')+
+   '<div class="rp-fh"><span>Nama</span><span>:</span><span>'+esc(u[0])+'</span><span>Tanggal :</span><span>Unsur</span><span>:</span><span>'+esc(u[1])+'</span><span></span></div>'+
+   '<table class="rp-tb f"><colgroup><col style="width:12mm"><col style="width:63mm"><col style="width:50mm"><col style="width:50mm"></colgroup>'+
+   '<thead><tr><th>No</th><th>Uraian Yang Di Anggarkan</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+ }
+ return h;
+}
+function build(which,kop){
+ var c=ctx();
+ if(which==='und') return docUnd(c,kop);
+ if(which==='ba') return docBA(c);
+ if(which==='lamp') return docHadir(c)+docForm(c);
+ return docUnd(c,kop)+docBA(c)+docHadir(c)+docForm(c);
+}
+
+/* ---------- render ---------- */
+function render(all){
+ if(!cur) return;
+ busy=true;
+ try{
+  var kop=(all||cur==='und')?getKop():'';
+  host.innerHTML=build(all?'all':cur,kop);
+  state();
+  var pn=g('adm_pn'); if(pn) pn.textContent=host.querySelectorAll('.adm-pg').length+' halaman';
+ }finally{ obs.takeRecords(); busy=false; }
+}
+function sched(ms){if(host.getAttribute('data-all')) return;clearTimeout(tmr);tmr=setTimeout(function(){render(false)},ms||40)}
+function state(){
+ root.classList.toggle('rp-on',!!cur);
+ for(var k in BTN){var b=g(BTN[k]); if(b) b.classList.toggle('on',k===cur)}
+ if(cur){
+  var bs=root.querySelectorAll('[id^="adm_b_"]'); for(var i=0;i<bs.length;i++) bs[i].classList.remove('on');
+  var pl=g('adm_pl'); if(pl) pl.textContent=LBL[cur];
+ }
+ var f=root.querySelectorAll('#rp_p [data-for]');
+ for(var j=0;j<f.length;j++){var on=cur&&(' '+f[j].getAttribute('data-for')+' ').indexOf(' '+cur+' ')>-1; f[j].style.display=on?'':'none'}
+}
+function go(d){cur=d;var w=g('adm_warn'); if(w) w.style.display='none'; render(false); var p=g('rp_p'); if(p) p.open=true}
+function off(){cur=null;state();root.classList.remove('rp-on')}
+
+/* ---------- cetak ---------- */
+function clean(){
+ document.body.classList.remove('admview');
+ var pg=g('pg'); if(pg&&pgOld!==null){pg.textContent=pgOld;pgOld=null}
+ if(host.getAttribute('data-all')){host.removeAttribute('data-all'); if(cur) render(false)}
+}
+function doPrint(all){
+ if(!cur) return;
+ if(all) {clearTimeout(tmr);render(true);host.setAttribute('data-all','1')}
+ var pg=g('pg'); if(pg&&pgOld===null){pgOld=pg.textContent;pg.textContent='@page{size:215mm 330mm;margin:12mm 20mm 15mm}'}
+ document.body.classList.add('admview');
+ var once=function(){document.removeEventListener('click',once,true);setTimeout(clean,0)};
+ window.addEventListener('afterprint',function ap(){window.removeEventListener('afterprint',ap);clean()});
+ setTimeout(function(){document.addEventListener('click',once,true)},800);
+ window.print();
+}
+
+/* ---------- panel isian ---------- */
+function F(k,l,o){o=o||{};var f=o.f||'und ba lamp';
+ var v=S[k]==null?'':S[k], inp;
+ if(o.ta) inp='<textarea data-rp="'+k+'" rows="'+(o.r||3)+'" placeholder="'+esc(o.ph||'')+'">'+esc(v)+'</textarea>';
+ else if(o.sel) inp='<select data-rp="'+k+'">'+o.sel.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>';
+ else inp='<input data-rp="'+k+'" type="'+(o.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(o.ph||'')+'"'+(o.n?' inputmode="numeric"':'')+'>';
+ return '<div class="'+(o.w||o.ta?'wide ':'')+'rp-f" data-for="'+f+'"><label>'+l+'</label>'+inp+'</div>';
+}
+function H(t,f){return '<h4 data-for="'+f+'">'+t+'</h4>'}
+function N(t,f){return '<div class="adm-hint" data-for="'+f+'">'+t+'</div>'}
+function panel(){
+ var h='<summary>📨 Data Rapat Penyusunan RKAS — Undangan, Berita Acara &amp; Lampiran</summary><div class="si-g">';
+ h+=H('Data Rapat (dipakai bersama)','und ba lamp');
+ h+=F('tgl','TANGGAL RAPAT',{t:'date'})+F('jam','JAM');
+ h+=F('tmpR','TEMPAT RAPAT (KOSONG = RUANG KANTOR + NAMA SEKOLAH)')+F('tmpS','TEMPAT SURAT (KOSONG = NAMA KECAMATAN)');
+ h+=F('tglS','TANGGAL SURAT / BERITA ACARA (KOSONG = SAMA DENGAN TANGGAL RAPAT)',{t:'date'})+F('jab','JABATAN PENANDATANGAN',{sel:['Kepala Sekolah','Plt. Kepala Sekolah']});
+ h+=F('kec','KECAMATAN (KOSONG = OTOMATIS DARI KOP / SPTJM)',{ph:'Babelan'})+F('sing','NAMA SINGKAT SEKOLAH (KOSONG = OTOMATIS, MIS. SDN Muara Bakti 01)');
+ h+=F('kom','NAMA KETUA KOMITE SEKOLAH',{f:'ba lamp'});
+ h+=N('Kepala Sekolah &amp; Bendahara, nama sekolah, tahun anggaran serta kop surat otomatis mengikuti panel Kop Surat, Identitas dan “Kepala Sekolah &amp; Bendahara BOSP” di atas. Tulis <b>**teks**</b> untuk mencetak tebal; <b>{thn}</b> = tahun anggaran.','und ba lamp');
+ h+=H('Surat Undangan','und');
+ h+=F('nKl','KODE KLASIFIKASI SURAT',{f:'und',ph:'400.3.10.8'})+F('nUr','NO. URUT SURAT',{f:'und',ph:'070'});
+ h+=F('lamp','LAMPIRAN',{f:'und'})+F('hal','PERIHAL (KOSONG = OTOMATIS)',{f:'und'});
+ h+='<div class="wide adm-pv" data-for="und" style="margin:0">Nomor yang tercetak: <b id="rp_nom"></b> <span style="color:#8a9ab8">(kode sekolah mengikuti panel Identitas, bulan &amp; tahun mengikuti tanggal surat)</span></div>';
+ h+=F('kepada','KEPADA YTH. (SATU BARIS = SATU PENERIMA)',{f:'und',ta:1,r:3})+F('agU','AGENDA RAPAT (SATU BARIS = SATU AGENDA)',{f:'und',ta:1,r:4});
+ h+=F('pU1','PARAGRAF PEMBUKA',{f:'und',ta:1,r:4})+F('pU2','PARAGRAF PENEKANAN',{f:'und',ta:1,r:3})+F('pU3','PARAGRAF PENUTUP',{f:'und',ta:1,r:2});
+ h+=H('Berita Acara','ba');
+ h+=F('hadir','RAPAT DIHADIRI OLEH',{f:'ba',w:1});
+ h+=F('agB','AGENDA RAPAT (SATU BARIS = SATU AGENDA)',{f:'ba',ta:1,r:4});
+ h+=F('prio','PRIORITAS ANGGARAN',{f:'ba',ta:1,r:2});
+ h+=F('pagu','TOTAL PAGU ANGGARAN (ANGKA SAJA)',{f:'ba',n:1,ph:'224420000'})+F('sumber','BERSUMBER DARI',{f:'ba'});
+ h+=F('peny','PENYESUAIAN',{f:'ba',ta:1,r:2})+F('trans','TRANSPARANSI',{f:'ba',ta:1,r:2})+F('tutup','PENUTUP',{f:'ba',ta:1,r:2});
+ h+=H('Lampiran: Daftar Hadir &amp; Form Rencana Anggaran per Unsur','lamp');
+ h+='<div class="wide rp-bt" data-for="lamp"><button class="btn y" onclick="rpPeserta(0)">↻ Isi Kepala Sekolah, Komite &amp; Bendahara</button><button class="btn" onclick="rpPeserta(1)">👥 + Nama dari Data Guru Lembaga</button><button class="btn r" onclick="rpPeserta(2)">🧹 Kosongkan Daftar</button></div>';
+ h+=F('pes','DAFTAR PESERTA — FORMAT: NAMA | JABATAN / UNSUR (SATU BARIS = SATU ORANG; KOSONG = OTOMATIS)',{f:'lamp',ta:1,r:7,ph:'TATI LESTARI, S.Pd | Kepala Sekolah'});
+ h+=F('rows','JUMLAH BARIS DAFTAR HADIR MINIMAL (BARIS KOSONG UNTUK TAMBAHAN)',{f:'lamp',n:1,ph:'20'});
+ h+=F('lb','JUMLAH LEMBAR FORM RENCANA ANGGARAN',{f:'lamp',n:1})+F('br','JUMLAH BARIS TIAP LEMBAR (5–34)',{f:'lamp',n:1});
+ h+=F('unsur','NAMA &amp; UNSUR TIAP LEMBAR (OPSIONAL) — FORMAT: NAMA | UNSUR; JIKA DIISI, 1 BARIS = 1 LEMBAR',{f:'lamp',ta:1,r:3,ph:'IKA KOMALASARI | Guru Kelas 1'});
+ h+='<div class="wide rp-bt"><button class="btn y" onclick="rpReset()">↺ Kembalikan Teks Bawaan</button><button class="btn g" onclick="rpPrintAll()">🖨 Cetak Semua (Undangan + Berita Acara + Lampiran)</button></div>';
+ return h+'</div>';
+}
+function peserta(m){
+ var c=ctx();
+ if(m===2){S.pes='';}
+ else{
+  var r=[]; if(c.kN) r.push(c.kN+' | '+c.jab); if(c.kom) r.push(c.kom+' | Ketua Komite'); if(c.bN) r.push(c.bN+' | Bendahara');
+  if(m===1){
+   var seen={}; r.forEach(function(x){seen[x.split('|')[0].trim().toLowerCase()]=1});
+   var o=document.querySelectorAll('#adm_dl option');
+   for(var i=0;i<o.length;i++){var v=(o[i].value||'').trim(); if(v&&!seen[v.toLowerCase()]){seen[v.toLowerCase()]=1;r.push(v+' | Guru')}}
+   if(!o.length) alert('Data guru lembaga belum dimuat. Muat lembaga terlebih dahulu pada menu lain, lalu coba lagi.');
+  }
+  S.pes=r.join('\n');
+ }
+ save(); var e=root.querySelector('[data-rp="pes"]'); if(e) e.value=S.pes; sched(10);
+}
+function nomUpd(){var e=g('rp_nom'); if(e) e.textContent=ctx().nomor}
+
+/* ---------- inisialisasi ---------- */
+var obs=new MutationObserver(function(){
+ if(busy||!cur) return;
+ if(host.querySelector('[data-rp]')) return;
+ sched(10);
+});
+obs.observe(host,{childList:true});
+
+(function init(){
+ // tombol menu baru (di samping 4 tombol lama)
+ var last=g('adm_b_surat'); if(!last||!last.parentNode) return;
+ var defs=[['und','📨 Cetak Surat Undangan Rapat'],['ba','📋 Cetak Berita Acara Rapat'],['lamp','🗒️ Cetak Lampiran Rapat']], ref=last;
+ defs.forEach(function(d){
+  var b=document.createElement('button'); b.className='btn'; b.id=BTN[d[0]]; b.type='button'; b.textContent=d[1];
+  b.addEventListener('click',function(){go(d[0])});
+  ref.parentNode.insertBefore(b,ref.nextSibling); ref=b;
+ });
+ // panel isian
+ var bar=root.querySelector('.adm-bar'); var p=document.createElement('details');
+ p.className='bk-card sp-card adm-np'; p.id='rp_p'; p.innerHTML=panel();
+ if(bar) bar.parentNode.insertBefore(p,bar); else root.appendChild(p);
+ p.addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-rp'); if(!k) return; S[k]=e.target.value; save(); nomUpd(); sched(60)});
+ p.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-rp'); if(!k) return; S[k]=e.target.value; save(); nomUpd(); sched(10)});
+ // perubahan pada panel lama (kop, identitas, pejabat) → segarkan dokumen rapat
+ root.addEventListener('input',function(e){if(cur&&e.target.hasAttribute&&e.target.hasAttribute('data-a')) sched(80)});
+ root.addEventListener('change',function(e){if(cur&&e.target.hasAttribute&&e.target.hasAttribute('data-a')) sched(80)});
+ // tombol cetak lama diarahkan ke dokumen rapat bila sedang aktif
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null; if(!b||!cur) return;
+  var oc=b.getAttribute('onclick')||'';
+  if(/admPrint\(/.test(oc)&&root.contains(b)){e.preventDefault();e.stopPropagation();doPrint(/both/.test(oc))}
+ },true);
+ // memilih dokumen lama → matikan mode rapat (tombol lama tetap bekerja seperti semula)
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null;
+  if(b&&/^adm_b_(tim|bend|sptjm|surat)$/.test(b.id)&&cur) off();
+ });
+ nomUpd(); state();
+})();
+
+window.rpPeserta=peserta;
+window.rpPrintAll=function(){if(!cur) cur='und'; doPrint(true)};
+window.rpReset=function(){
+ if(!confirm('Kembalikan semua teks bawaan (agenda, paragraf, keputusan)? Data rapat lain tidak diubah.')) return;
+ ['jam','jab','nKl','lamp','kepada','agU','pU1','pU2','pU3','hadir','agB','prio','sumber','peny','trans','tutup','lb','br'].forEach(function(k){S[k]=DEF[k]});
+ save();
+ var f=root.querySelectorAll('#rp_p [data-rp]'); for(var i=0;i<f.length;i++){var k=f[i].getAttribute('data-rp'); f[i].value=S[k]==null?'':S[k]}
+ nomUpd(); sched(10);
+};
+})();
+</script>
 </body>
 </html>

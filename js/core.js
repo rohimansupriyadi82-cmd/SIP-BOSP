@@ -57,9 +57,7 @@ function remoteCall(fn,a,t){t=t||0;const used=akGet();
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a,key:used}),redirect:'follow'})
  .then(r=>{if(!r.ok)throw new Error('Server '+r.status);return r.json()})
  .then(j=>{if(j.ok)return j.result;
-  if(j.code==='AUTH'){try{sessionStorage.removeItem(AK)}catch(e){}
-   if(t>=3)throw new Error('Kode akses salah. Muat ulang halaman lalu coba lagi.');
-   return akAsk().then(k=>{if(!k)throw new Error('Kode akses diperlukan untuk mengambil data dari server');akSet(k);return remoteCall(fn,a,t+1)})}
+  if(j.code==='AUTH')throw new Error('Server masih meminta kode akses — tempel Code.gs terbaru lalu Deploy > Kelola deployment > Versi baru');
   throw new Error(j.error||'Permintaan gagal')})}
 let busy=0;
 /* Server hanya dibaca (getSummary/getLembaga/getAbsen/getBku). Semua perubahan data disimpan di browser perangkat ini. */
@@ -80,7 +78,7 @@ const rowsN=l=>(l||[]).map(x=>({nama:String(x.nama||'').trim(),jabatan:String(x.
 const LK='bosp_local_v2';let LO={data:{},set:{},abs:{}};try{LO=Object.assign({data:{},set:{},abs:{}},JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 const loSave=()=>{try{localStorage.setItem(LK,JSON.stringify(LO))}catch(e){toast('Penyimpanan browser penuh / tidak tersedia')}};
 const lTot=r=>(r||[]).reduce((t,x)=>t+(+x.satuan||0),0);
-const srvC=(fn,a,C,k)=>{const f=()=>g0(fn,...a).then(r=>{C[k]=cl(r);ccSave();return r});if(C[k]&&!(fn==='getLembaga'&&!((C[k].rows||[]).length))){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
+const srvC=(fn,a,C,k)=>{const emp=v=>fn==='getLembaga'&&!((v&&v.rows)||[]).length;const f=()=>g0(fn,...a).then(r=>{if(emp(r)){delete C[k]}else{C[k]=cl(r)}ccSave();return r});if(C[k]&&!emp(C[k])){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
 const lemMerge=(n,s)=>{s=cl(s)||{rows:[],lembaga:'',set:{}};const o=LO.data[n],r={rows:s.rows||[],lembaga:s.lembaga||'',set:Object.assign({},s.set||{},LO.set[n]||{})};
  if(o){if(o.del){r.rows=[];r.lembaga=''}else{r.rows=cl(o.rows);r.lembaga=o.lembaga||r.lembaga}}return r};
 const g=(fn,...a)=>{
@@ -90,7 +88,7 @@ const g=(fn,...a)=>{
   const L=[];(s.lembaga||[]).forEach(l=>{const o=LO.data[l.npsn];if(o&&o.del)return;L.push(o?{npsn:l.npsn,nama:o.lembaga||l.nama,orang:o.rows.length,total:lTot(o.rows)}:l)});
   Object.keys(LO.data).forEach(z=>{const o=LO.data[z];if(o.del||L.some(l=>l.npsn===z))return;L.push({npsn:z,nama:o.lembaga,orang:o.rows.length,total:lTot(o.rows)})});
   const p=L.reduce((t,l)=>t+l.orang,0);return{spj:L.length,absen:p,kwitansi:p,lembaga:L}});
- if(fn==='getLembaga'){let fail=false;return srvC('getLembaga',a,CC.lem,n).catch(()=>{fail=true;return null}).then(s=>{const r=lemMerge(n,s);if(fail&&!r.rows.length)r.srvErr=1;return r})}
+ if(fn==='getLembaga')return srvC('getLembaga',a,CC.lem,n).then(s=>{window.__lemErr='';return s},e=>{window.__lemErr=(e&&e.message)||String(e);return null}).then(s=>lemMerge(n,s));
  if(fn==='getAbsen'){const k=n+'|'+a[1];if(LO.abs[k])return Promise.resolve(cl(LO.abs[k]));return srvC('getAbsen',a,CC.abs,k).catch(()=>({}))}
  if(fn==='saveLembaga'){const l=rowsN(a[2]);LO.data[n]=l.length?{lembaga:T(a[1]),rows:l}:{lembaga:'',rows:[],del:true};loSave();return Promise.resolve(true)}
  if(fn==='saveSet'){LO.set[n]=cl(a[1])||{};loSave();return Promise.resolve(true)}
@@ -465,8 +463,8 @@ function imp(inp){const f=inp.files[0];if(!f)return;if(!window.XLSX){inp.value='
   Object.keys(by).forEach(n=>{meta[n]={kepsek:mode(by[n].map(x=>tidy(v(x,'kepala')))),bend:mode(by[n].map(x=>tidy(v(x,'bend'))))}});
   const list=rows.map(x=>({npsn:v(x,'npsn'),lembaga:mode(by[v(x,'npsn')].map(y=>tidy(v(y,'lembaga')))),nama:tidy(v(x,'nama')),jabatan:tidy(v(x,'jabatan'))||'Guru',satuan:num(v(x,'honor')),bank:v(x,'bank').toUpperCase(),norek:v(x,'norek').replace(/\s/g,'')}));
   g('importRows',list,meta).then(n=>{toast(n+' lembaga, '+list.length+' pegawai berhasil diimpor'+(mergedN.size?' (NPSN berbeda dengan nama sekolah sama digabung ke NPSN '+list[0].npsn+')':''));summary();$('npsn').value=list[0].npsn;load()})}catch(e){toast('File tidak bisa dibaca: '+e.message)}inp.value=''};r.readAsArrayBuffer(f)}
-function load(){const n=$('npsn').value.trim();if(!n)return toast('Isi NPSN dahulu');
- g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=($('nsek').value||'').trim().toUpperCase(),s0=r.set||{};cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';toast(r.srvErr?'Server tidak dapat dihubungi atau kode akses ditolak — data sekolah belum bisa dimuat. Muat ulang halaman lalu coba lagi.':'NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
+function load(){const n=$('npsn').value.replace(/[\s\u00a0'`]/g,'');if(!n)return toast('Isi NPSN dahulu');
+ g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=(r.lembaga||$('nsek').value||'').trim().toUpperCase(),s0=r.set||{};if(r.lembaga)$('nsek').value=nm;cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';const er=window.__lemErr,tb=LO.data[n]&&LO.data[n].del,sv=CC.lem[n];if(tb&&sv&&(sv.rows||[]).length){ask('Data <b>'+esc(sv.lembaga||'lembaga ini')+'</b> pernah dihapus di perangkat ini, tetapi masih ada di server. Pulihkan sekarang?',1).then(y=>{if(y){delete LO.data[n];loSave();load()}})}toast(r.lembaga&&!er&&!tb?'Lembaga ditemukan: '+r.lembaga+' — belum ada nama penerima di spreadsheet, tambahkan lewat kolom Tambah Penerima':er?'Server data tidak dapat dihubungi ('+er+'). NPSN '+'*'.repeat(n.length)+' belum bisa dimuat — periksa koneksi lalu klik Muat Lembaga lagi':'NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
   cur={npsn:n,lembaga:r.lembaga,rows:r.rows,libur:Array.isArray(r.set.libur)?{}:(r.set.libur||{}),abs:{},lain:{}};const s=r.set;
   $('kepsek').value=s.kepsek||'';$('bend').value=s.bend||'';if(s.tw)$('tw').value=s.tw;if(s.thn)$('thn').value=s.thn;if(s.bln!=null)$('bln').value=s.bln;if(s.kota)$('kota').value=s.kota;$('pjk').value=s.pjk||0;$('jb').value=s.jb||3;
   $('nsek').value=r.lembaga||'';toast('Dimuat: '+r.lembaga);try{siGuruSync()}catch(e){}loadAbs().then(draw,draw)})}

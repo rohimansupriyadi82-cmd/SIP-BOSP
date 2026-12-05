@@ -46,14 +46,6 @@ function pagu(L,Rk){if(S.pagu>0)return{v:S.pagu,s:'diisi manual'};if(L.P>0)retur
 function schoolName(B){var K=jget('bosp_kalk_v1',null)||{};return(B.meta&&B.meta.nama)||K.sek||''}
 function npsn(B){var K=jget('bosp_kalk_v1',null)||{};return(B.meta&&B.meta.npsn)||K.np||''}
 function inputVal(id){var e=$(id);return e&&e.value?String(e.value).trim():''}
-/* Nama kepala sekolah/bendahara: ikut sekolah milik BKU/NPSN dokumen, bukan sekolah yang kebetulan sedang dimuat di menu SPJ */
-var IDTRY={};
-function idVal(k,np){np=String(np||'').trim();var cu=(typeof cur!=='undefined'&&cur)?cur:null;
- if(!np||(cu&&String(cu.npsn)===np))return inputVal(k);
- var v='';try{if(typeof LO!=='undefined'&&LO.set&&LO.set[np]&&LO.set[np][k])v=String(LO.set[np][k]);
-  if(!v&&typeof CC!=='undefined'&&CC.lem&&CC.lem[np]&&CC.lem[np].set&&CC.lem[np].set[k])v=String(CC.lem[np].set[k])}catch(e){}
- if(!v&&!IDTRY[np]&&typeof g==='function'){IDTRY[np]=1;try{g('getLembaga',np).then(function(){try{if($('x_inv'))invRender()}catch(e){}try{if($('x_hon'))honRender()}catch(e){}}).catch(function(){})}catch(e){}}
- return v}
 
 /* ---------- klasifikasi kategori juknis ---------- */
 var CATS={hon:'Honor',pem:'Pemeliharaan',buk:'Buku',lain:'Belanja lainnya'};
@@ -215,8 +207,14 @@ function invVals(it,e,regNo){var kt=it.kt,aset=invAset(it,e),jm=e.jml!=null?+e.j
 function tt(k,def){return S.ttd[k]!=null?S.ttd[k]:(def||'')}
 function invDoc(D){var m=D.B.meta||{},K=jget('bosp_kalk_v1',null)||{};
  return{sek:schoolName(D.B),np:npsn(D.B),alamat:tt('alamat',[m.alamat,m.kab].filter(Boolean).join(', ')),sd:tt('sd',m.dana||'BOS Reguler'),
-  thn:S.invAll?'Semua tahun':D.y,tahap:twLabel(),kep:tt('kep',idVal('kepsek',npsn(D.B))),nip:tt('nip'),bnd:tt('bnd',idVal('bend',npsn(D.B))),nipb:tt('nipb'),
+  thn:S.invAll?'Semua tahun':D.y,tahap:twLabel(),kep:tt('kep',inputVal('kepsek')),nip:tt('nip'),bnd:tt('bnd',inputVal('bend')),nipb:tt('nipb'),
   png:tt('png'),nipp:tt('nipp'),kota:tt('kota')}}
+/* Rekap Jumlah per Satuan (di bawah tabel kartu): Jumlah | Satuan | Harga Satuan (Rp) | Total Harga (Rp) */
+function invRekap(){var m={},o=[];INV.forEach(function(it){var e=S.inv[it.key]||{};if(e.x)return;var v=invVals(it,e,0),s=String(v.sat==null?'':v.sat).trim(),k=s.toLowerCase(),g=m[k];
+ if(!g){g=m[k]={sat:s,jm:0,tot:0};o.push(g)}g.jm+=v.jm;g.tot+=it.r.pl});return o}
+function invRekapIn(){var L=invRekap(),tot=0;
+ var rows=L.map(function(g){tot+=g.tot;return'<tr><td class="c">'+N(g.jm)+'</td><td class="c">'+E(g.sat||'-')+'</td><td class="n">'+N(g.jm?g.tot/g.jm:0)+'</td><td class="n"><b>'+N(g.tot)+'</b></td></tr>'}).join('');
+ return'<div style="font-weight:800;color:#1f4e78;margin-bottom:6px">REKAP JUMLAH PER SATUAN</div><table class="xt kib" style="width:auto;min-width:560px"><thead><tr><th>Jumlah</th><th>Satuan</th><th>Harga Satuan (Rp)</th><th>Total Harga (Rp)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td class="n">'+N(tot)+'</td></tr></tfoot></table>'}
 function invRender(){var el=$('x_inv');if(!el)return;var D=invList();INV=D.list;var kib=S.kib,K=KIBN[kib],B=D.B,M=invDoc(D);
  var opt=function(v,cur,l){return'<option value="'+E(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+E(l)+'</option>'};
  var tf=function(lb,k,val,w,ph){return'<div><label>'+lb+'</label><input style="width:'+w+'px" value="'+E(val)+'" placeholder="'+E(ph||'')+'" oninput="xTtd(\''+k+'\',this.value)"></div>'};
@@ -253,6 +251,7 @@ function invRender(){var el=$('x_inv');if(!el)return;var D=invList();INV=D.list;
  +'<b>Alamat / Kecamatan</b><span>: '+E(M.alamat||'[Isi Alamat Sekolah]')+'</span><b>Tahap / Triwulan</b><span>: '+E(M.tahap)+'</span></div></div>'
  +'<div class="sp-info x-np" style="margin-top:10px"><b>'+inc+'</b> dari '+D.list.length+' transaksi masuk daftar • Total <b>'+R(tot)+'</b><br><small style="color:#64748b">Daftar tersusun otomatis dari transaksi BKU berkode '+K.rk+'. Jumlah &amp; satuan diambil dari RKAS bila nilainya cocok, selain itu diisi 1. Semua kolom bisa diedit langsung di tabel (tersimpan otomatis). Hilangkan centang untuk mengeluarkan baris dari daftar &amp; cetakan.</small></div>'
  +'<div class="bk-card sp-card" style="margin-top:10px"><div class="sp-tw"><table class="xt kib x-wide x-inv"><thead><tr><th class="x-np"></th>'+th+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><td class="x-np"></td><td colspan="9">'+K.tot+'</td><td class="n" id="xi_tj">'+N(totJ)+'</td><td></td><td></td><td class="n" id="xi_tot">'+N(tot)+'</td><td></td></tr></tfoot></table></div></div>'
+ +'<div class="bk-card sp-card" id="xi_rk" style="margin-top:10px;padding:10px 14px;page-break-inside:avoid;break-inside:avoid">'+invRekapIn()+'</div>'
  +'<div class="x-sig kib-sig"><div>'+sg('Mengetahui,','Kepala Sekolah',M.kep,M.nip)+'</div><div>'+sg('&nbsp;','Bendahara Dana BOS',M.bnd,M.nipb)+'</div><div>'+sg(E(M.kota)+(M.kota?', ':'')+today(),'Pengurus Barang / Waka Sarpras',M.png,M.nipp)+'</div></div>'
  +'<div class="x-nt x-np">Format kolom mengikuti Kartu Inventaris Barang dan Jasa (Belanja Dana BOS/BOSP). Pemisahan otomatis menurut kode rekening: 5.1.02 → Barang &amp; Jasa, 5.2.02 → KIB-B (belanja mesin), 5.2.05 → KIB-E (belanja buku). Kode barang bawaan memakai kode rekening BKU — ganti dengan kode barang aset (mis. 1.3.2.10.01.02) bila perlu. No. Register otomatis hanya untuk KIB-B/KIB-E (belanja modal); Barang &amp; Jasa diisi “-”.</div>';
  el.innerHTML=h}
@@ -260,9 +259,9 @@ window.xInv=function(i,f,v){var it=INV[i];if(!it)return;var e=ed(it.key);
  if(f==='jml'){v=+v;if(!(v>0))v=1}
  e[f]=v;sv();
  if(f==='jml'){var h=$('xi_hs'+i);if(h)h.textContent=N(it.r.pl/v)}
- if(f==='x'||f==='jml')invRefreshTot(f==='x');
+ if(f==='x'||f==='jml'||f==='sat')invRefreshTot(f==='x');
  if(f==='kt'||f==='jn')invRender()}
-function invRefreshTot(renum){var tot=0,totJ=0,no=0;INV.forEach(function(it,i){var e=S.inv[it.key]||{},x=!!e.x;if(!x){tot+=it.r.pl;totJ+=invVals(it,e,0).jm;no++}var n=$('xi_no'+i);if(n)n.textContent=x?'-':no});var t=$('xi_tot');if(t)t.textContent=N(tot);var tj=$('xi_tj');if(tj)tj.textContent=N(totJ);if(renum)invRender()}
+function invRefreshTot(renum){var tot=0,totJ=0,no=0;INV.forEach(function(it,i){var e=S.inv[it.key]||{},x=!!e.x;if(!x){tot+=it.r.pl;totJ+=invVals(it,e,0).jm;no++}var n=$('xi_no'+i);if(n)n.textContent=x?'-':no});var t=$('xi_tot');if(t)t.textContent=N(tot);var tj=$('xi_tj');if(tj)tj.textContent=N(totJ);var rk=$('xi_rk');if(rk)rk.innerHTML=invRekapIn();if(renum)invRender()}
 window.xTtd=function(k,v){S.ttd[k]=v;sv()};
 function pvSync(){document.querySelectorAll('.xt.kib td').forEach(function(td){var i=td.querySelector('input:not([type=checkbox]),select'),s=td.querySelector('.x-pv');if(i&&s)s.textContent=i.tagName==='SELECT'?(i.options[i.selectedIndex]||{}).text||'':i.value})}
 window.addEventListener('beforeprint',pvSync);
@@ -298,7 +297,19 @@ window.xXlsInv=async function(){
   put(rt,13,{formula:'SUM(M'+r0+':M'+(rt-1)+')',result:tot},{fill:'FFD9E1F2',b:1,f:{bold:true},al:{horizontal:'right'},nf:'#,##0'});ws.getRow(rt).height=20;
   ws.getCell(r0,4).dataValidation={type:'list',allowBlank:true,formulae:['"Barang,Jasa"']};
   for(var q=r0+1;q<rt;q++)ws.getCell(q,4).dataValidation={type:'list',allowBlank:true,formulae:['"Barang,Jasa"']};
-  var sr=rt+2;
+  var rk=[],rm={};items.forEach(function(it){var e=S.inv[it.key]||{},v=invVals(it,e,0),s=String(v.sat==null?'':v.sat).trim(),k=s.toLowerCase(),g=rm[k];if(!g){g=rm[k]={sat:s,jm:0,tot:0};rk.push(g)}g.jm+=v.jm;g.tot+=it.r.pl});
+  var rh=rt+2,hf={f:{bold:true,color:{argb:'FFFFFFFF'}},fill:'FF1F4E78',al:CT,b:1};
+  ws.mergeCells(rh,1,rh,9);put(rh,1,'REKAP JUMLAH PER SATUAN',{f:{bold:true,size:11,color:{argb:'FF1F4E78'}},al:{vertical:'middle'}});
+  ['Jumlah','Satuan','Harga Satuan (Rp)','Total Harga (Rp)'].forEach(function(t,i){put(rh,10+i,t,hf)});ws.getRow(rh).height=22;
+  rk.forEach(function(g,i){var rr=rh+1+i;
+   put(rr,10,g.jm,{b:1,al:{horizontal:'center',vertical:'middle'},nf:'#,##0'});put(rr,11,g.sat||'-',{b:1,al:{horizontal:'center',vertical:'middle'}});
+   put(rr,12,g.jm?Math.round(g.tot/g.jm):0,{b:1,al:{horizontal:'right',vertical:'middle'},nf:'#,##0'});
+   put(rr,13,g.sat?{formula:'SUMIF($K$'+r0+':$K$'+(rt-1)+',K'+rr+',$M$'+r0+':$M$'+(rt-1)+')',result:g.tot}:g.tot,{b:1,al:{horizontal:'right',vertical:'middle'},nf:'#,##0'})});
+  var rz=rh+1+rk.length;ws.mergeCells(rz,10,rz,12);
+  for(var c=10;c<=13;c++)put(rz,c,'',{fill:'FFD9E1F2',b:1,f:{bold:true}});
+  put(rz,10,'TOTAL',{fill:'FFD9E1F2',b:1,f:{bold:true},al:{horizontal:'center',vertical:'middle'}});
+  put(rz,13,{formula:'SUM(M'+(rh+1)+':M'+(rz-1)+')',result:tot},{fill:'FFD9E1F2',b:1,f:{bold:true},al:{horizontal:'right',vertical:'middle'},nf:'#,##0'});
+  var sr=rz+2;
   ws.mergeCells(sr,11,sr,14);put(sr,11,(M.kota?M.kota+', ':'')+today(),{al:CT});
   var blk=[[1,4,'Mengetahui,\nKepala Sekolah',M.kep,M.nip],[6,9,'Bendahara Dana BOS',M.bnd,M.nipb],[11,14,'Pengurus Barang / Waka Sarpras',M.png,M.nipp]];
   blk.forEach(function(b){ws.mergeCells(sr+1,b[0],sr+1,b[1]);put(sr+1,b[0],b[2],{al:CT});
@@ -350,7 +361,7 @@ function honRender(){var el=$('x_hon');if(!el)return;var P=people(),L=lim(),B=bk
   +'<td class="n">'+(p.hon?N(p.hon):'-')+'</td><td class="c"><span class="xp" style="background:'+st.col+'">'+st.l+'</span><div class="x-sn">'+E(st.n)+'</div></td><td class="x-np"><input value="'+E(s.ket||'')+'" style="min-width:120px" oninput="xhKet('+i+',this.value)"></td><td class="x-np">'+(p.src==='man'?'<button class="del" onclick="xhDel('+i+')">✕</button>':'')+'</td></tr>'}).join('');
  var sum='<div class="x-cards" style="margin-top:12px"><div class="x-card" style="border-top:6px solid '+COL.g+'"><div class="x-ct">● Layak</div><div class="x-big">'+cnt.ok+' orang</div><small>Honor/bln: '+R(amt.ok)+'</small></div><div class="x-card" style="border-top:6px solid '+COL.y+'"><div class="x-ct">▲ Belum lengkap</div><div class="x-big">'+cnt.bl+' orang</div><small>Honor/bln: '+R(amt.bl)+'</small></div><div class="x-card" style="border-top:6px solid '+COL.r+'"><div class="x-ct">✖ Tidak layak</div><div class="x-big">'+cnt.tl+' orang</div><small>Honor/bln: '+R(amt.tl)+'</small></div></div>';
  var alert=(cnt.tl||cnt.bl)&&(amt.tl||amt.bl)?'<div class="x-warn" style="margin-top:12px">⚠ Honor Rp '+N(amt.tl+amt.bl)+' per bulan tercatat untuk '+(cnt.tl+cnt.bl)+' orang yang belum terverifikasi layak. Selesaikan pengecekan sebelum dibayarkan dari BOSP.</div>':'';
- var sig='<div class="x-sig x-ph2"><div><br>Mengetahui,<br>Kepala Sekolah<br><br><br><br><u><b>'+E(idVal('kepsek',npsn(B)))+'</b></u></div><div>'+today()+'<br>Bendahara<br><br><br><br><u><b>'+E(idVal('bend',npsn(B)))+'</b></u></div></div>';
+ var sig='<div class="x-sig x-ph2"><div><br>Mengetahui,<br>Kepala Sekolah<br><br><br><br><u><b>'+E(inputVal('kepsek'))+'</b></u></div><div>'+today()+'<br>Bendahara<br><br><br><br><u><b>'+E(inputVal('bend'))+'</b></u></div></div>';
  el.innerHTML=warn+hd+sum+alert+ctl+'<div class="bk-card sp-card" style="margin-top:12px"><div class="sp-tw"><table class="xt x-wide x-hon">'+head+rows+'</table></div></div>'
  +'<div class="x-nt">✔ = terpenuhi • ✖ = tidak terpenuhi • · = belum dicek • — = syarat tidak berlaku untuk jenis tersebut. Klik tanda untuk berganti. Syarat yang bukan "wajib" hanya menjadi catatan dan tidak menggugurkan kelayakan.</div>'+sig+crit}
 function detailsCrit(){var rows=H.crit.map(function(c,i){return'<tr><td class="c"><input type="checkbox" '+(c.on?'checked':'')+' onchange="xcSet('+i+',\'on\',this.checked?1:0)" title="aktif"></td><td><input value="'+E(c.t)+'" style="width:100%;min-width:320px" oninput="xcSet('+i+',\'t\',this.value,1)"></td><td><select onchange="xcSet('+i+',\'j\',this.value)"><option value="all"'+(c.j==='all'?' selected':'')+'>Semua</option><option value="guru"'+(c.j==='guru'?' selected':'')+'>Guru</option><option value="tendik"'+(c.j==='tendik'?' selected':'')+'>Tendik</option></select></td><td class="c"><input type="checkbox" '+(c.w?'checked':'')+' onchange="xcSet('+i+',\'w\',this.checked?1:0)"></td><td class="c"><button class="del" onclick="xcDel('+i+')">✕</button></td></tr>'}).join('');

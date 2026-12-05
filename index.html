@@ -271,6 +271,9 @@ table.t.ht thead{display:table-header-group}
 </style>
 
 <style id="slimnav">
+/* ===== Sidebar ramping: grup lipat + cari (HANYA layar komputer; HP memakai tampilan bawaan) ===== */
+@media(max-width:1000px){.sn-find,.sn-none{display:none!important}}
+@media(min-width:1001px){
 /* ===== Sidebar ramping: grup lipat + cari ===== */
 aside{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
 aside::-webkit-scrollbar{width:5px}aside::-webkit-scrollbar-thumb{background:#ffffff40;border-radius:6px}
@@ -295,7 +298,10 @@ aside .nav .ni{width:25px!important;height:25px!important;border-radius:8px!impo
 aside .nav .ni .si{width:14px!important;height:14px!important}
 aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 .sn-none{display:none;flex:none;color:#ffffffa0;font-size:12px;text-align:center;padding:14px 8px}
+
+
 @media(prefers-reduced-motion:reduce){aside .sec .sn-c{transition:none}}
+}
 </style>
 <style id="kwcolor">
 /* ===== Kwitansi berwarna (hanya warna & hiasan; ukuran/tata letak tidak diubah) ===== */
@@ -1365,7 +1371,7 @@ function init(){
  groups.forEach(function(g,i){shut(g,st?!!st[i]:i>0&&!g.items.some(function(x){return x.classList.contains('on')}));});
  /* buka otomatis grup yang sedang aktif */
  function openActive(){groups.forEach(function(g){if(g.items.some(function(x){return x.classList.contains('on')})&&g.h.classList.contains('shut')){shut(g,false);}});
-  var on=a.querySelector('.nav.on');if(on&&on.scrollIntoView&&!inp.value)try{on.scrollIntoView({block:'nearest'});}catch(e){}}
+  var on=a.querySelector('.nav.on');if(on&&on.scrollIntoView&&!inp.value&&window.matchMedia&&window.matchMedia('(min-width:1001px)').matches)try{on.scrollIntoView({block:'nearest'});}catch(e){}}
  new MutationObserver(openActive).observe(a,{attributes:true,subtree:true,attributeFilter:['class']});
  openActive();
 }

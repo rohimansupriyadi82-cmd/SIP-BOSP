@@ -869,6 +869,9 @@ aside{overflow-y:auto;scrollbar-width:thin}
 .rp-pg .rp-tb td.o{text-align:left}.rp-pg .rp-tb td.e{text-align:left;padding-left:22mm}
 .rp-pg .rp-tb tr{break-inside:avoid;page-break-inside:avoid}
 .rp-pg .rp-fh{display:grid;grid-template-columns:22mm 4mm 1fr 42mm;margin:0 0 4pt;line-height:1.45}
+#rp_p .rp-xl{background:#f3fbf7;border:2px dashed #34d399;border-radius:12px;padding:10px 12px}
+#rp_p .rp-xt{font-weight:700;color:#0f6b4a;font-size:13px;margin-bottom:6px}
+#rp_p .rp-xs{font-size:12px;font-weight:600;align-self:center}
 </style>
 <script>
 /* ===== [BARU] Cetak Adm. BOSP — Surat Undangan, Berita Acara & Lampiran Rapat Penyusunan RKAS =====
@@ -1124,6 +1127,7 @@ function panel(){
  h+=F('peny','PENYESUAIAN',{f:'ba',ta:1,r:2})+F('trans','TRANSPARANSI',{f:'ba',ta:1,r:2})+F('tutup','PENUTUP',{f:'ba',ta:1,r:2});
  h+=H('Lampiran: Daftar Hadir &amp; Form Rencana Anggaran per Unsur','lamp');
  h+='<div class="wide rp-bt" data-for="lamp"><button class="btn y" onclick="rpPeserta(0)">↻ Isi Kepala Sekolah, Komite &amp; Bendahara</button><button class="btn" onclick="rpPeserta(1)">👥 + Nama dari Data Guru Lembaga</button><button class="btn r" onclick="rpPeserta(2)">🧹 Kosongkan Daftar</button></div>';
+ h+='<div class="wide rp-xl" data-for="lamp"><div class="rp-xt">📗 Isi Daftar Hadir dari Excel (.xlsx)</div><div class="rp-bt"><button class="btn g" onclick="rpTpl()">⬇ Unduh Template Excel</button><button class="btn y" onclick="document.getElementById(\'rp_xf\').click()">⬆ Import Excel</button><span id="rp_xi" class="rp-xs"></span></div><input type="file" id="rp_xf" class="hide" accept=".xlsx,.xls" onchange="rpImp(this)"><div class="adm-hint" style="margin:6px 0 0">Isi template cukup 2 kolom: <b>Nama Lengkap</b> &amp; <b>Jabatan / Unsur</b> (kolom No boleh dikosongkan), lalu import. Hasilnya langsung tampil pada Daftar Hadir dan dapat diedit lagi pada kotak di bawah.</div></div>';
  h+=F('pes','DAFTAR PESERTA — FORMAT: NAMA | JABATAN / UNSUR (SATU BARIS = SATU ORANG; KOSONG = OTOMATIS)',{f:'lamp',ta:1,r:7,ph:'TATI LESTARI, S.Pd | Kepala Sekolah'});
  h+=F('rows','JUMLAH BARIS DAFTAR HADIR MINIMAL (BARIS KOSONG UNTUK TAMBAHAN)',{f:'lamp',n:1,ph:'20'});
  h+=F('lb','JUMLAH LEMBAR FORM RENCANA ANGGARAN',{f:'lamp',n:1})+F('br','JUMLAH BARIS TIAP LEMBAR (5–34)',{f:'lamp',n:1});
@@ -1145,6 +1149,65 @@ function peserta(m){
   S.pes=r.join('\n');
  }
  save(); var e=root.querySelector('[data-rp="pes"]'); if(e) e.value=S.pes; sched(10);
+}
+
+/* ---------- template & import Excel daftar hadir ---------- */
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function xinfo(t,ok){var e=g('rp_xi'); if(e){e.textContent=t;e.style.color=ok?'#0f9b6d':'#dc2626'}}
+function tpl(){
+ var c=ctx(), cur0=pesertaList(c).filter(function(r){return r[0]});
+ var rows=[]; for(var i=0;i<30;i++) rows.push(cur0[i]||['','']);
+ var nm='Template_Daftar_Hadir_Rapat_RKAS.xlsx';
+ var pet=['Petunjuk pengisian:','1. Isi kolom B (Nama Lengkap) dan C (Jabatan / Unsur) mulai baris 2 pada sheet “Daftar Hadir”.','2. Kolom A (No) boleh dikosongkan — nomor dibuat otomatis oleh aplikasi.','3. Jangan mengubah baris judul (baris 1). Baris kosong diabaikan.','4. Simpan sebagai .xlsx, lalu klik “Import Excel” pada menu Lampiran Rapat.'];
+ if(window.ExcelJS){
+  var wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('Daftar Hadir',{views:[{state:'frozen',ySplit:1}]});
+  ws.columns=[{width:6},{width:42},{width:30}];
+  var hr=ws.addRow(['No','Nama Lengkap','Jabatan / Unsur']); hr.height=22;
+  hr.eachCell(function(cl){cl.font={bold:true};cl.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC6E0B4'}};cl.alignment={horizontal:'center',vertical:'middle'};cl.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}});
+  rows.forEach(function(r,i){var rw=ws.addRow([i+1,r[0],r[1]]);rw.height=18;
+   rw.eachCell({includeEmpty:true},function(cl,n){cl.border={top:{style:'thin',color:{argb:'FFBFBFBF'}},left:{style:'thin',color:{argb:'FFBFBFBF'}},bottom:{style:'thin',color:{argb:'FFBFBFBF'}},right:{style:'thin',color:{argb:'FFBFBFBF'}}};if(n===1){cl.alignment={horizontal:'center'};cl.font={color:{argb:'FF808080'}}}})});
+  var w2=wb.addWorksheet('Petunjuk'); w2.getColumn(1).width=90; pet.forEach(function(t,i){var r=w2.addRow([t]); if(!i) r.font={bold:true}});
+  wb.xlsx.writeBuffer().then(function(b){dl(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm);xinfo('Template diunduh.',1)}).catch(function(e){xinfo('Gagal membuat template: '+e.message,0)});
+ }else if(window.XLSX){
+  var a=[['No','Nama Lengkap','Jabatan / Unsur']].concat(rows.map(function(r,i){return [i+1,r[0],r[1]]}));
+  var ws2=XLSX.utils.aoa_to_sheet(a); ws2['!cols']=[{wch:6},{wch:42},{wch:30}];
+  var wb2=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb2,ws2,'Daftar Hadir');
+  XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet(pet.map(function(t){return [t]})),'Petunjuk');
+  XLSX.writeFile(wb2,nm); xinfo('Template diunduh.',1);
+ }else alert('Pustaka Excel belum termuat (periksa koneksi internet), lalu muat ulang halaman.');
+}
+function imp(inp){
+ var f=inp.files&&inp.files[0]; if(!f) return;
+ if(!window.XLSX){alert('Pustaka Excel belum termuat (periksa koneksi internet), lalu muat ulang halaman.');inp.value='';return}
+ var rd=new FileReader();
+ rd.onerror=function(){xinfo('File tidak dapat dibaca.',0)};
+ rd.onload=function(){
+  try{
+   var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'});
+   var ws=wb.Sheets[wb.SheetNames[0]], a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+   var ni=-1,ji=-1,st=0;
+   for(var i=0;i<Math.min(a.length,10)&&ni<0;i++){
+    for(var j=0;j<a[i].length;j++){var t=String(a[i][j]).toLowerCase();
+     if(ni<0&&/nama/.test(t)) ni=j; else if(ji<0&&/jabatan|unsur/.test(t)) ji=j}
+    if(ni>=0) st=i+1;
+   }
+   if(ni<0){ // tanpa judul: tebak kolom
+    var r0=a[0]||[]; ni=(r0.length>1&&/^\d+\.?$/.test(String(r0[0]).trim()))?1:0; st=0}
+   if(ji<0) ji=ni+1;
+   var out=[];
+   for(var k=st;k<a.length;k++){var n=String(a[k][ni]||'').replace(/\s+/g,' ').trim(), j2=String(a[k][ji]||'').replace(/\s+/g,' ').trim();
+    if(!n||/^nama\s*lengkap$/i.test(n)) continue; out.push(n.replace(/\|/g,'/')+(j2?' | '+j2.replace(/\|/g,'/'):''))}
+   if(!out.length){xinfo('Tidak ada nama yang terbaca. Gunakan template yang disediakan.',0);return}
+   var lama=lines(S.pes);
+   if(lama.length&&!confirm('Daftar peserta sudah berisi '+lama.length+' orang.\n\nOK = TIMPA dengan data Excel ('+out.length+' orang)\nBatal = TAMBAHKAN di bawah daftar lama')) out=lama.concat(out);
+   S.pes=out.join('\n'); save();
+   var e=root.querySelector('[data-rp="pes"]'); if(e) e.value=S.pes;
+   xinfo('✔ '+out.length+' peserta berhasil diimpor dari “'+f.name+'”.',1); sched(10);
+  }catch(e){xinfo('Gagal membaca file: '+e.message,0)}
+  inp.value='';
+ };
+ rd.readAsArrayBuffer(f);
 }
 function nomUpd(){var e=g('rp_nom'); if(e) e.textContent=ctx().nomor}
 
@@ -1188,7 +1251,7 @@ obs.observe(host,{childList:true});
  nomUpd(); state();
 })();
 
-window.rpPeserta=peserta;
+window.rpPeserta=peserta;window.rpTpl=tpl;window.rpImp=imp;
 window.rpPrintAll=function(){if(!cur) cur='und'; doPrint(true)};
 window.rpReset=function(){
  if(!confirm('Kembalikan semua teks bawaan (agenda, paragraf, keputusan)? Data rapat lain tidak diubah.')) return;

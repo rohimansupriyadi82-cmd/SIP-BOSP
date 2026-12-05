@@ -81,6 +81,26 @@ const lTot=r=>(r||[]).reduce((t,x)=>t+(+x.satuan||0),0);
 const srvC=(fn,a,C,k)=>{const emp=v=>fn==='getLembaga'&&!((v&&v.rows)||[]).length;const f=()=>g0(fn,...a).then(r=>{if(emp(r)){delete C[k]}else{C[k]=cl(r)}ccSave();return r});if(C[k]&&!emp(C[k])){const old=JSON.stringify(C[k]);f().then(r=>{if(fn==='getSummary'&&JSON.stringify(r)!==old)summary()}).catch(()=>{});return Promise.resolve(cl(C[k]))}return f()};
 const lemMerge=(n,s)=>{s=cl(s)||{rows:[],lembaga:'',set:{}};const o=LO.data[n],r={rows:s.rows||[],lembaga:s.lembaga||'',set:Object.assign({},s.set||{},LO.set[n]||{})};
  if(o){if(o.del){r.rows=[];r.lembaga=''}else{r.rows=cl(o.rows);r.lembaga=o.lembaga||r.lembaga}}return r};
+/* ===== Jalur cadangan pencarian NPSN: ambil seluruh data sheet sekali (backupData) lalu cocokkan di sisi aplikasi.
+   Tidak bergantung pada versi Code.gs yang aktif & toleran format NPSN (spasi, .0, nol di depan). ===== */
+let ALLP=null,ALLT=0;
+const npk=v=>String(v==null?'':v).replace(/[\s\u00a0'`]/g,'').replace(/\.0+$/,'').replace(/^0+(?=\d)/,'');
+const allRows=()=>{if(ALLP&&Date.now()-ALLT<300000)return ALLP;ALLT=Date.now();
+ ALLP=remoteCall('backupData',[]).then(t=>{const o=typeof t==='string'?JSON.parse(t):t,m={};
+  ((o&&o.data)||[]).forEach(x=>{const k=npk(x.npsn);if(!k)return;const e=m[k]=m[k]||{lembaga:'',kepsek:'',bend:'',rows:[]};
+   if(!e.lembaga&&x.lembaga)e.lembaga=String(x.lembaga);if(!e.kepsek&&x.kepala)e.kepsek=String(x.kepala);if(!e.bend&&x.bend)e.bend=String(x.bend);
+   e.rows.push({nama:String(x.nama||''),jabatan:String(x.jabatan||'Guru'),satuan:+x.satuan||0,bank:String(x.bank||''),norek:String(x.norek||'')})});
+  return m}).catch(e=>{ALLP=null;throw e});return ALLP};
+const lemFb=n=>{const k=npk(n);if(!k)return Promise.resolve(null);
+ return allRows().then(m=>{const e=m[k];if(e)return{rows:e.rows,lembaga:e.lembaga,set:{kepsek:e.kepsek,bend:e.bend}};
+  return srvC('getSummary',[],CC.sum,'s').then(s=>{const l=((s&&s.lembaga)||[]).find(l=>npk(l.npsn)===k);return l?{rows:[],lembaga:l.nama||'',set:{}}:null})}).catch(()=>null)};
+/* Diagnosa: ketik diagNpsn('60724878') di Console untuk melihat jawaban server & penyebab NPSN tidak ditemukan */
+window.diagNpsn=async function(n){n=String(n||($('npsn')&&$('npsn').value)||'').replace(/[\s\u00a0'`]/g,'');const o={npsn:n,kunci:npk(n)};
+ try{const r=await remoteCall('getLembaga',[n]);o.server_getLembaga={guru:(r.rows||[]).length,lembaga:r.lembaga,set:r.set}}catch(e){o.server_getLembaga='GAGAL: '+(e.message||e)}
+ try{const s=await remoteCall('getSummary',[]);o.server_jumlah_npsn=(s.lembaga||[]).length;o.di_ringkasan=(s.lembaga||[]).filter(l=>npk(l.npsn)===npk(n))}catch(e){o.server_getSummary='GAGAL: '+(e.message||e)}
+ try{const m=await allRows();o.cadangan_backupData=m[npk(n)]?{guru:m[npk(n)].rows.length,lembaga:m[npk(n)].lembaga}:'tidak ada';o.cadangan_total_npsn=Object.keys(m).length}catch(e){o.cadangan_backupData='GAGAL: '+(e.message||e)}
+ o.lokal_dihapus=!!(LO.data[n]&&LO.data[n].del);o.lokal_data=LO.data[n]?{guru:(LO.data[n].rows||[]).length}:'tidak ada';
+ console.log(JSON.stringify(o,null,1));return o};
 const g=(fn,...a)=>{
  if(!API_URL||REMOTE.indexOf(fn)<0)return g0(fn,...a);
  const n=String(a[0]==null?'':a[0]).trim(),T=v=>String(v==null?'':v).trim();
@@ -88,7 +108,7 @@ const g=(fn,...a)=>{
   const L=[];(s.lembaga||[]).forEach(l=>{const o=LO.data[l.npsn];if(o&&o.del)return;L.push(o?{npsn:l.npsn,nama:o.lembaga||l.nama,orang:o.rows.length,total:lTot(o.rows)}:l)});
   Object.keys(LO.data).forEach(z=>{const o=LO.data[z];if(o.del||L.some(l=>l.npsn===z))return;L.push({npsn:z,nama:o.lembaga,orang:o.rows.length,total:lTot(o.rows)})});
   const p=L.reduce((t,l)=>t+l.orang,0);return{spj:L.length,absen:p,kwitansi:p,lembaga:L}});
- if(fn==='getLembaga')return srvC('getLembaga',a,CC.lem,n).then(s=>{window.__lemErr='';return s},e=>{window.__lemErr=(e&&e.message)||String(e);return null}).then(s=>lemMerge(n,s));
+ if(fn==='getLembaga')return srvC('getLembaga',a,CC.lem,n).then(s=>{window.__lemErr='';return s},e=>{window.__lemErr=(e&&e.message)||String(e);return null}).then(s=>(s&&(s.rows||[]).length)?s:lemFb(n).then(f=>{if(f&&(f.rows.length||f.lembaga)){window.__lemErr='';if(f.rows.length){CC.lem[n]=cl(f);ccSave()}return f}return s})).then(s=>lemMerge(n,s));
  if(fn==='getAbsen'){const k=n+'|'+a[1];if(LO.abs[k])return Promise.resolve(cl(LO.abs[k]));return srvC('getAbsen',a,CC.abs,k).catch(()=>({}))}
  if(fn==='saveLembaga'){const l=rowsN(a[2]);LO.data[n]=l.length?{lembaga:T(a[1]),rows:l}:{lembaga:'',rows:[],del:true};loSave();return Promise.resolve(true)}
  if(fn==='saveSet'){LO.set[n]=cl(a[1])||{};loSave();return Promise.resolve(true)}
@@ -396,7 +416,7 @@ function bkuInit(){
  }else bkuRender();
 }
 function bkuRp(t){const v=t.value.replace(/\D/g,'');t.value=(!v||+v===0)?'Rp 0':'Rp '+parseInt(v).toLocaleString('id-ID');bkuHit()}
-function bkuCari(){const n=$('bk_npsn').value.trim(),i=BKU_DB[n],f=$('bk_nama');if(i){f.value=i.nama;f.readOnly=true;bkuHit()}else{if(f.readOnly)f.value='';f.readOnly=false}}
+function bkuCari(){let n=$('bk_npsn').value.trim();if(n&&!BKU_DB[n]){const kk=Object.keys(BKU_DB).find(x=>npk(x)===npk(n));if(kk){n=kk;$('bk_npsn').value=kk}}const i=BKU_DB[n],f=$('bk_nama');if(i){f.value=i.nama;f.readOnly=true;bkuHit()}else{if(f.readOnly)f.value='';f.readOnly=false}}
 function bkuHit(){
  const si=bkuNum($('bk_silpa').value),aw=bkuNum($('bk_awal').value),ak=bkuNum($('bk_akhir').value),bk=bkuNum($('bk_bku').value);
  const sel=(ak-bk)-(si>0?aw-si:0),S=$('bk_sv'),T=$('bk_stt');

@@ -487,7 +487,7 @@ function imp(inp){const f=inp.files[0];if(!f)return;if(!window.XLSX){inp.value='
   const list=rows.map(x=>({npsn:v(x,'npsn'),lembaga:mode(by[v(x,'npsn')].map(y=>tidy(v(y,'lembaga')))),nama:tidy(v(x,'nama')),jabatan:tidy(v(x,'jabatan'))||'Guru',satuan:num(v(x,'honor')),bank:v(x,'bank').toUpperCase(),norek:v(x,'norek').replace(/\s/g,'')}));
   g('importRows',list,meta).then(n=>{toast(n+' lembaga, '+list.length+' pegawai berhasil diimpor'+(mergedN.size?' (NPSN berbeda dengan nama sekolah sama digabung ke NPSN '+list[0].npsn+')':''));summary();$('npsn').value=list[0].npsn;load()})}catch(e){toast('File tidak bisa dibaca: '+e.message)}inp.value=''};r.readAsArrayBuffer(f)}
 function load(){const n=$('npsn').value.replace(/[\s\u00a0'`]/g,'');if(!n)return toast('Isi NPSN dahulu');
- g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=(r.lembaga||$('nsek').value||'').trim().toUpperCase(),s0=r.set||{};if(r.lembaga)$('nsek').value=nm;cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';const er=window.__lemErr,tb=LO.data[n]&&LO.data[n].del,sv=CC.lem[n];if(tb&&sv&&(sv.rows||[]).length){ask('Data <b>'+esc(sv.lembaga||'lembaga ini')+'</b> pernah dihapus di perangkat ini, tetapi masih ada di server. Pulihkan sekarang?',1).then(y=>{if(y){delete LO.data[n];loSave();load()}})}toast(r.lembaga&&!er&&!tb?'Lembaga ditemukan: '+r.lembaga+' — belum ada nama penerima di spreadsheet, tambahkan lewat kolom Tambah Penerima':er?'Server data tidak dapat dihubungi ('+er+'). NPSN '+'*'.repeat(n.length)+' belum bisa dimuat — periksa koneksi lalu klik Muat Lembaga lagi':'NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
+ return g('getLembaga',n).then(r=>{if(!r.rows.length){const nm=(r.lembaga||$('nsek').value||'').trim().toUpperCase(),s0=r.set||{};if(r.lembaga)$('nsek').value=nm;cur={npsn:n,lembaga:nm,rows:[],libur:{},abs:{},lain:{}};$('kepsek').value=s0.kepsek||'';$('bend').value=s0.bend||'';const er=window.__lemErr,tb=LO.data[n]&&LO.data[n].del,sv=CC.lem[n];if(tb&&sv&&(sv.rows||[]).length){ask('Data <b>'+esc(sv.lembaga||'lembaga ini')+'</b> pernah dihapus di perangkat ini, tetapi masih ada di server. Pulihkan sekarang?',1).then(y=>{if(y){delete LO.data[n];loSave();load()}})}toast(r.lembaga&&!er&&!tb?'Lembaga ditemukan: '+r.lembaga+' — belum ada nama penerima di spreadsheet, tambahkan lewat kolom Tambah Penerima':er?'Server data tidak dapat dihubungi ('+er+'). NPSN '+'*'.repeat(n.length)+' belum bisa dimuat — periksa koneksi lalu klik Muat Lembaga lagi':'NPSN '+'*'.repeat(n.length)+' belum ada di database — mode manual: isi Nama Sekolah, Kepala Sekolah & Bendahara, lalu tambah penerima');return draw()}
   cur={npsn:n,lembaga:r.lembaga,rows:r.rows,libur:Array.isArray(r.set.libur)?{}:(r.set.libur||{}),abs:{},lain:{}};const s=r.set;
   $('kepsek').value=s.kepsek||'';$('bend').value=s.bend||'';if(s.tw)$('tw').value=s.tw;if(s.thn)$('thn').value=s.thn;if(s.bln!=null)$('bln').value=s.bln;if(s.kota)$('kota').value=s.kota;$('pjk').value=s.pjk||0;$('jb').value=s.jb||3;
   $('nsek').value=r.lembaga||'';toast('Dimuat: '+r.lembaga);try{siGuruSync()}catch(e){}loadAbs().then(draw,draw)})}
@@ -751,8 +751,41 @@ async function rkImport(inp){const f=inp.files[0];inp.value='';if(!f)return;if(!
  pdfjsLib.GlobalWorkerOptions.workerSrc=SP_W;$('ld').style.display='block';
  try{const r=await rkParse(f);if(!r.rows.some(x=>x.t==='i')){toast('Tidak ada uraian belanja terbaca. Pastikan file berupa PDF Kertas Kerja RKAS per Triwulan (bukan hasil scan)');return}
   rkRows=r.rows;rkMeta=r.meta;rkTot=r.tot;rkEx={};rkSave();rkRender();const c=rkCheck(r.rows,r.tot),n=r.rows.filter(x=>x.t==='i').length;
-  const sn=siOnRkasSafe();toast(n+' uraian belanja dibaca'+(c.bad?' — '+c.bad+' baris/jumlah tidak cocok, mohon periksa':(r.tot&&c.tm?' — total cocok dengan PDF':''))+sn)}
+  const sn=siOnRkasSafe();toast(n+' uraian belanja dibaca'+(c.bad?' — '+c.bad+' baris/jumlah tidak cocok, mohon periksa':(r.tot&&c.tm?' — total cocok dengan PDF':''))+sn);setTimeout(()=>{rkPenerimaSync(true)},60)}
  catch(e){toast('Gagal membaca PDF: '+(e.message||e))}finally{$('ld').style.display='none'}}
+
+/* ===== Penerima honor otomatis dari RKAS: nama pada baris Honor -> data lembaga (dipakai Absen, SPJ Honor & Kwitansi) ===== */
+const rkNK=s=>String(s||'').toLowerCase().replace(/\b(s|m|dr|drs|dra|h|hj|st|se|sh|sag|spd|mpd|spdi|skom|ssi|sos|sip|amd|kom|pd|i|ag|ip)\b/g,' ').replace(/[^a-z]+/g,'');
+const rkSame=(a,b)=>{a=rkNK(a);b=rkNK(b);return !!a&&!!b&&(a===b||(Math.min(a.length,b.length)>=8&&(a.indexOf(b)===0||b.indexOf(a)===0)))};
+function rkPenerima(){const tw=+($('tw')&&$('tw').value)||1,out=[];let hon=0;
+ rkRows.forEach((r,i)=>{if(r.t!=='i')return;const code=siGk(siCode(r.rek));
+  let hd='';for(let k=i-1;k>=0;k--)if(rkRows[k].t==='h'){hd=rkRows[k].ur||'';break}
+  const byCode=code===SI_HON||Object.keys(siS.grp||{}).some(k=>siGk(k)===code&&(siS.grp[k]||{}).per==='guru');
+  const byHdr=/honor/i.test(hd)&&/bulan/i.test(r.sat||'');
+  if(!byCode&&!byHdr)return;hon++;
+  const nm=siGuruNm(r.ur);if(!/[A-Z]{3,}/.test(nm)||/\b(HONOR|HONORARIUM|BELANJA|GAJI|UPAH|PEMBAYARAN|JUMLAH|TOTAL|JASA|PELATIH|INSTRUKTUR|NARASUMBER|PENGAWAS)\b/.test(nm))return;
+  const v=r.tw[tw-1]||0;if(!v)return;
+  const mo=r.tarif>0?r.tarif:Math.round(v/3),bln=r.tarif>0?Math.round(v/r.tarif*10)/10:3;
+  const tx=hd+' '+r.ur,jab=/tenaga\s*kependidikan|tendik|operator|tata\s*usaha|\btu\b|penjaga|satpam|petugas|pustakawan|kebersihan|cleaning|staf|staff/i.test(tx)?'Tenaga Kependidikan':'Guru';
+  const ex=out.find(o=>rkSame(o.nama,nm));if(ex){if(mo>ex.satuan)ex.satuan=mo;return}out.push({nama:nm,jabatan:jab,satuan:mo,bln})});
+ out.hon=hon;out.tw=tw;return out}
+async function rkPenerimaSync(auto){try{
+ if(!rkRows.length)return auto?0:toast('Import file RKAS dulu');
+ const L=rkPenerima();
+ if(!L.length){if(!auto||L.hon)toast(L.hon?'Tidak ada penerima honor bernama pada Triwulan '+L.tw+' di RKAS ini (uraian honor tanpa nama atau jumlahnya 0) — isi nama lewat Tambah Penerima / Excel':'Tidak ada baris Honor per orang/bulan pada RKAS ini');return 0}
+ const m=rkMeta||{},n=siGk(m.npsn)||(typeof cur!=='undefined'&&cur&&cur.npsn)||'';
+ if(!n)return toast('NPSN tidak terbaca dari RKAS — isi NPSN di menu SPJ lalu klik Ambil Penerima dari RKAS');
+ if(!cur||cur.npsn!==n){$('npsn').value=n;if(m.nama&&!$('nsek').value)$('nsek').value=m.nama;await load()}
+ if(!cur||cur.npsn!==n)return 0;
+ let add=0,upd=0,have=0,dif=0;const par=L.filter(p=>p.bln&&Math.abs(p.bln-3)>.05).map(p=>p.nama.split(',')[0]+' ('+p.bln+' bln)');
+ L.forEach(p=>{const f=cur.rows.find(r=>rkSame(r.nama,p.nama));
+  if(f){have++;if(!(+f.satuan)&&p.satuan){f.satuan=p.satuan;upd++}else if(+f.satuan&&p.satuan&&+f.satuan!==p.satuan)dif++;if(!f.jabatan)f.jabatan=p.jabatan}
+  else{cur.rows.push({nama:p.nama,jabatan:p.jabatan,satuan:p.satuan,bank:siS.bankDef||'',norek:''});add++}});
+ if(!cur.lembaga&&m.nama){cur.lembaga=String(m.nama).toUpperCase();$('nsek').value=cur.lembaga}
+ if(m.kepsek&&!$('kepsek').value)$('kepsek').value=m.kepsek;if(m.bend&&!$('bend').value)$('bend').value=m.bend;
+ if(add||upd||m.kepsek||m.bend){persist();if(typeof sv==='function')try{sv()}catch(e){}try{siGuruSync(true)}catch(e){}draw()}
+ toast('Penerima honor dari RKAS (Triwulan '+L.tw+'): '+L.length+' orang — '+add+' ditambahkan, '+upd+' honor dilengkapi, '+have+' sudah ada'+(dif?'. '+dif+' honor berbeda dari RKAS, mohon periksa':'')+(par.length?'. Hanya sebagian bulan: '+par.join(', '):'')+(add?'. Lengkapi bank & rekening di menu SPJ.':''));return L.length}
+ catch(e){toast('Gagal mengambil penerima dari RKAS: '+(e.message||e))}}
 
 /* ---------- Pemilihan & tampilan ---------- */
 const rkTw=()=>$('rk_tw').value;

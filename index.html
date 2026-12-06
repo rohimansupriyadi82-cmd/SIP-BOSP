@@ -558,6 +558,7 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 <section id="v-rkas" class="hide"><div class="vt"><i>📑</i><div><h2>Import RKAS Triwulan</h2><p>Import PDF Kertas Kerja RKAS per Triwulan, pilih triwulan &amp; uraian belanja/kegiatan, export Excel (F4) berumus</p></div></div>
   <div class="tools">
     <div><label>IMPOR RKAS TRIWULAN (.PDF)</label><button class="btn y" onclick="$('rk_f').click()">⬆ Import File PDF</button><input type="file" id="rk_f" class="hide" accept=".pdf,application/pdf" onchange="rkImport(this)"></div>
+    <div><label>PENERIMA HONOR</label><button class="btn g" onclick="rkPenerimaSync()" title="Ambil nama guru & tenaga kependidikan dari baris Honor RKAS ke data Absen, SPJ Honor & Kwitansi">👥 Ambil Penerima dari RKAS</button></div>
     <div><label>TRIWULAN</label><select id="rk_tw" onchange="rkRender()"><option value="1">Triwulan 1 (Jan-Mar)</option><option value="2">Triwulan 2 (Apr-Jun)</option><option value="3">Triwulan 3 (Jul-Sep)</option><option value="4">Triwulan 4 (Okt-Des)</option><option value="all">Semua Triwulan (1-4)</option></select></div>
     <div><label>TAMPILKAN</label><select id="rk_nz" onchange="rkRender()"><option value="0">Hanya yang bernilai &gt; 0</option><option value="1">Semua uraian</option></select></div>
     <div><label>CARI URAIAN / KODE</label><input id="rk_q" placeholder="ketik untuk mencari..." oninput="rkRender()"></div>

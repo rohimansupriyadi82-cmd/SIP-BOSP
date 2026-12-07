@@ -763,7 +763,7 @@ function rkPenerima(){const tw=+($('tw')&&$('tw').value)||1,out=[];let hon=0;
   const byCode=code===SI_HON||Object.keys(siS.grp||{}).some(k=>siGk(k)===code&&(siS.grp[k]||{}).per==='guru');
   const byHdr=/honor/i.test(hd)&&/bulan/i.test(r.sat||'');
   if(!byCode&&!byHdr)return;hon++;
-  const nm=siGuruNm(r.ur);if(!/[A-Z]{3,}/.test(nm)||/\b(HONOR|HONORARIUM|BELANJA|GAJI|UPAH|PEMBAYARAN|JUMLAH|TOTAL|JASA|PELATIH|INSTRUKTUR|NARASUMBER|PENGAWAS)\b/.test(nm))return;
+  if(SI_LOMBA.test(r.ur+' '+hd))return;const nm=siGuruNm(r.ur);if(!/[A-Z]{3,}/.test(nm)||/\b(HONOR|HONORARIUM|BELANJA|GAJI|UPAH|PEMBAYARAN|JUMLAH|TOTAL|JASA|PELATIH|INSTRUKTUR|NARASUMBER|PENGAWAS)\b/.test(nm))return;
   const v=r.tw[tw-1]||0;if(!v)return;
   const mo=r.tarif>0?r.tarif:Math.round(v/3),bln=r.tarif>0?Math.round(v/r.tarif*10)/10:3;
   const tx=hd+' '+r.ur,jab=/tenaga\s*kependidikan|tendik|operator|tata\s*usaha|\btu\b|penjaga|satpam|petugas|pustakawan|kebersihan|cleaning|staf|staff/i.test(tx)?'Tenaga Kependidikan':'Guru';
@@ -904,7 +904,7 @@ async function rkExport(){if(!rkRows.length)return toast('Import file RKAS dahul
 
 /* ===== Cetak SI (Standing Instruction) — terintegrasi RKAS ===== */
 const SI_LS='si_data_v1';
-const SI_LOGO_DEF=ASSET('assets/logo-si.png');const SI_DEF={tipe:'negeri',k:['PEMERINTAH KABUPATEN BEKASI','DINAS PENDIDIKAN','','','',''],logo:'',kop:'',kopW:0,kopH:0,ksN:'',ksNip:'',ksNik:'',bdN:'',bdNip:'',bdNik:'',rekAn:'',rekNo:'',bankTujuan:'Bank bjb Cabang Babelan',bankDef:'BJB',sd:'',kota:'Bekasi',tgl:'',tglTxt:'',nomor:'',nomA:'',nomB:'',nomRT:'',sifat:'Biasa',lamp:'1 Berkas',dana:'BOSP Reguler',thn:'',npsn:'',eks:{'03.03.06':'Pelatih Pramuka','03.03.07':'Pelatih Paskibra'},ppn:11,p22:1.5,p23:2,p21:5,batas:2000000,ver:6,grp:{'5.1.02.02.01.0013':{brg:'Honor Guru Bulan {bulan}',pay:'',bank:'',rek:'',on:true,per:'guru'},'5.1.02.01.01.0024':{brg:'Belanja Bahan Habis Pakai ATK',pay:'Bahan Habis Pakai',bank:'',rek:'',on:true},'5.2.05.01.01.0001':{brg:'Pengadaan Buku Teks Utama/Pendamping Peserta Didik',pay:'',bank:'',rek:'',on:true}}};
+const SI_LOGO_DEF=ASSET('assets/logo-si.png');const SI_DEF={tipe:'negeri',k:['PEMERINTAH KABUPATEN BEKASI','DINAS PENDIDIKAN','','','',''],logo:'',kop:'',kopW:0,kopH:0,ksN:'',ksNip:'',ksNik:'',bdN:'',bdNip:'',bdNik:'',rekAn:'',rekNo:'',bankTujuan:'Bank bjb Cabang Babelan',bankDef:'BJB',sd:'',kota:'Bekasi',tgl:'',tglTxt:'',nomor:'',nomA:'',nomB:'',nomRT:'',sifat:'Biasa',lamp:'1 Berkas',dana:'BOSP Reguler',thn:'',npsn:'',eks:{'03.03.06':'Pelatih/Instruktur Pramuka','03.03.07':'Pelatih/Instruktur Paskibra'},ppn:11,p22:1.5,p23:2,p21:5,batas:2000000,ver:6,grp:{'5.1.02.02.01.0013':{brg:'Honor Guru Bulan {bulan}',pay:'',bank:'',rek:'',on:true,per:'guru'},'5.1.02.01.01.0024':{brg:'Belanja Bahan Habis Pakai ATK',pay:'Bahan Habis Pakai',bank:'',rek:'',on:true},'5.2.05.01.01.0001':{brg:'Pengadaan Buku Teks Utama/Pendamping Peserta Didik',pay:'',bank:'',rek:'',on:true}}};
 let siS=JSON.parse(JSON.stringify(SI_DEF)),siD={},siTw='1',siIn=false,siMig=false;
 const SI_HON='510202010013';
 /* Nama uraian kegiatan GLOBAL per kode rekening (dipakai di SI Non Tunai, Tunai & Pajak). Bisa diubah di panel "Pengelompokan per Kode Rekening". */
@@ -1007,11 +1007,19 @@ function siTax(g,p){const o=[];if(!p||p==='none')return o;let dpp=g;
  if(p==='ppn23'||p==='pph23')o.push({j:'PPh Pasal 23',a:Math.round(dpp*siS.p23/100)});
  if(p==='pph21')o.push({j:'PPh Pasal 21',a:Math.round(g*siS.p21/100)});
  return o.filter(x=>x.a>0)}
-/* Label kegiatan ekstrakurikuler (03.03.06 = Pramuka, 03.03.07 = Paskibra) agar SI mudah dibedakan */
-function siEks(i){const r=rkRows[i]||{},E=siS.eks||SI_DEF.eks;let txt=String(r.ur||''),kps=[String(r.kp||'')],lv=1e9;
- for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'&&(h.lvl||1)<lv){lv=h.lvl||1;kps.push(String(h.kp||''));txt+=' '+(h.ur||'')}}
- const all=kps.join(' ');for(const c in E){if(all.indexOf(c)>-1)return E[c]}
- if(/pramuka|kepramukaan/i.test(txt))return E['03.03.06']||'';if(/paskibra/i.test(txt))return E['03.03.07']||'';return ''}
+/* Label kegiatan ekstrakurikuler: 03.03.06 = Pelatih/Instruktur Pramuka, 03.03.07 = Pelatih/Instruktur Paskibra (atau ekskul lain bila disebut di uraian).
+   Hanya baris HONOR pelatih/instruktur yang diberi label. Kegiatan LOMBA / kejuaraan = kegiatan, BUKAN honor, jadi tidak diberi label & tidak masuk tanda terima honor. */
+const SI_EKS_LB={'03.03.06':'Pelatih/Instruktur Pramuka','03.03.07':'Pelatih/Instruktur Paskibra'};
+const SI_LOMBA=/lomba|perlombaan|kejuaraan|festival|turnamen|kompetisi|pertandingan|olimpiade|o2sn|fls2n|\bfls\b|porseni|jambore|perkemahan|pensi/i;
+const SI_EKS_KW=[['paskibra','Paskibra'],['drum ?band','Drumband'],['futsal','Futsal'],['sepak ?bola','Sepak Bola'],['bola voli|voli','Bola Voli'],['basket','Basket'],['bulu tangkis|badminton','Bulu Tangkis'],['pencak silat|silat','Pencak Silat'],['karate','Karate'],['taekwondo','Taekwondo'],['tari','Tari'],['marawis|hadroh|rebana','Marawis/Hadroh'],['qiraah|tilawah|tahfidz|tahfiz|hafidz','Tahfidz/Qiraah'],['paduan suara|vokal|musik|band|angklung','Seni Musik'],['robotik','Robotik'],['pmr','PMR'],['renang','Renang'],['atletik','Atletik'],['catur','Catur'],['kaligrafi','Kaligrafi'],['melukis|menggambar|lukis','Seni Lukis'],['english|bahasa inggris','Bahasa Inggris'],['panahan|memanah','Panahan'],['coding|komputer','Komputer']].map(x=>[new RegExp('\\b('+x[0]+')\\b','i'),x[1]]);
+function siEks(i){const r=rkRows[i];if(!r||r.t!=='i')return '';const u=String(r.ur||''),rk=siGk(siCode(r.rek));let kps=[String(r.kp||'')],hn='',lv=1e9;
+ for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'){if(!hn)hn=h.ur||'';if((h.lvl||1)<lv){lv=h.lvl||1;kps.push(String(h.kp||''))}}}
+ const all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u),ek=all.indexOf('03.03.07')>-1||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
+ if(!pr&&!ek)return '';
+ if(SI_LOMBA.test(u+' '+hn))return '';
+ if(!(/^51020201/.test(rk)||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
+ if(pr&&!/paskibra/i.test(u))return SI_EKS_LB['03.03.06'];
+ const m=SI_EKS_KW.find(q=>q[0].test(u));return m&&m[1]!=='Paskibra'?'Pelatih/Instruktur '+m[1]:SI_EKS_LB['03.03.07']}
 function siItems(tw){const o=[];rkRows.forEach((r,i)=>{if(r.t==='i'){const v=r.tw[tw-1]||0;if(v>0){let hd='';for(let k=i-1;k>=0;k--)if(rkRows[k].t==='h'){hd=rkRows[k].ur||'';break}o.push({i,ur:r.ur,rek:siCode(r.rek),g:Math.round(v),hdr:hd,eks:siEks(i)})}}});return o}
 function siGuess(it){const u=it.ur.toLowerCase();let m='nt',p='none';if(siGk(it.rek)===SI_HON)return{m:'nt',p:'none'};
  if(/listrik|daya\b|internet|telepon|telpon|langganan|pdam|air minum|honor|transport|tunjangan|upah|konsumsi|makan|snack|administrasi bank|materai/.test(u))m='t';
@@ -2496,6 +2504,7 @@ function hkRows(){if(!rkRows.length){try{const d=JSON.parse(localStorage.getItem
 function catOf(i){const r=rkRows[i],u=String(r.ur||''),rk=siGk(siCode(r.rek));
  if(!((/^51020201/.test(rk)||HONRE.test(u))&&!BAD.test(u)))return null;
  let txt=u,lv=1e9,hn='';for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'){if(!hn)hn=h.ur||'';if((h.lvl||1)<lv){lv=h.lvl||1;txt+=' '+(h.ur||'')}}}
+ if(SI_LOMBA.test(u+' '+hn))return null;
  if(/\bTKA\b|tes kemampuan akademik/i.test(txt))return{k:'tka',l:'TKA (Pengawas, Teknisi & Proktor)'};
  const e=siEks(i);if(e)return{k:nrm(e),l:e};
  if(rk===SI_HON)return null;
@@ -2503,16 +2512,20 @@ function catOf(i){const r=rkRows[i],u=String(r.ur||''),rk=siGk(siCode(r.rek));
 function hkCats(tw){const R=hkRows(),C={};R.forEach((r,i)=>{if(r.t!=='i'||!((r.tw||[])[tw-1]>0))return;const c=catOf(i);if(!c)return;(C[c.k]=C[c.k]||{k:c.k,l:c.l,rows:[]}).rows.push(i)});return C}
 const unit=u=>/bulan/i.test(u||'')||!u?'Bln':u;
 function hkRecips(tw,c){const R=rkRows,M={},out=[];
- c.rows.forEach(i=>{const r=R[i],v=r.tw[tw-1]||0,u=String(r.ur||''),n0=siGuruNm(u),isN=/[A-Z]{3,}/.test(n0)&&!ROLE.test(n0),id=isN?'n:'+nrm(n0):'r'+i,pm=u.match(/[\(\[]([^\)\]]+)/);
-  if(isN&&M[id]){M[id].v+=v;return}
-  const o={id,nm:isN?n0:'',jb:pm?pm[1].trim():(isN?c.l:u),v,tarif:r.tarif>0?r.tarif:0,un:unit(r.sat)};out.push(o);if(isN)M[id]=o});
- const key=tw+'|'+c.k,ex=HK.ex[key]||[],all=out.concat(ex.map(x=>({id:x.id,nm:x.nm,jb:x.jb,v:0,tarif:0,un:x.un||'Bln',x:1,sat0:x.sat,vol0:x.vol})));
+ c.rows.forEach(i=>{const r=R[i],v=r.tw[tw-1]||0,u=String(r.ur||''),n0=siGuruNm(u),isN=/[A-Z]{3,}/.test(n0)&&!ROLE.test(n0),id=isN?'n:'+nrm(n0):'r'+i,pm=u.match(/[\(\[]([^\)\]]+)/),t=r.tarif>0?r.tarif:0,q=t>0?v/t:1;
+  if(isN&&M[id]){const o=M[id];o.v+=v;o.q+=q;if(t!==o.t)o.mix=1;return}
+  const o={id,nm:isN?n0:'',jb:pm?pm[1].trim():(isN?c.l:u),v,t,q,mix:0,un:unit(r.sat)};out.push(o);if(isN)M[id]=o});
+ const key=tw+'|'+c.k,ex=HK.ex[key]||[],all=out.concat(ex.map(x=>({id:x.id,nm:x.nm,jb:x.jb,v:0,t:0,q:0,mix:0,un:x.un||'Bln',x:1,sat0:x.sat,vol0:x.vol})));
  const res=[];all.forEach(o=>{const ov=HK.ov[key+'|'+o.id]||{};if(ov.del)return;
-  const sat0=o.x?o.sat0:(o.tarif>0?o.tarif:o.v),vol0=o.x?o.vol0:(o.tarif>0?Math.round(o.v/o.tarif*10)/10:1);
+  /* Nominal = nilai RKAS triwulan ini (apa adanya). Satuan = tarif RKAS; jumlah = nilai ÷ tarif. Hanya jika diedit manual: satuan × jumlah. */
+  let sat0,vol0;if(o.x){sat0=o.sat0;vol0=o.vol0}else if(o.t>0&&!o.mix){sat0=o.t;vol0=Math.round(o.q*100)/100}else{sat0=o.v;vol0=1}
   const sat=ov.sat!=null?ov.sat:sat0,vol=ov.vol!=null?ov.vol:vol0,chg=ov.sat!=null||ov.vol!=null||o.x,j=chg?Math.round(sat*vol):o.v;
+  const warn=!chg&&o.t>0&&!o.mix&&Math.abs(o.q*2-Math.round(o.q*2))>0.02;
   const nm=ov.nm!=null?ov.nm:o.nm,f=nm?siGuruFind(nm):null;
-  res.push({id:o.id,nm,jb:ov.jb!=null?ov.jb:o.jb,sat,vol,un:o.un,j,x:o.x,bank:(f&&f.bank)||'',norek:(f&&f.norek)||''})});
+  res.push({id:o.id,nm,jb:ov.jb!=null?ov.jb:o.jb,sat,vol,un:o.un,j,x:o.x,warn,bank:(f&&f.bank)||'',norek:(f&&f.norek)||''})});
  return res}
+/* daftar baris sumber RKAS (kode kegiatan, uraian, volume x tarif, nilai triwulan) untuk pemeriksaan */
+function hkSrc(tw,c){return c.rows.map(i=>{const r=rkRows[i];let kg='',kn='';for(let k=i-1;k>=0;k--){if(rkRows[k].t==='h'){kg=rkRows[k].kp||'';kn=rkRows[k].ur||'';break}}return{kg,kn,ur:r.ur||'',vol:r.vol,sat:r.sat||'',tarif:r.tarif||0,v:r.tw[tw-1]||0}})}
 const sel=()=>HK.sel,ta=()=>$('tw')?+$('tw').value||1:1;
 function curCat(){if(!HK.sel)return null;const c=hkCats(ta())[HK.sel];return c||null}
 function hkOpts(){const w=$('hk_wrap'),s=$('hk_sel');if(!w||!s)return;w.classList.toggle('hide',!(view==='spj'||view==='absen'));
@@ -2536,18 +2549,21 @@ function absSave(c){const k=akeyC(c),n=npsC(),o=HK.abs[k];clearTimeout(window._t
 window.hkCel=function(i,x){const c=curCat();if(!c)return;const L=hkRecips(ta(),c),r=L[i],A=absLoad(c);if(!r||!A)return;const a=A[r.id]=A[r.id]||{},o=['','H','S','I','A'];a[x]=o[(o.indexOf(a[x]||'')+1)%5];if(!a[x])delete a[x];absSave(c);draw()};
 const _fill=fillH;fillH=function(){const c=curCat();if(!c)return _fill.apply(this,arguments);const A=absLoad(c);if(!A)return;const n=new Date(+$('thn').value,+$('bln').value+1,0).getDate();
  hkRecips(ta(),c).forEach(r=>{const a=A[r.id]=A[r.id]||{};for(let x=1;x<=n;x++)if(!isOff(x)&&!a[x])a[x]='H'});absSave(c);draw();toast('Semua hari kerja terisi Hadir')};
-const sek=()=>esc(cur.lembaga||(rkMeta&&rkMeta.nama)||$('nsek').value||'NAMA SEKOLAH');
+function hkChk(tw,c,J){const S=hkSrc(tw,c),T=S.reduce((a,x)=>a+x.v,0),ok=T===J,f=n=>'Rp '+rp(n);
+ return '<div class="np" style="margin-top:10px;font-size:12px;padding:8px 12px;border-radius:10px;background:'+(ok?'#e8f7ee':'#fff3cd')+'">'+(ok?'✔ <b>Sesuai RKAS.</b> Total tanda terima '+f(J)+' = jumlah '+S.length+' baris RKAS Triwulan '+tw+'.':'⚠ <b>Berbeda dari RKAS.</b> Total tanda terima '+f(J)+', total RKAS Triwulan '+tw+' = '+f(T)+' (selisih '+f(Math.abs(T-J))+'). Penyebab: ada baris yang diedit, dihapus, atau ditambah manual.')+'</div>'+
+ '<details class="np" style="margin-top:6px;font-size:12px"><summary style="cursor:pointer;color:#0b3d91;font-weight:700">🔎 Lihat sumber RKAS kategori ini ('+S.length+' baris)</summary><table class="sp-t" style="margin-top:6px"><tr><th>Kode Kegiatan</th><th>Kegiatan</th><th>Uraian</th><th>Volume</th><th>Tarif</th><th>Nilai Tw '+tw+'</th></tr>'+S.map(x=>'<tr><td>'+esc(x.kg)+'</td><td>'+esc(x.kn)+'</td><td>'+esc(x.ur)+'</td><td>'+esc(x.vol==null?'':x.vol)+' '+esc(x.sat)+'</td><td class="n">'+rp(x.tarif)+'</td><td class="n">'+rp(x.v)+'</td></tr>').join('')+'</table></details>'} const sek=()=>esc(
+cur.lembaga||(rkMeta&&rkMeta.nama)||$('nsek').value||'NAMA SEKOLAH');
 function hkDraw(c){const d=$('doc'),tw=ta(),thn=$('thn').value,pj=+$('pjk').value||0,b0=(tw-1)*3,L=hkRecips(tw,c),T=c.l.toUpperCase();
  d.setAttribute('data-hk','1');$('btnH').classList.toggle('hide',view!=='absen');
  const empty='<tr><td colspan="9" style="text-align:center;color:#999;padding:12px">Belum ada penerima. Klik ＋ Tambah Baris.</td></tr>';
  if(view==='spj'){let J=0,P=0,N=0;
   const tr=L.map((r,i)=>{const p=Math.round(r.j*pj/100);J+=r.j;P+=p;N+=r.j-p;
-   return `<tr><td class="c">${i+1}</td><td><input class="np" style="width:100%;min-width:140px" value="${esc(r.nm)}" placeholder="nama penerima" onchange="hkF('${r.id}','nm',this.value)"><span class="po"><b>${esc(r.nm)}</b></span><br><input class="np" style="width:100%;font-size:11px" value="${esc(r.jb)}" onchange="hkF('${r.id}','jb',this.value)"><i class="po" style="font-size:11px">${esc(r.jb)}</i></td><td class="c">1 Org x <input class="sat np" style="width:44px" value="${r.vol}" onchange="hkF('${r.id}','vol',this.value)"><span class="po">${r.vol}</span> ${esc(r.un)} x Rp <input class="sat np" value="${r.sat}" onchange="hkF('${r.id}','sat',this.value)"><span class="po">${rp(r.sat)}</span></td><td class="r">${rp(r.j)}</td><td class="r">${rp(p)}</td><td class="r"><b>${rp(r.j-p)}</b></td><td class="c">${esc(r.bank)}<br>${esc(r.norek)}</td><td>${i+1}. ............</td><td class="c np"><button class="del" onclick="hkDel('${r.id}')">🗑</button></td></tr>`}).join('');
+   return `<tr><td class="c">${i+1}</td><td><input class="np" style="width:100%;min-width:140px" value="${esc(r.nm)}" placeholder="nama penerima" onchange="hkF('${r.id}','nm',this.value)"><span class="po"><b>${esc(r.nm)}</b></span><br><input class="np" style="width:100%;font-size:11px" value="${esc(r.jb)}" onchange="hkF('${r.id}','jb',this.value)"><i class="po" style="font-size:11px">${esc(r.jb)}</i></td><td class="c">1 Org x <input class="sat np" style="width:44px" value="${r.vol}" onchange="hkF('${r.id}','vol',this.value)"><span class="po">${r.vol}</span> ${esc(r.un)}${r.warn?' <span class="np" title="Nilai RKAS dibagi tarif tidak bulat — periksa volume/tarif di RKAS" style="color:#dc2626;cursor:help">⚠</span>':''} x Rp <input class="sat np" value="${r.sat}" onchange="hkF('${r.id}','sat',this.value)"><span class="po">${rp(r.sat)}</span></td><td class="r">${rp(r.j)}</td><td class="r">${rp(p)}</td><td class="r"><b>${rp(r.j-p)}</b></td><td class="c">${esc(r.bank)}<br>${esc(r.norek)}</td><td>${i+1}. ............</td><td class="c np"><button class="del" onclick="hkDel('${r.id}')">🗑</button></td></tr>`}).join('');
   d.innerHTML=`<h4>TANDA TERIMA HONORARIUM ${esc(T)}</h4><h2>${sek()}</h2><div class="sub">TRIWULAN ${tw} ( ${BLN[b0].toUpperCase()} - ${BLN[b0+2].toUpperCase()} )</div><div class="ul">TAHUN ANGGARAN ${esc(thn)}</div>
   <table class="t" data-hk="1"><tr><th>NO</th><th>NAMA PENERIMA / JABATAN</th><th>JUMLAH SATUAN (RP)</th><th>JUMLAH (RP)</th><th>PAJAK</th><th>DITERIMA</th><th>KETERANGAN</th><th>TTD</th><th class="np"></th></tr>${tr||empty}
   <tr><td colspan="3" class="c"><b>TOTAL KESELURUHAN</b></td><td class="r"><b>${rp(J)}</b></td><td class="r"><b>${rp(P)}</b></td><td class="r"><b>${rp(N)}</b></td><td colspan="2"></td><td class="np"></td></tr></table>
   <p style="margin-top:8px;font-size:13px"><b>Terbilang:</b> <i>${cap(N)} rupiah</i></p>${sign()}
-  <div class="np" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="hkAdd()">＋ Tambah Baris</button><button class="btn" onclick="hkReset()">↺ Kembalikan ke Data RKAS</button></div>`;
+  ${hkChk(tw,c,J)}<div class="np" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="hkAdd()">＋ Tambah Baris</button><button class="btn" onclick="hkReset()">↺ Kembalikan ke Data RKAS</button></div>`;
   $('stats').innerHTML=st([['Penerima',L.length],['Total Jumlah','Rp '+rp(J)],['Pajak','Rp '+rp(P)],['Total Diterima','Rp '+rp(N)]])}
  else{const m=+$('bln').value,y=+thn,n=new Date(y,m+1,0).getDate(),Lb=cur.libur[akey()]||[],A=absLoad(c);
   if(!A){d.innerHTML='<div style="text-align:center;padding:30px;color:#5a6f99">Memuat absen…</div>';return}

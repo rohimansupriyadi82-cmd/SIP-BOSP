@@ -1014,10 +1014,11 @@ const SI_LOMBA=/lomba|perlombaan|kejuaraan|festival|turnamen|kompetisi|pertandin
 const SI_EKS_KW=[['paskibra','Paskibra'],['drum ?band','Drumband'],['futsal','Futsal'],['sepak ?bola','Sepak Bola'],['bola voli|voli','Bola Voli'],['basket','Basket'],['bulu tangkis|badminton','Bulu Tangkis'],['pencak silat|silat','Pencak Silat'],['karate','Karate'],['taekwondo','Taekwondo'],['tari','Tari'],['marawis|hadroh|rebana','Marawis/Hadroh'],['qiraah|tilawah|tahfidz|tahfiz|hafidz','Tahfidz/Qiraah'],['paduan suara|vokal|musik|band|angklung','Seni Musik'],['robotik','Robotik'],['pmr','PMR'],['renang','Renang'],['atletik','Atletik'],['catur','Catur'],['kaligrafi','Kaligrafi'],['melukis|menggambar|lukis','Seni Lukis'],['english|bahasa inggris','Bahasa Inggris'],['panahan|memanah','Panahan'],['coding|komputer','Komputer']].map(x=>[new RegExp('\\b('+x[0]+')\\b','i'),x[1]]);
 function siEks(i){const r=rkRows[i];if(!r||r.t!=='i')return '';const u=String(r.ur||''),rk=siGk(siCode(r.rek));let kps=[String(r.kp||'')],hn='',lv=1e9;
  for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'){if(!hn)hn=h.ur||'';if((h.lvl||1)<lv){lv=h.lvl||1;kps.push(String(h.kp||''))}}}
- const all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u),ek=all.indexOf('03.03.07')>-1||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
+ /* kode program pada judul bagian sering tidak terbaca dari PDF, jadi judul bagian dipakai juga: "... Kepramukaan" = Pramuka, "... (diluar Kepramukaan)" = ekskul lain (mis. Paskibra) */
+ const dl=/di\s*luar\s*kepramukaan/i.test(hn),hnPr=!dl&&/kepramukaan|pramuka/i.test(hn),all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u)||hnPr,ek=all.indexOf('03.03.07')>-1||dl||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
  if(!pr&&!ek)return '';
  if(SI_LOMBA.test(u+' '+hn))return '';
- if(!(/^510202/.test(rk)||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
+ if(!(rk==='510202010011'||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
  if(pr&&!/paskibra/i.test(u))return SI_EKS_LB['03.03.06'];
  const m=SI_EKS_KW.find(q=>q[0].test(u));return m&&m[1]!=='Paskibra'?'Pelatih/Instruktur '+m[1]:SI_EKS_LB['03.03.07']}
 function siItems(tw){const o=[];rkRows.forEach((r,i)=>{if(r.t==='i'){const v=r.tw[tw-1]||0;if(v>0){let hd='';for(let k=i-1;k>=0;k--)if(rkRows[k].t==='h'){hd=rkRows[k].ur||'';break}o.push({i,ur:r.ur,rek:siCode(r.rek),g:Math.round(v),hdr:hd,eks:siEks(i)})}}});return o}
@@ -2511,7 +2512,10 @@ function catOf(i){const r=rkRows[i],u=String(r.ur||''),rk=siGk(siCode(r.rek));
  if(rk===SI_HON&&!(/tenaga\s+kependidikan|tendik|selain\s+pendidik/i.test(hn)&&!/pendidik\s+dan\s+tenaga|guru\s+dan\s+tendik/i.test(hn)))return null;
  const lb=hn.replace(/^pembayaran\s+(honor(arium)?\s+)?/i,'').replace(/^honor(arium)?\s+/i,'').trim()||hn;
  return hn?{k:'h'+nrm(hn).slice(0,40),l:lb.charAt(0).toUpperCase()+lb.slice(1)}:null}
-function hkCats(tw){const R=hkRows(),C={};R.forEach((r,i)=>{if(r.t!=='i'||!((r.tw||[])[tw-1]>0))return;const c=catOf(i);if(!c)return;(C[c.k]=C[c.k]||{k:c.k,l:c.l,rows:[]}).rows.push(i)});return C}
+function hkCats(tw){const R=hkRows(),C={};R.forEach((r,i)=>{if(r.t!=='i'||!((r.tw||[])[tw-1]>0))return;const c=catOf(i);if(!c)return;(C[c.k]=C[c.k]||{k:c.k,l:c.l,rows:[]}).rows.push(i)});
+ /* Pilihan tetap: Pramuka (03.03.06) & Paskibra (03.03.07) selalu tersedia, walau triwulan ini belum ada anggarannya (baris bisa ditambah manual) */
+ HK_FIX.forEach(f=>{if(!C[f.k])C[f.k]={k:f.k,l:f.l,kd:f.kd,rows:[],fx:1};else C[f.k].kd=f.kd});return C}
+const HK_FIX=[{k:'pelatih instruktur pramuka',l:'Pelatih/Instruktur Pramuka',kd:'03.03.06'},{k:'pelatih instruktur paskibra',l:'Pelatih/Instruktur Paskibra',kd:'03.03.07'}];
 const unit=u=>/bulan/i.test(u||'')||!u?'Bln':u;
 function hkRecips(tw,c){const R=rkRows,M={},out=[];
  c.rows.forEach(i=>{const r=R[i],v=r.tw[tw-1]||0,u=String(r.ur||''),n0=siGuruNm(u),isN=/[A-Z]{3,}/.test(n0)&&!ROLE.test(n0),id=isN?'n:'+nrm(n0):'r'+i,pm=u.match(/[\(\[]([^\)\]]+)/),t=r.tarif>0?r.tarif:0,q=t>0?v/t:1;
@@ -2532,9 +2536,9 @@ const sel=()=>HK.sel,ta=()=>$('tw')?+$('tw').value||1:1;
 function curCat(){if(!HK.sel)return null;const c=hkCats(ta())[HK.sel];return c||null}
 function hkOpts(){const w=$('hk_wrap'),s=$('hk_sel');if(!w||!s)return;w.classList.toggle('hide',!(view==='spj'||view==='absen'));
  const C=hkCats(ta()),ks=Object.keys(C).sort((a,b)=>C[a].l.localeCompare(C[b].l,'id'));if(HK.sel&&!C[HK.sel])HK.sel='';
- const sg=ks.join('~')+'|'+HK.sel+'|'+ks.map(k=>C[k].rows.length).join(',');if(s.dataset.sg===sg)return;s.dataset.sg=sg;
- s.innerHTML='<option value="">📄 Honor Guru &amp; Tendik (Data Lembaga)</option>'+ks.map(k=>'<option value="'+esc(k)+'">🏷 Honor '+esc(C[k].l)+'</option>').join('');s.value=HK.sel;
- const h=$('hk_hint');if(h)h.textContent=ks.length?ks.length+' kategori honor ditemukan di RKAS Triwulan '+ta():(rkRows.length?'Tidak ada honor kegiatan di RKAS Triwulan '+ta():'Import RKAS dulu untuk kategori honor')}
+ const sg=ks.join('~')+'|'+HK.sel+'|'+ta()+'|'+ks.map(k=>C[k].rows.length).join(',');if(s.dataset.sg===sg)return;s.dataset.sg=sg;
+ s.innerHTML='<option value="">📄 Honor Guru &amp; Tendik (Data Lembaga)</option>'+ks.map(k=>'<option value="'+esc(k)+'">🏷 Honor '+esc(C[k].l)+(C[k].kd?' ('+C[k].kd+')':'')+(C[k].fx?' — belum ada anggaran Tw '+ta():'')+'</option>').join('');s.value=HK.sel;
+ const h=$('hk_hint');if(h)h.textContent=ks.length?ks.filter(k=>C[k].rows.length).length+' kategori honor ditemukan di RKAS Triwulan '+ta()+' (Pramuka 03.03.06 & Paskibra 03.03.07 selalu tersedia)':(rkRows.length?'Tidak ada honor kegiatan di RKAS Triwulan '+ta():'Import RKAS dulu untuk kategori honor')}
 function hkInject(){if($('hk_wrap'))return;const set=$('set');if(!set)return;const d=document.createElement('div');d.id='hk_wrap';d.className='hide';
  d.innerHTML='<label>KATEGORI TANDA TERIMA / ABSEN (DARI RKAS)</label><select id="hk_sel" style="max-width:300px" onchange="hkSel(this.value)"></select><small id="hk_hint" style="display:block;color:#5a6f99;font-size:11px"></small>';
  const a=[].find.call(set.children,e=>e.querySelector&&e.querySelector('#addn'));set.insertBefore(d,a||null)}

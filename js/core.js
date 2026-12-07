@@ -2507,8 +2507,10 @@ function catOf(i){const r=rkRows[i],u=String(r.ur||''),rk=siGk(siCode(r.rek));
  const e=siEks(i);if(e)return{k:nrm(e),l:e};
  if(!((/^51020201/.test(rk)||HONRE.test(u))&&!BAD.test(u)))return null;
  if(/\bTKA\b|tes kemampuan akademik/i.test(txt))return{k:'tka',l:'TKA (Pengawas, Teknisi & Proktor)'};
- if(rk===SI_HON)return null;
- hn=String(hn).replace(/\s+/g,' ').trim();return hn?{k:'h'+nrm(hn).slice(0,40),l:hn}:null}
+ hn=String(hn).replace(/\s+/g,' ').trim();
+ if(rk===SI_HON&&!(/tenaga\s+kependidikan|tendik|selain\s+pendidik/i.test(hn)&&!/pendidik\s+dan\s+tenaga|guru\s+dan\s+tendik/i.test(hn)))return null;
+ const lb=hn.replace(/^pembayaran\s+(honor(arium)?\s+)?/i,'').replace(/^honor(arium)?\s+/i,'').trim()||hn;
+ return hn?{k:'h'+nrm(hn).slice(0,40),l:lb.charAt(0).toUpperCase()+lb.slice(1)}:null}
 function hkCats(tw){const R=hkRows(),C={};R.forEach((r,i)=>{if(r.t!=='i'||!((r.tw||[])[tw-1]>0))return;const c=catOf(i);if(!c)return;(C[c.k]=C[c.k]||{k:c.k,l:c.l,rows:[]}).rows.push(i)});return C}
 const unit=u=>/bulan/i.test(u||'')||!u?'Bln':u;
 function hkRecips(tw,c){const R=rkRows,M={},out=[];
@@ -2580,4 +2582,55 @@ const _draw=draw;draw=function(){hkInject();hkOpts();const c=(view==='spj'||view
  if(c)return hkDraw(c);if(dd)dd.removeAttribute('data-hk');return _draw.apply(this,arguments)};
 const _go=go;go=function(){const r=_go.apply(this,arguments);hkInject();hkOpts();return r};
 hkInject();
+window.hkApi={curCat,hkRecips,ta,HK,save:hkSave};
+})();
+
+/* ===== Edit Penerima: ubah nama, jabatan, honor, bank & rekening penerima yang sudah ada (SPJ, Absen, Kwitansi, Honorarium Kegiatan) ===== */
+(function(){
+const EP={mode:'lem',rows:[],cat:null};
+const q=i=>document.getElementById(i);
+function inj(){if(q('epd'))return;const d=document.createElement('div');d.className='dlg';d.id='epd';
+ d.innerHTML='<div class="dbox" style="max-width:1000px;width:96vw;max-height:90vh;overflow:auto"><h3 id="ep_h">✏ Edit Penerima</h3><div class="pgs" id="ep_s"></div><div style="overflow:auto"><table class="sp-t" style="min-width:760px" id="ep_t"></table></div><div id="pgb" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="epAdd()">＋ Tambah Baris</button><span style="flex:1"></span><button class="btn r" onclick="epClose()">Batal</button><button class="btn g" onclick="epSave()">💾 Simpan Perubahan</button></div></div>';
+ document.body.appendChild(d);
+ const b=document.querySelector('#set [onclick^="pgOpen"]');if(b&&!q('ep_btn')){const e=document.createElement('button');e.className='btn y';e.id='ep_btn';e.style.marginLeft='6px';e.textContent='✏ Edit Penerima';e.setAttribute('onclick','epOpen()');b.parentNode.appendChild(e)}}
+const val=(i,f,v,ph,w)=>'<input data-i="'+i+'" data-f="'+f+'" value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'" style="width:100%;min-width:'+(w||90)+'px;padding:6px 8px;border:2px solid #c9d6f2;border-radius:8px;box-sizing:border-box" oninput="epSet(this)">';
+function draw_(){const t=q('ep_t'),c=EP.mode==='cat';
+ t.innerHTML='<thead><tr><th>No</th><th>Nama Penerima</th><th>Jabatan</th>'+(c?'<th>Satuan (Rp)</th><th>Jumlah</th>':'<th>Honor / Satuan (Rp)</th><th>Bank</th><th>No. Rekening</th>')+'<th></th></tr></thead><tbody>'+
+ EP.rows.map((r,i)=>r.del?'':'<tr><td class="c">'+(i+1)+'</td><td>'+val(i,'nama',r.nama,'nama lengkap',170)+'</td><td>'+val(i,'jabatan',r.jabatan,'',120)+'</td>'+(c?'<td>'+val(i,'satuan',r.satuan,'',90)+'</td><td>'+val(i,'vol',r.vol,'',60)+'</td>':'<td>'+val(i,'satuan',r.satuan,'0',90)+'</td><td>'+val(i,'bank',r.bank,'BJB',70)+'</td><td>'+val(i,'norek',r.norek,'angka saja',130)+'</td>')+'<td><button class="del" onclick="epDel('+i+')">🗑</button></td></tr>').join('')+'</tbody>'}
+window.epSet=function(el){EP.rows[+el.dataset.i][el.dataset.f]=el.value;el.style.borderColor='#c9d6f2'};
+window.epDel=function(i){const r=EP.rows[i];if(r.o==null&&!r.nama){EP.rows.splice(i,1)}else r.del=1;draw_()};
+window.epAdd=function(){EP.rows.push(EP.mode==='cat'?{o:null,nama:'',jabatan:EP.cat?EP.cat.l:'',satuan:0,vol:1}:{o:null,nama:'',jabatan:'Guru',satuan:0,bank:'',norek:''});draw_()};
+window.epClose=function(){q('epd').style.display='none'};
+window.epOpen=function(){inj();const A=window.hkApi,c=A&&(view==='spj'||view==='absen')?A.curCat():null;
+ if(c){EP.mode='cat';EP.cat=c;const L=A.hkRecips(A.ta(),c);EP.rows=L.map(r=>({o:r.id,x:r.x,nama:r.nm,jabatan:r.jb,satuan:r.sat,vol:r.vol,s0:r.sat,v0:r.vol,n0:r.nm,j0:r.jb}));
+  q('ep_h').textContent='✏ Edit Penerima — '+c.l;q('ep_s').textContent='Perubahan berlaku untuk tanda terima & absen kategori ini. Jumlah honor tetap mengikuti RKAS kecuali Anda ubah satuan / jumlah.'}
+ else{if(!cur.rows||!cur.rows.length)return toast('Belum ada penerima — muat lembaga atau tambah data pegawai dahulu');EP.mode='lem';EP.cat=null;
+  EP.rows=cur.rows.map((r,i)=>({o:i,old:r.nama,nama:r.nama,jabatan:r.jabatan,satuan:r.satuan,bank:r.bank,norek:r.norek}));
+  q('ep_h').textContent='✏ Edit Penerima';q('ep_s').innerHTML='NPSN '+npsM(cur.npsn)+(cur.lembaga?' — '+esc(cur.lembaga):'')+'. Jika nama diganti, data absen &amp; honorarium yang sudah terisi ikut dipindahkan ke nama baru.'}
+ draw_();q('epd').style.display='flex'};
+/* pindahkan data berkunci nama (absen bulanan, honorarium kegiatan) dari nama lama ke nama baru */
+function mv(o,map){if(!o||typeof o!=='object')return false;const t={};let ch=false;map.forEach((b,a)=>{if(Object.prototype.hasOwnProperty.call(o,a)){t[b]=o[a];ch=true}});if(!ch)return false;map.forEach((b,a)=>{delete o[a]});Object.assign(o,t);return true}
+function migrate(map){const pre=cur.npsn+'|',ks={};Object.keys(LO.abs).concat(Object.keys(CC.abs||{})).forEach(k=>{if(k.indexOf(pre)===0)ks[k]=1});let n=0;
+ Object.keys(ks).forEach(k=>{const o=LO.abs[k]?LO.abs[k]:cl(CC.abs[k]);if(!o)return;const hit=k.slice(pre.length).indexOf('HT_')===0?mv(o.rows,map):mv(o,map);if(hit){LO.abs[k]=o;n++}});
+ mv(cur.abs,map);mv(cur.lain,map);if(cur.ht)mv(cur.ht.rows,map);if(n)loSave();return n}
+window.epSave=function(){const bad=[];let ok=true;const seen={};
+ if(EP.mode==='cat'){const A=window.hkApi,c=EP.cat,key=A.ta()+'|'+c.k;
+  EP.rows.forEach(r=>{if(r.del||(!r.o&&!r.nama&&!r.jabatan))return;if(+String(r.satuan).replace(/\D/g,'')<0)ok=false});
+  EP.rows.forEach(r=>{const id=r.o;const sat=parseInt(String(r.satuan).replace(/\D/g,''),10)||0,vol=Math.round((parseFloat(String(r.vol).replace(',','.'))||0)*10)/10,nm=String(r.nama||'').trim().toUpperCase(),jb=String(r.jabatan||'').trim();
+   if(id==null){if(r.del||(!nm&&!sat))return;(A.HK.ex[key]=A.HK.ex[key]||[]).push({id:'x'+Date.now()+Math.random().toString(36).slice(2,5),nm,jb,sat,vol:vol||1,un:'Bln'});return}
+   const k=key+'|'+id;if(r.x){const ex=A.HK.ex[key]||[],e=ex.find(z=>z.id===id);if(!e)return;if(r.del){ex.splice(ex.indexOf(e),1)}else{e.nm=nm;e.jb=jb;e.sat=sat;e.vol=vol||1}return}
+   const o=A.HK.ov[k]=A.HK.ov[k]||{};if(r.del){o.del=1;return}
+   if(nm!==String(r.n0||'').toUpperCase())o.nm=nm;if(jb!==r.j0)o.jb=jb;if(sat!==+r.s0)o.sat=sat;if(vol!==+r.v0)o.vol=vol});
+  A.save();epClose();draw();toast('Penerima kategori '+c.l+' diperbarui');return}
+ EP.rows.forEach(r=>{if(r.del)return;const nm=String(r.nama||'').trim().toUpperCase(),rek=String(r.norek||'').replace(/\s/g,'');
+  if(!nm){bad.push('Nama tidak boleh kosong');ok=false}else if(seen[nm]){bad.push('Nama ganda: '+nm);ok=false}seen[nm]=1;if(rek&&!/^\d+$/.test(rek)){bad.push(nm+': rekening hanya angka');ok=false}});
+ if(!ok)return toast(bad[0]);
+ const map=new Map(),nr=[];EP.rows.forEach(r=>{if(r.del)return;const nm=String(r.nama).trim().replace(/\s+/g,' ').toUpperCase();if(r.old!=null&&r.old!==nm)map.set(r.old,nm);
+  nr.push({nama:nm,jabatan:String(r.jabatan||'').trim()||'Guru',satuan:parseInt(String(r.satuan).replace(/\D/g,''),10)||0,bank:String(r.bank||'').trim().toUpperCase(),norek:String(r.norek||'').replace(/\s/g,'')})});
+ if(!nr.length)return toast('Minimal satu penerima. Untuk menghapus semua gunakan Hapus Lembaga');
+ const mg=map.size?migrate(map):0;cur.rows=nr;persist();try{siGuruSync(true)}catch(e){}draw();try{summary()}catch(e){}epClose();
+ toast('Data penerima disimpan'+(map.size?' — '+map.size+' nama diganti'+(mg?', data absen & honorarium ikut dipindahkan':''):''))};
+document.addEventListener('keydown',e=>{const d=q('epd');if(d&&d.style.display==='flex'&&e.key==='Escape')epClose()});
+const _go2=go;go=function(){const r=_go2.apply(this,arguments);inj();return r};
+inj();
 })();

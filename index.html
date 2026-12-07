@@ -1604,8 +1604,9 @@ afterDoc();
 #tt_host table.tt-t td.n{text-align:center;width:38px;font-weight:700;color:#0b3d91}
 #tt_host table.tt-t input{padding:5px 7px;font-size:12px}
 #tt_host .tt-pv{overflow:auto;background:#e9eef8;border-radius:10px;padding:8px;margin-top:6px;max-height:520px}
-#tt_host .tt-pv .tt-pg{width:310mm;margin:0 auto 12px;box-shadow:0 6px 18px #0b2a6b30}
-.tt-pg{background:#fff;color:#000;font-family:Calibri,Carlito,Arial,'Liberation Sans',sans-serif;font-size:11pt;padding:8mm 10mm;box-sizing:border-box;line-height:1.3}
+#tt_host .tt-pv .tt-sc{margin:0 auto 12px;box-shadow:0 6px 18px #0b2a6b30;background:#fff;overflow:hidden}#tt_host .tt-pv{overflow-x:hidden}
+#tt_host .tt-hl{font-size:11.5px;color:#0b2a5b;background:#eef4ff;border-radius:8px;padding:6px 9px;margin-top:6px}
+.tt-pg{background:#fff;color:#000;font-family:Calibri,Carlito,Arial,'Liberation Sans',sans-serif;font-size:11pt;padding:10mm 12mm;box-sizing:border-box;line-height:1.3;width:215mm;height:330mm}.tt-pg.o-l{width:330mm;height:215mm}
 .tt-pg .tt-t1{text-align:center;font-weight:700;font-size:14pt;line-height:1.35}
 .tt-pg .tt-t2{text-align:center;font-weight:700;font-size:12pt;line-height:1.35}
 .tt-pg .tt-kl{margin:6pt 0 4pt;font-weight:700}
@@ -1628,8 +1629,9 @@ afterDoc();
  body.ttview>*:not(#tt_print){display:none!important}
  body.ttview #tt_print{display:block!important}
  body.ttview{background:#fff!important}
- body.ttview .tt-pg{padding:0!important;margin:0!important;box-shadow:none!important;width:auto!important}
- body.ttview .tt-pg+.tt-pg{break-before:page;page-break-before:always}
+ body.ttview .tt-pg{margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;height:329.5mm}
+ body.ttview .tt-pg.o-l{height:214.5mm}
+ body.ttview .tt-pg:last-child{break-after:auto;page-break-after:auto}
 }
 </style>
 <script id="ttjs">
@@ -1644,8 +1646,8 @@ var BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','Sept
 var S=load(),pvT=0,pgOld=null,printing=false;
 
 function load(){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
- s.f=s.f||{};s.rows=Array.isArray(s.rows)?s.rows:[];if(s.sep===undefined)s.sep=true;return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({f:S.f,rows:S.rows,sep:S.sep}))}catch(e){}}
+ s.f=s.f||{};s.rows=Array.isArray(s.rows)?s.rows:[];if(s.sep===undefined)s.sep=true;if(s.lim===undefined)s.lim=true;s.ori=s.ori||'l';s.md=s.md||'r';return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({f:S.f,rows:S.rows,sep:S.sep,lim:S.lim,ori:S.ori,md:S.md}))}catch(e){}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){if(typeof window.toast==='function')window.toast(t);else alert(t)}
 function sq(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
@@ -1656,8 +1658,14 @@ function rkRowsGet(){var r=null;try{if(typeof rkRows!=='undefined'&&Array.isArra
 function rkMetaGet(){try{if(typeof rkMeta!=='undefined'&&rkMeta&&rkMeta.nama)return rkMeta}catch(e){}
  try{var d=JSON.parse(localStorage.getItem(RKKEY)||'null');if(d&&d.meta)return d.meta}catch(e){}return {}}
 /* judul buku = uraian belanja buku (kode 5.2.05 / mengandung kata "buku") pada RKAS */
-function books(){var rows=rkRowsGet().filter(function(r){return r&&r.t==='i'&&sq(r.ur)}),out=[],seen={};
- function pick(fn){rows.forEach(function(r){if(!fn(r))return;var t=sq(r.ur),k=t.toLowerCase();if(seen[k])return;seen[k]=1;out.push({t:t,rek:String(r.rek||'')})})}
+var RM={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,xi:11,xii:12};
+function kv(x){x=String(x||'').toLowerCase().trim();return /^\d+$/.test(x)?+x:(RM[x]||0)}
+function kv2(k){var x=sq(k).toLowerCase().replace(/^(kelas|kls|rombel)\s*/,''),m=/^(\d{1,2})/.exec(x)||/^([ivx]+)(?![a-z]{2})/.exec(x);return m?kv(m[1]):0}
+function kset(u){var o=[],m=/kelas\s*([ivx]+|\d+)(?:\s*(?:-|–|s\.?d\.?|sampai|hingga)\s*(?:kelas\s*)?([ivx]+|\d+))?/i.exec(u);if(!m)return o;var x=kv(m[1]),y=m[2]?kv(m[2]):x;if(!x||y<x)return o;for(var i=x;i<=y&&i-x<12;i++)o.push(i);return o}
+function short(t){var x=sq(t).replace(/^(belanja\s+)?(pengadaan\s+)?buku\s*((non\s*)?teks|pelajaran|utama|pendamping|bacaan|referensi|siswa|guru|paket)?(\s+((non\s*)?teks|pelajaran|utama|pendamping|siswa|guru))*\s*(untuk\s+)?(mata\s*pelajaran\s*)?/i,'').replace(/\s*[-–,(]?\s*kelas\s*([ivx]+|\d+).*$/i,'').replace(/^[\s\-–:,]+|[\s\-–:,)]+$/g,'');return x.length>2?x:sq(t)}
+/* buku = uraian belanja buku RKAS (5.2.05 / mengandung "buku"), digabung per judul: kelas, mata pelajaran & volume */
+function books(){var rows=rkRowsGet().filter(function(r){return r&&r.t==='i'&&sq(r.ur)}),out=[],map={};
+ function pick(fn){rows.forEach(function(r){if(!fn(r))return;var t=sq(r.ur),k=t.toLowerCase(),o=map[k];if(!o){o=map[k]={t:t,rek:String(r.rek||''),vol:0,sat:sq(r.sat),ks:kset(t),mp:short(t)};out.push(o)}o.vol+=(+r.vol||0)})}
  pick(function(r){return /^5205/.test(String(r.rek||'').replace(/\D/g,''))});
  if(!out.length)pick(function(r){return /\bbuku\b/i.test(r.ur)&&!/honor|buku\s*(kas|tabungan)/i.test(r.ur)});
  return out}
@@ -1703,16 +1711,19 @@ function panelHtml(){
   F('sek','NAMA SEKOLAH')+F('thn','TAHUN ANGGARAN')+F('kep','KEPALA SEKOLAH')+F('nip','NIP KEPALA SEKOLAH')+
   F('jabPgl','JABATAN PENGELOLA BUKU')+F('pgl','NAMA PENGELOLA BUKU / PUSTAKAWAN')+F('nipPgl','NIP PENGELOLA (OPSIONAL)')+
   F('kota','KOTA / TEMPAT')+F('tgl','TANGGAL TANDA TERIMA','date')+
-  '<div><label>PENCETAKAN</label><label style="text-transform:none;font-size:12.5px;color:#0b2a5b"><input type="checkbox" id="tt_sep"'+(S.sep?' checked':'')+'> Pisahkan halaman per kelas</label></div></div>';
+  '<div><label>PENCETAKAN</label><label style="text-transform:none;font-size:12.5px;color:#0b2a5b"><input type="checkbox" id="tt_sep"'+(S.sep?' checked':'')+'> Pisahkan halaman per kelas</label></div>'+
+  '<div><label>UKURAN KERTAS F4</label><select id="tt_ori"><option value="l"'+(S.ori==='l'?' selected':'')+'>Landscape 330 × 215 mm</option><option value="p"'+(S.ori==='p'?' selected':'')+'>Portrait 215 × 330 mm</option></select></div>'+
+  '<div><label>TAMPILAN JUDUL BUKU</label><select id="tt_md"><option value="r"'+(S.md==='r'?' selected':'')+'>Ringkas (nama mata pelajaran)</option><option value="l"'+(S.md==='l'?' selected':'')+'>Lengkap (judul per baris)</option></select></div>'+
+  '<div><label>PEMINJAMAN OTOMATIS</label><label style="text-transform:none;font-size:12.5px;color:#0b2a5b"><input type="checkbox" id="tt_lim"'+(S.lim?' checked':'')+'> Batasi sesuai volume buku RKAS</label></div></div>';
  h+='<div class="tt-row" style="margin-top:6px"><button type="button" class="btn y" data-tt="auto">↻ Ambil Identitas dari RKAS / Lembaga</button></div>';
  h+='<h4>📚 Isi Judul Buku Sekaligus (dari RKAS)</h4><div class="tt-g"><div><label>JUDUL BUKU (DARI URAIAN BELANJA BUKU RKAS)</label><select id="tt_bk"><option value="">— pilih judul buku —</option>'+
   b.map(function(x){return '<option>'+esc(x.t)+'</option>'}).join('')+'</select></div>'+
   '<div><label>TERAPKAN KE</label><select id="tt_sc"><option value="empty">Baris yang judul bukunya masih kosong</option><option value="all">Semua baris</option></select></div>'+
   '<div><label>KELAS (OPSIONAL)</label><select id="tt_kl"></select></div>'+
-  '<div style="align-self:end"><button type="button" class="btn g" data-tt="fill">✔ Terapkan</button></div></div>';
+  '<div style="align-self:end"><button type="button" class="btn g" data-tt="fill">✔ Terapkan</button> <button type="button" class="btn y" data-tt="auto2">⚡ Isi Otomatis per Kelas (RKAS)</button></div></div><div class="tt-hl">Isi otomatis: setiap peserta didik mendapat <b>semua mata pelajaran buku sesuai kelasnya</b> dari RKAS. Bila volume RKAS lebih sedikit dari jumlah peserta, peminjam dibatasi sesuai volume dan kekurangannya ditandai pada tabel kesesuaian di bawah.</div><div id="tt_rec"></div>';
  h+='<h4>👩‍🎓 Data Peserta Didik <small id="tt_cnt" style="font-weight:600;color:#5a6f99"></small></h4><div class="tt-tw"><table class="tt-t"><thead><tr><th>No</th><th>Nama Peserta Didik</th><th>NISN</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Kelas</th><th>Judul Buku yang Dipinjam</th><th>Hapus</th></tr></thead><tbody id="tt_tb"></tbody></table></div>'+
   '<datalist id="tt_dl">'+b.map(function(x){return '<option value="'+esc(x.t)+'"></option>'}).join('')+'</datalist>';
- h+='<h4>👁 Pratinjau Dokumen (F4 Landscape 330 × 215 mm)</h4><div class="tt-pv" id="tt_pv"></div>';
+ h+='<h4>👁 Pratinjau Dokumen (lembar F4 — sama dengan hasil cetak)</h4><div class="tt-pv" id="tt_pv"></div>';
  return h}
 function F(k,l,t){return '<div><label>'+l+'</label><input type="'+(t||'text')+'" data-f="'+k+'" value="'+esc(S.f[k]||'')+'"></div>'}
 
@@ -1742,25 +1753,60 @@ function kn(k){var m=/\d+/.exec(k);return m?+m[0]:1e9}
 function cmpK(a,b){var x=kn(a),y=kn(b);return x!==y?x-y:String(a).localeCompare(String(b),'id')}
 
 /* ---------- dokumen cetak ---------- */
-function bookCell(j){var a=String(j||'').split(/[;\n]+/).map(sq).filter(Boolean);
- if(!a.length)return '';if(a.length===1)return esc(a[0]);
- return '<div class="tt-bk">'+a.map(function(x,i){return '<div>'+(i+1)+'. '+esc(x)+'</div>'}).join('')+'</div>'}
-function pages(){
- var f=S.f,rows=S.rows.filter(function(r){return sq(r.n)||sq(r.nisn)||sq(r.jdl)}),G=[];
+function bl(j){return String(j||'').split(/[;\n]+/).map(sq).filter(Boolean)}
+function bookCell(j){var a=bl(j);if(!a.length)return '';
+ if(S.md!=='l')return esc(a.map(short).join('; '));
+ if(a.length===1)return esc(a[0]);return '<div class="tt-bk">'+a.map(function(x,i){return '<div>'+(i+1)+'. '+esc(x)+'</div>'}).join('')+'</div>'}
+function PG(){return S.ori==='p'?{w:215,h:330,ch:310,c:[8,36,22,20,24,9,48,24],th:11}:{w:330,h:215,ch:195,c:[12,60,28,34,32,16,86,38],th:9}}
+function nl(t,w){return Math.max(1,Math.ceil(sq(t).length*1.08/Math.max(4,Math.floor((w-3)/2.1))))}
+function rowH(r,P){var a=bl(r.jdl),w=P.c[6],b=!a.length?1:S.md==='l'?a.reduce(function(n,x){return n+nl(x,w)},0):nl(a.map(short).join('; '),w);
+ return Math.max(9.5,Math.max(nl(r.n,P.c[1]),nl(r.tmp,P.c[3]),b)*4.8+2.1)}
+function pages(sc){
+ var f=S.f,P=PG(),B=books(),rows=S.rows.filter(function(r){return sq(r.n)||sq(r.nisn)||sq(r.jdl)}),G=[];
  if(S.sep){var m={};rows.forEach(function(r){var k=sq(r.kls);if(!m[k]){m[k]=[];G.push({k:k,r:m[k]})}m[k].push(r)});G.sort(function(a,b){return !a.k?1:!b.k?-1:cmpK(a.k,b.k)})}
  else G.push({k:'',r:rows,all:1});
- var sek=sq(f.sek)||'..............................';
+ var sek=sq(f.sek)||'..............................',HD=31,SG=52,SF=4;
  var ttdKiri='<div>Mengetahui,</div><div>Kepala Sekolah</div><div class="sp"></div><div><b>'+(f.kep?esc(f.kep):'..............................')+'</b></div><div>'+(f.nip?'NIP. '+esc(f.nip):'NIP. ..............................')+'</div>';
  var ttdKanan='<div>'+(f.kota?esc(f.kota)+', ':'')+esc(dtxt(f.tgl))+'</div><div>'+esc(f.jabPgl||'Pengelola Buku')+'</div><div class="sp"></div><div><b>'+(f.pgl?esc(f.pgl):'..............................')+'</b></div>'+(f.nipPgl?'<div>NIP. '+esc(f.nipPgl)+'</div>':'<div>&nbsp;</div>');
- return G.map(function(gr){
-  var h='<div class="tt-pg"><div class="tt-t1">TANDA TERIMA PEMINJAMAN BUKU</div><div class="tt-t2">'+esc(sek.toUpperCase())+'</div><div class="tt-t2">TAHUN ANGGARAN '+esc(f.thn||'')+'</div>';
-  if(S.sep&&gr.k)h+='<div class="tt-kl">Kelas : '+esc(gr.k)+'</div>';
-  h+='<table class="tb"><colgroup><col style="width:12mm"><col style="width:62mm"><col style="width:30mm"><col style="width:36mm"><col style="width:34mm"><col style="width:18mm"><col style="width:78mm"><col style="width:40mm"></colgroup>'+
-   '<thead><tr><th>No</th><th>Nama Peserta Didik</th><th>NISN</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Kelas</th><th>Judul Buku yang Dipinjam</th><th>Tanda Terima / Tanda Tangan</th></tr></thead><tbody>'+
-   gr.r.map(function(r,i){var n=i+1;return '<tr><td class="c">'+n+'</td><td>'+esc(r.n)+'</td><td class="c">'+esc(r.nisn)+'</td><td>'+esc(r.tmp)+'</td><td class="c">'+esc(r.tgl)+'</td><td class="c">'+esc(r.kls)+'</td><td>'+bookCell(r.jdl)+'</td><td class="ttd"><div class="tt-tt">'+(n%2?'<span>'+n+'.</span><span></span>':'<span></span><span class="r">'+n+'.</span>')+'</div></td></tr>'}).join('')+
-   '</tbody></table><div class="tt-sg"><div>'+ttdKiri+'</div><div>'+ttdKanan+'</div></div></div>';
-  return h}).join('')}
-function preview(){var p=g('tt_pv');if(!p)return;p.innerHTML=S.rows.length?pages():'<div style="text-align:center;padding:20px;color:#5a6f99;font-size:13px">Pratinjau tampil setelah data peserta didik diisi.</div>'}
+ var avail=P.ch-HD-P.th-SF,out=[];
+ G.forEach(function(gr){
+  var pg=[],cur=[],used=0,N=0;
+  gr.r.forEach(function(r){var h=rowH(r,P);if(cur.length&&used+h>avail){pg.push(cur);cur=[];used=0}cur.push({r:r,h:h});used+=h});
+  if(avail-used<SG){if(cur.length>1){var l=cur.pop();pg.push(cur);cur=[l]}else{pg.push(cur);cur=[]}}
+  pg.push(cur);
+  var cat=gr.k?B.filter(function(b){return b.ks.indexOf(kv2(gr.k))>-1}):[],mp={};cat.forEach(function(b){mp[b.mp.toLowerCase()]=1});
+  pg.forEach(function(rs,pi){
+   var h='<div class="tt-pg '+(S.ori==='p'?'o-p':'o-l')+'"><div class="tt-t1">TANDA TERIMA PEMINJAMAN BUKU</div><div class="tt-t2">'+esc(sek.toUpperCase())+'</div><div class="tt-t2">TAHUN ANGGARAN '+esc(f.thn||'')+'</div>';
+   if(S.sep&&gr.k)h+='<div class="tt-kl">Kelas : '+esc(gr.k)+(cat.length?' &nbsp;—&nbsp; '+Object.keys(mp).length+' mata pelajaran / '+cat.length+' judul buku (RKAS) • '+gr.r.length+' peserta didik':'')+'</div>';
+   h+='<table class="tb"><colgroup>'+P.c.map(function(w){return '<col style="width:'+w+'mm">'}).join('')+'</colgroup>'+
+    '<thead><tr><th>No</th><th>Nama Peserta Didik</th><th>NISN</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Kelas</th><th>Judul Buku yang Dipinjam</th><th>Tanda Terima / Tanda Tangan</th></tr></thead><tbody>'+
+    rs.map(function(o){var r=o.r,n=++N+pg.slice(0,pi).reduce(function(a,x){return a+x.length},0)*0;return '<tr style="height:'+o.h.toFixed(1)+'mm"><td class="c">'+n+'</td><td>'+esc(r.n)+'</td><td class="c">'+esc(r.nisn)+'</td><td>'+esc(r.tmp)+'</td><td class="c">'+esc(r.tgl)+'</td><td class="c">'+esc(r.kls)+'</td><td>'+bookCell(r.jdl)+'</td><td class="ttd"><div class="tt-tt">'+(n%2?'<span>'+n+'.</span><span></span>':'<span></span><span class="r">'+n+'.</span>')+'</div></td></tr>'}).join('')+'</tbody></table>';
+   if(pi===pg.length-1)h+='<div class="tt-sg"><div>'+ttdKiri+'</div><div>'+ttdKanan+'</div></div>';
+   h+='</div>';
+   if(sc){var k=function(v){return (v*3.7795*sc).toFixed(1)};h='<div class="tt-sc" style="width:'+k(P.w)+'px;height:'+k(P.h)+'px">'+h.replace('class="tt-pg','style="transform:scale('+sc+');transform-origin:0 0" class="tt-pg')+'</div>'}
+   out.push(h)})});
+ return out.join('')}
+/* kesesuaian buku RKAS per kelas ↔ jumlah peserta ↔ jumlah peminjam */
+function rec(){var d=g('tt_rec');if(!d)return;var B=books(),m={},ks={};
+ S.rows.forEach(function(r){var k=kv2(r.kls);if(k)(m[k]=m[k]||[]).push(r)});
+ B.forEach(function(b){b.ks.forEach(function(k){ks[k]=1})});Object.keys(m).forEach(function(k){ks[k]=1});
+ var K=Object.keys(ks).map(Number).sort(function(a,b){return a-b});
+ if(!K.length){d.innerHTML='';return}
+ d.innerHTML='<h4>📊 Kesesuaian Buku RKAS per Kelas dengan Jumlah Peserta Peminjam</h4><div class="tt-tw" style="max-height:300px"><table class="tt-t" style="min-width:640px"><thead><tr><th>Kelas</th><th>Judul Buku (Mata Pelajaran)</th><th>Vol. RKAS</th><th>Peserta</th><th>Dipinjam</th><th>Keterangan</th></tr></thead><tbody>'+K.map(function(k){var st=m[k]||[],L=B.filter(function(b){return b.ks.indexOf(k)>-1});
+  if(!L.length)return '<tr><td class="n">'+k+'</td><td colspan="5" style="color:#b45309">⚠ Tidak ada buku kelas '+k+' pada RKAS ('+st.length+' peserta didik)</td></tr>';
+  return L.map(function(b,i){var p=st.filter(function(r){return bl(r.jdl).some(function(x){return x.toLowerCase()===b.t.toLowerCase()})}).length,sel=b.vol-st.length;
+   return '<tr>'+(i?'':'<td class="n" rowspan="'+L.length+'">'+k+'</td>')+'<td>'+esc(b.t)+'</td><td style="text-align:center">'+b.vol+' '+esc(b.sat)+'</td><td style="text-align:center">'+st.length+'</td><td style="text-align:center">'+p+'</td><td style="font-weight:600;color:'+(!b.vol||sel<0?'#dc2626':'#0a7a35')+'">'+(!b.vol?'Volume RKAS tidak terbaca':sel<0?'⚠ Kurang '+(-sel)+' eks.':'✔ Cukup'+(sel?' (sisa '+sel+' eks.)':' (pas)'))+'</td></tr>'}).join('')}).join('')+'</tbody></table></div>'}
+function fillAuto(){var B=books(),sc=g('tt_sc').value,kl=g('tt_kl').value,cnt={},n=0,kr=0,nk=0;
+ if(!B.length)return toast('Buku RKAS belum terbaca — impor RKAS Triwulan dahulu');if(!S.rows.length)return toast('Belum ada data peserta didik');
+ S.rows.forEach(function(r){if(kl&&sq(r.kls)!==kl)return;var k=kv2(r.kls);if(!k)return;
+  if(sc==='empty'&&sq(r.jdl)){bl(r.jdl).forEach(function(x){cnt[x]=(cnt[x]||0)+1});return}
+  var L=B.filter(function(b){return b.ks.indexOf(k)>-1});if(!L.length){nk++;return}
+  var a=[];L.forEach(function(b){var c=cnt[b.t]||0;if(S.lim&&b.vol>0&&c>=b.vol){kr++;return}cnt[b.t]=c+1;a.push(b.t)});
+  r.jdl=a.join('; ');n++});
+ save();renderTable();preview();toast(n+' peserta didik diisi buku sesuai kelas'+(kr?' • '+kr+' buku tidak terpenuhi (volume RKAS kurang)':'')+(nk?' • '+nk+' baris kelasnya tidak ada di RKAS':''))}
+function preview(){var p=g('tt_pv');if(!p)return;
+ if(!S.rows.length){p.innerHTML='<div style="text-align:center;padding:20px;color:#5a6f99;font-size:13px">Pratinjau tampil setelah data peserta didik diisi.</div>';rec();return}
+ var P=PG(),cw=p.clientWidth-18,sc=cw>60?Math.min(1,cw/(P.w*3.7795)):1;p.innerHTML=pages(sc);rec()}
 function sched(){clearTimeout(pvT);pvT=setTimeout(preview,250)}
 
 /* ---------- cetak ---------- */
@@ -1769,7 +1815,7 @@ function doPrint(){
  if(!S.rows.some(function(r){return sq(r.n)}))return toast('Belum ada data peserta didik untuk dicetak');
  var p=g('tt_print');if(!p){p=document.createElement('div');p.id='tt_print';document.body.appendChild(p)}
  p.innerHTML=pages();
- var pg=g('pg');if(pg&&pgOld===null){pgOld=pg.textContent;pg.textContent='@page{size:330mm 215mm;margin:10mm}'}
+ var pg=g('pg');if(pg&&pgOld===null){pgOld=pg.textContent;pg.textContent=S.ori==='p'?'@page{size:215mm 330mm;margin:0}':'@page{size:330mm 215mm;margin:0}'}
  printing=true;document.body.classList.add('ttview');
  var once=function(){document.removeEventListener('click',once,true);setTimeout(clean,0)};
  window.addEventListener('afterprint',function ap(){window.removeEventListener('afterprint',ap);clean()});
@@ -1845,6 +1891,7 @@ function imp(inp){
 
 /* ---------- aksi ---------- */
 function act(a,el){
+ if(a==='auto2')return fillAuto();
  if(a==='tpl')return tpl();
  if(a==='imp')return g('tt_file').click();
  if(a==='print')return doPrint();
@@ -1874,13 +1921,17 @@ function mount(){
   var k=t.getAttribute&&t.getAttribute('data-k');if(k){var tr=t.closest('tr');if(!tr)return;var r=S.rows[+tr.getAttribute('data-i')];if(r){r[k]=t.value;save();if(k==='kls')kelasOpts();sched()}}});
  h.addEventListener('change',function(e){var t=e.target;
   if(t.id==='tt_sep'){S.sep=t.checked;save();preview();return}
+  if(t.id==='tt_lim'){S.lim=t.checked;save();return}
+  if(t.id==='tt_ori'){S.ori=t.value;save();preview();return}
+  if(t.id==='tt_md'){S.md=t.value;save();preview();return}
   if(t.id==='tt_file')imp(t)});
  if(!g('tt_print')){var p=document.createElement('div');p.id='tt_print';document.body.appendChild(p)}}
 
 mount();
 if(!g('tt_host')){document.addEventListener('DOMContentLoaded',mount)}
 try{new MutationObserver(function(){if(!g('tt_host'))mount()}).observe(g('v-inv')||document.body,{childList:true})}catch(e){}
-window.ttBuku={open:open,print:doPrint,tpl:tpl};
+window.addEventListener('resize',function(){if(g('tt_pv'))sched()});
+window.ttBuku={open:open,print:doPrint,tpl:tpl,auto:fillAuto};
 })();
 </script>
 </body>

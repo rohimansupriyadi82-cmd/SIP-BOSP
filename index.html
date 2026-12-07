@@ -1475,7 +1475,7 @@ function undo(){var u=U.pop();ub();if(!u||u[2]!==cur.npsn||!cur.rows[u[0]])retur
 $$('x-undo').onclick=undo;
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='z'&&view==='spj'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();undo()}});
 /* --- pencarian cepat (cetak selalu menampilkan semua baris) --- */
-function rows(){var t=doc.querySelector('table.t');return t?[].slice.call(t.querySelectorAll('tr')).slice(1,1+(cur.rows||[]).length):[]}
+function rows(){var t=doc.querySelector('table.t:not([data-hk])');return t?[].slice.call(t.querySelectorAll('tr')).slice(1,1+(cur.rows||[]).length):[]}
 function filt(clear){var q=clear?'':$$('x-q').value.trim().toLowerCase();rows().forEach(function(tr,i){var r=cur.rows[i]||{},t=((r.nama||'')+' '+(r.jabatan||'')+' '+(r.bank||'')+' '+(r.norek||'')).toLowerCase();tr.style.display=(!q||t.indexOf(q)>=0)?'':'none'})}
 $$('x-q').addEventListener('input',function(){filt()});
 window.addEventListener('beforeprint',function(){filt(1)});window.addEventListener('afterprint',function(){filt()});
@@ -1486,7 +1486,7 @@ doc.addEventListener('click',function(e){var b=e.target.closest&&e.target.closes
  if(b.classList.contains('x-kw')){var i=+b.getAttribute('data-i');go('kw');setTimeout(function(){var k=document.querySelectorAll('.kwi')[i];if(k&&k.scrollIntoView)k.scrollIntoView({behavior:'smooth',block:'start'})},150)}});
 /* --- olah tabel SPJ setiap kali digambar ulang --- */
 function afterDoc(){
- var on=(view==='spj'&&cur&&Array.isArray(cur.rows)&&cur.rows.length);
+ var on=(view==='spj'&&cur&&Array.isArray(cur.rows)&&cur.rows.length&&!doc.querySelector('[data-hk]'));
  doc.classList.toggle('x-spj',view==='spj');bar.style.display=on?'flex':'none';if(!on)return;
  var bad=0,tot=0;
  rows().forEach(function(tr,i){var r=cur.rows[i]||{},c=tr.cells,pr=[];tot+=(+r.satuan||0);
@@ -1527,7 +1527,7 @@ var BR='',sel=null,drag=null,UA=[],LIM=75;try{LIM=+localStorage.getItem('bosp_ab
 var bar=document.createElement('div');bar.id='x-abar';
 bar.innerHTML='<div class="x-don" id="x-don"></div><div class="x-leg" id="x-leg"></div><div class="x-brush" id="x-brush">Kuas isi cepat: <button type="button" data-b="" class="on" title="Klik sel: berputar seperti biasa">Normal</button><button type="button" data-b="H">✓ Hadir</button><button type="button" data-b="S">S</button><button type="button" data-b="I">I</button><button type="button" data-b="A">A</button><button type="button" data-b="-">⌫ Kosong</button></div><button type="button" id="x-aundo" disabled>↶ Batalkan</button><label>Batas hadir <input id="x-lim" type="number" min="1" max="100"> %</label><div id="x-awarn"></div><div id="x-ahint">Tips: pilih kuas lalu klik atau geser mouse di sel untuk mengisi banyak sel sekaligus. Klik nama = isi satu baris. Klik sel lalu pakai tombol panah, H / S / I / A, Delete, dan Ctrl+Z.</div>';
 stats.parentNode.insertBefore(bar,doc);$$('x-lim').value=LIM;
-function tbl(){return doc.querySelector('table.t.abs')}
+function tbl(){return doc.querySelector('table.t.abs:not([data-hk])')}
 function geo(){var t=tbl();if(!t)return null;var tr=t.querySelectorAll('tr'),n=+new Date(+$$('thn').value,+$$('bln').value+1,0).getDate();return{t:t,tr:tr,n:n}}
 function info(td){var g=geo();if(!g||!td||td.tagName!=='TD')return null;var r=td.parentNode,i=[].indexOf.call(g.tr,r)-2,c=td.cellIndex;if(i<0||i>=cur.rows.length)return null;
  if(c===1)return{i:i,name:1};if(c<2||c>g.n+1||td.classList.contains('lib')||td.classList.contains('sat6'))return null;return{i:i,x:c-1,td:td}}

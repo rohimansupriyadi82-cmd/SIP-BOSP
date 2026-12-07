@@ -1583,5 +1583,305 @@ new MutationObserver(afterDoc).observe(doc,{childList:true});var rt;window.addEv
 afterDoc();
 })();
 </script>
+<style id="ttcss">
+/* ===== [BARU] Buku Inventaris — Tanda Terima Peminjaman Buku (peserta didik) ===== */
+#tt_host{margin:12px 0}
+#tt_host .tt-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 14px #0b3d9122}
+#tt_host .tt-bar .btn.on{background:linear-gradient(#ffd54f,#f5a300);color:#0b2a5b;box-shadow:0 0 0 3px #f5a30055}
+#tt_host .tt-hint{font-size:12px;color:#5a6f99}
+#tt_host .tt-pn{display:none;background:#fff;border-radius:16px;padding:14px 16px;margin-top:10px;box-shadow:0 4px 14px #0b3d9122}
+#tt_host.open .tt-pn{display:block}
+#tt_host h4{color:#0b3d91;font-size:13px;margin:12px 0 8px;border-bottom:2px solid #dbe6fb;padding-bottom:3px}
+#tt_host .tt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#tt_host .tt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#tt_host .tt-g label{display:block;font-size:10.5px;font-weight:700;color:#5a6f99;letter-spacing:.03em;margin-bottom:3px;text-transform:uppercase}
+#tt_host input[type=text],#tt_host input[type=date],#tt_host select{width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #c9d8f2;border-radius:9px;font:inherit;font-size:12.5px;background:#fbfdff}
+#tt_host .tt-st{font-size:12px;font-weight:600}
+#tt_host .tt-tw{overflow:auto;max-height:420px;border:1px solid #dbe6fb;border-radius:10px}
+#tt_host table.tt-t{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:980px}
+#tt_host table.tt-t th{position:sticky;top:0;z-index:2;background:#f3f7ff;color:#0b3d91;padding:7px 6px;font-size:11px;border-bottom:2px solid #dbe6fb;text-align:center}
+#tt_host table.tt-t td{padding:3px;border-bottom:1px solid #eef2f9}
+#tt_host table.tt-t td.n{text-align:center;width:38px;font-weight:700;color:#0b3d91}
+#tt_host table.tt-t input{padding:5px 7px;font-size:12px}
+#tt_host .tt-pv{overflow:auto;background:#e9eef8;border-radius:10px;padding:8px;margin-top:6px;max-height:520px}
+#tt_host .tt-pv .tt-pg{width:310mm;margin:0 auto 12px;box-shadow:0 6px 18px #0b2a6b30}
+.tt-pg{background:#fff;color:#000;font-family:Calibri,Carlito,Arial,'Liberation Sans',sans-serif;font-size:11pt;padding:8mm 10mm;box-sizing:border-box;line-height:1.3}
+.tt-pg .tt-t1{text-align:center;font-weight:700;font-size:14pt;line-height:1.35}
+.tt-pg .tt-t2{text-align:center;font-weight:700;font-size:12pt;line-height:1.35}
+.tt-pg .tt-kl{margin:6pt 0 4pt;font-weight:700}
+.tt-pg table.tb{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6pt}
+.tt-pg table.tb th,.tt-pg table.tb td{border:.75pt solid #000;padding:2pt 4pt;font-size:10.5pt;vertical-align:middle;word-break:break-word}
+.tt-pg table.tb th{background:#C6E0B4;font-weight:700;text-align:center;height:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tt-pg table.tb thead{display:table-header-group}
+.tt-pg table.tb tr{break-inside:avoid;page-break-inside:avoid}
+.tt-pg table.tb td{height:9.5mm}.tt-pg table.tb td.c{text-align:center}
+.tt-pg table.tb td.ttd{padding:0}
+.tt-pg .tt-tt{display:flex;height:100%;min-height:9.5mm;align-items:center}
+.tt-pg .tt-tt span{flex:1}.tt-pg .tt-tt span.r{padding-left:2mm}
+.tt-pg .tt-bk div+div{margin-top:1pt}
+.tt-pg .tt-sg{display:grid;grid-template-columns:1fr 1fr;margin-top:10mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.tt-pg .tt-sg .sp{height:18mm}
+.tt-pg .tt-sg b{text-decoration:underline}
+#tt_print{display:none}
+@media print{
+ body:not(.ttview) #tt_host{display:none!important}
+ body.ttview>*:not(#tt_print){display:none!important}
+ body.ttview #tt_print{display:block!important}
+ body.ttview{background:#fff!important}
+ body.ttview .tt-pg{padding:0!important;margin:0!important;box-shadow:none!important;width:auto!important}
+ body.ttview .tt-pg+.tt-pg{break-before:page;page-break-before:always}
+}
+</style>
+<script id="ttjs">
+/* ===== [BARU] Buku Inventaris — Cetak Tanda Terima Peminjaman Buku kepada Peserta Didik =====
+   Modul tambahan mandiri: tidak mengubah fungsi/menu lama. Tombol disisipkan di atas konten menu Buku Inventaris.
+   Judul buku diambil dari uraian belanja buku pada RKAS Triwulan yang sudah diimpor. */
+(function(){
+'use strict';
+var KEY='bosp_tt_buku_v1',RKKEY='rkas_triwulan_data';
+var g=function(i){return document.getElementById(i)};
+var BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var S=load(),pvT=0,pgOld=null,printing=false;
+
+function load(){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ s.f=s.f||{};s.rows=Array.isArray(s.rows)?s.rows:[];if(s.sep===undefined)s.sep=true;return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({f:S.f,rows:S.rows,sep:S.sep}))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){if(typeof window.toast==='function')window.toast(t);else alert(t)}
+function sq(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
+
+/* ---------- data RKAS ---------- */
+function rkRowsGet(){var r=null;try{if(typeof rkRows!=='undefined'&&Array.isArray(rkRows)&&rkRows.length)r=rkRows}catch(e){}
+ if(!r){try{var d=JSON.parse(localStorage.getItem(RKKEY)||'null');if(d&&Array.isArray(d.rows))r=d.rows}catch(e){}}return r||[]}
+function rkMetaGet(){try{if(typeof rkMeta!=='undefined'&&rkMeta&&rkMeta.nama)return rkMeta}catch(e){}
+ try{var d=JSON.parse(localStorage.getItem(RKKEY)||'null');if(d&&d.meta)return d.meta}catch(e){}return {}}
+/* judul buku = uraian belanja buku (kode 5.2.05 / mengandung kata "buku") pada RKAS */
+function books(){var rows=rkRowsGet().filter(function(r){return r&&r.t==='i'&&sq(r.ur)}),out=[],seen={};
+ function pick(fn){rows.forEach(function(r){if(!fn(r))return;var t=sq(r.ur),k=t.toLowerCase();if(seen[k])return;seen[k]=1;out.push({t:t,rek:String(r.rek||'')})})}
+ pick(function(r){return /^5205/.test(String(r.rek||'').replace(/\D/g,''))});
+ if(!out.length)pick(function(r){return /\bbuku\b/i.test(r.ur)&&!/honor|buku\s*(kas|tabungan)/i.test(r.ur)});
+ return out}
+
+/* ---------- identitas otomatis ---------- */
+function val(id){var e=g(id);return e?sq(e.value):''}
+function auto(force){var m=rkMetaGet(),f=S.f;
+ function set(k,v){v=sq(v);if(v&&(force||!f[k]))f[k]=v}
+ set('sek',m.nama||val('nsek'));set('thn',m.thn);set('kep',m.kepsek||val('kepsek'));set('nip',m.nipKs);set('kota',val('kota'));
+ if(!f.jabPgl)f.jabPgl='Pengelola Buku / Pustakawan';
+ if(!f.tgl){var d=new Date();f.tgl=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ if(!f.thn)f.thn=String(new Date().getFullYear());
+ save()}
+function dtxt(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?(+m[3])+' '+BL[+m[2]-1]+' '+m[1]:'.......... ................ ........'}
+
+/* ---------- tanggal lahir: serial Excel / dd/mm/yyyy / yyyy-mm-dd → "5 Mei 2016" ---------- */
+function normTgl(v){
+ if(v==null||v==='')return '';
+ if(v instanceof Date&&!isNaN(v))return v.getDate()+' '+BL[v.getMonth()]+' '+v.getFullYear();
+ if(typeof v==='number'&&window.XLSX&&XLSX.SSF&&v>20000&&v<80000){var p=XLSX.SSF.parse_date_code(v);if(p)return p.d+' '+BL[p.m-1]+' '+p.y}
+ var s=sq(v),m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
+ if(m&&+m[2]>=1&&+m[2]<=12)return (+m[1])+' '+BL[+m[2]-1]+' '+m[3];
+ m=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(s);
+ if(m&&+m[2]>=1&&+m[2]<=12)return (+m[3])+' '+BL[+m[2]-1]+' '+m[1];
+ return s}
+function normNisn(v){if(v==null)return '';var s=typeof v==='number'?String(Math.round(v)):sq(v);if(/^\d{8,9}$/.test(s))s=('0000000000'+s).slice(-10);return s}
+
+/* ---------- UI ---------- */
+function barHtml(){
+ return '<div class="tt-bar"><button type="button" class="btn y" id="tt_open">🧾 Cetak Tanda Terima Peminjaman Buku</button>'+
+  '<span class="tt-hint">Import data peserta didik (Excel), pilih judul buku dari RKAS, lalu cetak tanda terima.</span></div>'+
+  '<div class="tt-pn" id="tt_pn"></div>'}
+function panelHtml(){
+ var f=S.f,b=books();
+ var h='<div class="tt-row"><span class="tt-st" id="tt_bi"></span></div>';
+ h+='<div class="tt-row"><button type="button" class="btn g" data-tt="tpl">⬇ Unduh Template Excel (.xlsx)</button>'+
+  '<button type="button" class="btn y" data-tt="imp">⬆ Import Excel (.xlsx)</button>'+
+  '<button type="button" class="btn" data-tt="add">＋ Tambah Peserta Didik</button>'+
+  '<button type="button" class="btn y" data-tt="print">🖨 CETAK TANDA TERIMA</button>'+
+  '<button type="button" class="btn r" data-tt="del">🗑 Hapus Data Peserta</button>'+
+  '<input type="file" id="tt_file" class="hide" accept=".xlsx,.xls" style="display:none"><span class="tt-st" id="tt_im"></span></div>';
+ h+='<h4>📝 Identitas &amp; Tanda Tangan</h4><div class="tt-g">'+
+  F('sek','NAMA SEKOLAH')+F('thn','TAHUN ANGGARAN')+F('kep','KEPALA SEKOLAH')+F('nip','NIP KEPALA SEKOLAH')+
+  F('jabPgl','JABATAN PENGELOLA BUKU')+F('pgl','NAMA PENGELOLA BUKU / PUSTAKAWAN')+F('nipPgl','NIP PENGELOLA (OPSIONAL)')+
+  F('kota','KOTA / TEMPAT')+F('tgl','TANGGAL TANDA TERIMA','date')+
+  '<div><label>PENCETAKAN</label><label style="text-transform:none;font-size:12.5px;color:#0b2a5b"><input type="checkbox" id="tt_sep"'+(S.sep?' checked':'')+'> Pisahkan halaman per kelas</label></div></div>';
+ h+='<div class="tt-row" style="margin-top:6px"><button type="button" class="btn y" data-tt="auto">↻ Ambil Identitas dari RKAS / Lembaga</button></div>';
+ h+='<h4>📚 Isi Judul Buku Sekaligus (dari RKAS)</h4><div class="tt-g"><div><label>JUDUL BUKU (DARI URAIAN BELANJA BUKU RKAS)</label><select id="tt_bk"><option value="">— pilih judul buku —</option>'+
+  b.map(function(x){return '<option>'+esc(x.t)+'</option>'}).join('')+'</select></div>'+
+  '<div><label>TERAPKAN KE</label><select id="tt_sc"><option value="empty">Baris yang judul bukunya masih kosong</option><option value="all">Semua baris</option></select></div>'+
+  '<div><label>KELAS (OPSIONAL)</label><select id="tt_kl"></select></div>'+
+  '<div style="align-self:end"><button type="button" class="btn g" data-tt="fill">✔ Terapkan</button></div></div>';
+ h+='<h4>👩‍🎓 Data Peserta Didik <small id="tt_cnt" style="font-weight:600;color:#5a6f99"></small></h4><div class="tt-tw"><table class="tt-t"><thead><tr><th>No</th><th>Nama Peserta Didik</th><th>NISN</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Kelas</th><th>Judul Buku yang Dipinjam</th><th>Hapus</th></tr></thead><tbody id="tt_tb"></tbody></table></div>'+
+  '<datalist id="tt_dl">'+b.map(function(x){return '<option value="'+esc(x.t)+'"></option>'}).join('')+'</datalist>';
+ h+='<h4>👁 Pratinjau Dokumen (F4 Landscape 330 × 215 mm)</h4><div class="tt-pv" id="tt_pv"></div>';
+ return h}
+function F(k,l,t){return '<div><label>'+l+'</label><input type="'+(t||'text')+'" data-f="'+k+'" value="'+esc(S.f[k]||'')+'"></div>'}
+
+function rowHtml(r,i){
+ return '<tr data-i="'+i+'"><td class="n">'+(i+1)+'</td>'+
+  '<td><input type="text" data-k="n" value="'+esc(r.n)+'"></td>'+
+  '<td><input type="text" data-k="nisn" inputmode="numeric" value="'+esc(r.nisn)+'"></td>'+
+  '<td><input type="text" data-k="tmp" value="'+esc(r.tmp)+'"></td>'+
+  '<td><input type="text" data-k="tgl" placeholder="5 Mei 2016" value="'+esc(r.tgl)+'"></td>'+
+  '<td><input type="text" data-k="kls" style="width:70px" value="'+esc(r.kls)+'"></td>'+
+  '<td><input type="text" data-k="jdl" list="tt_dl" placeholder="pilih / ketik judul; beberapa buku pisahkan dengan ;" value="'+esc(r.jdl)+'"></td>'+
+  '<td style="text-align:center"><button type="button" class="btn r" data-tt="rm" style="padding:3px 8px">✕</button></td></tr>'}
+function renderTable(){
+ var tb=g('tt_tb');if(!tb)return;
+ tb.innerHTML=S.rows.length?S.rows.map(rowHtml).join(''):'<tr><td colspan="8" style="text-align:center;padding:18px;color:#5a6f99">Belum ada data. Unduh template Excel, isi, lalu klik Import Excel — atau klik “＋ Tambah Peserta Didik”.</td></tr>';
+ var c=g('tt_cnt');if(c)c.textContent='— '+S.rows.length+' peserta didik';
+ kelasOpts();info()}
+function kelasList(){var seen={},o=[];S.rows.forEach(function(r){var k=sq(r.kls);if(k&&!seen[k]){seen[k]=1;o.push(k)}});return o.sort(cmpK)}
+function kelasOpts(){var s=g('tt_kl');if(!s)return;var v=s.value;s.innerHTML='<option value="">Semua kelas</option>'+kelasList().map(function(k){return '<option>'+esc(k)+'</option>'}).join('');s.value=v}
+function info(){var e=g('tt_bi');if(!e)return;var n=books().length,m=rkRowsGet().length;
+ e.innerHTML=n?'✅ <b>'+n+'</b> judul buku terbaca dari RKAS Triwulan — tersedia sebagai pilihan pada kolom Judul Buku.':
+  (m?'⚠ RKAS sudah diimpor tetapi belum ada uraian belanja buku (kode 5.2.05). Judul buku dapat diketik manual.':'⚠ RKAS belum diimpor. Impor PDF pada menu <b>Import RKAS Triwulan</b> agar judul buku tersedia sebagai pilihan, atau ketik judul secara manual.');
+ e.style.color=n?'#0a7a35':'#b45309'}
+
+/* ---------- urut kelas ---------- */
+function kn(k){var m=/\d+/.exec(k);return m?+m[0]:1e9}
+function cmpK(a,b){var x=kn(a),y=kn(b);return x!==y?x-y:String(a).localeCompare(String(b),'id')}
+
+/* ---------- dokumen cetak ---------- */
+function bookCell(j){var a=String(j||'').split(/[;\n]+/).map(sq).filter(Boolean);
+ if(!a.length)return '';if(a.length===1)return esc(a[0]);
+ return '<div class="tt-bk">'+a.map(function(x,i){return '<div>'+(i+1)+'. '+esc(x)+'</div>'}).join('')+'</div>'}
+function pages(){
+ var f=S.f,rows=S.rows.filter(function(r){return sq(r.n)||sq(r.nisn)||sq(r.jdl)}),G=[];
+ if(S.sep){var m={};rows.forEach(function(r){var k=sq(r.kls);if(!m[k]){m[k]=[];G.push({k:k,r:m[k]})}m[k].push(r)});G.sort(function(a,b){return !a.k?1:!b.k?-1:cmpK(a.k,b.k)})}
+ else G.push({k:'',r:rows,all:1});
+ var sek=sq(f.sek)||'..............................';
+ var ttdKiri='<div>Mengetahui,</div><div>Kepala Sekolah</div><div class="sp"></div><div><b>'+(f.kep?esc(f.kep):'..............................')+'</b></div><div>'+(f.nip?'NIP. '+esc(f.nip):'NIP. ..............................')+'</div>';
+ var ttdKanan='<div>'+(f.kota?esc(f.kota)+', ':'')+esc(dtxt(f.tgl))+'</div><div>'+esc(f.jabPgl||'Pengelola Buku')+'</div><div class="sp"></div><div><b>'+(f.pgl?esc(f.pgl):'..............................')+'</b></div>'+(f.nipPgl?'<div>NIP. '+esc(f.nipPgl)+'</div>':'<div>&nbsp;</div>');
+ return G.map(function(gr){
+  var h='<div class="tt-pg"><div class="tt-t1">TANDA TERIMA PEMINJAMAN BUKU</div><div class="tt-t2">'+esc(sek.toUpperCase())+'</div><div class="tt-t2">TAHUN ANGGARAN '+esc(f.thn||'')+'</div>';
+  if(S.sep&&gr.k)h+='<div class="tt-kl">Kelas : '+esc(gr.k)+'</div>';
+  h+='<table class="tb"><colgroup><col style="width:12mm"><col style="width:62mm"><col style="width:30mm"><col style="width:36mm"><col style="width:34mm"><col style="width:18mm"><col style="width:78mm"><col style="width:40mm"></colgroup>'+
+   '<thead><tr><th>No</th><th>Nama Peserta Didik</th><th>NISN</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Kelas</th><th>Judul Buku yang Dipinjam</th><th>Tanda Terima / Tanda Tangan</th></tr></thead><tbody>'+
+   gr.r.map(function(r,i){var n=i+1;return '<tr><td class="c">'+n+'</td><td>'+esc(r.n)+'</td><td class="c">'+esc(r.nisn)+'</td><td>'+esc(r.tmp)+'</td><td class="c">'+esc(r.tgl)+'</td><td class="c">'+esc(r.kls)+'</td><td>'+bookCell(r.jdl)+'</td><td class="ttd"><div class="tt-tt">'+(n%2?'<span>'+n+'.</span><span></span>':'<span></span><span class="r">'+n+'.</span>')+'</div></td></tr>'}).join('')+
+   '</tbody></table><div class="tt-sg"><div>'+ttdKiri+'</div><div>'+ttdKanan+'</div></div></div>';
+  return h}).join('')}
+function preview(){var p=g('tt_pv');if(!p)return;p.innerHTML=S.rows.length?pages():'<div style="text-align:center;padding:20px;color:#5a6f99;font-size:13px">Pratinjau tampil setelah data peserta didik diisi.</div>'}
+function sched(){clearTimeout(pvT);pvT=setTimeout(preview,250)}
+
+/* ---------- cetak ---------- */
+function clean(){if(!printing)return;printing=false;document.body.classList.remove('ttview');var pg=g('pg');if(pg&&pgOld!==null){pg.textContent=pgOld;pgOld=null}var p=g('tt_print');if(p)p.innerHTML=''}
+function doPrint(){
+ if(!S.rows.some(function(r){return sq(r.n)}))return toast('Belum ada data peserta didik untuk dicetak');
+ var p=g('tt_print');if(!p){p=document.createElement('div');p.id='tt_print';document.body.appendChild(p)}
+ p.innerHTML=pages();
+ var pg=g('pg');if(pg&&pgOld===null){pgOld=pg.textContent;pg.textContent='@page{size:330mm 215mm;margin:10mm}'}
+ printing=true;document.body.classList.add('ttview');
+ var once=function(){document.removeEventListener('click',once,true);setTimeout(clean,0)};
+ window.addEventListener('afterprint',function ap(){window.removeEventListener('afterprint',ap);clean()});
+ setTimeout(function(){document.addEventListener('click',once,true)},800);
+ window.print()}
+
+/* ---------- template Excel ---------- */
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function note(t,ok){var e=g('tt_im');if(e){e.textContent=t;e.style.color=ok?'#0a7a35':'#dc2626'}}
+var HEAD=['No','Nama Peserta Didik','NISN','Tempat Lahir','Tanggal Lahir','Kelas','Judul Buku yang Dipinjam','Tanda Terima / Tanda Tangan'];
+function tpl(){
+ var B=books(),nm='Template_Tanda_Terima_Peminjaman_Buku.xlsx',N=Math.max(40,S.rows.length+10);
+ var pet=['Petunjuk pengisian:','1. Isi sheet “Data Peserta Didik” mulai baris 2. Jangan mengubah judul kolom (baris 1).','2. Kolom No boleh dikosongkan. Kolom Tanda Terima / Tanda Tangan dibiarkan kosong (diisi tanda tangan saat dicetak).','3. NISN ditulis sebagai teks (10 digit). Tanggal Lahir ditulis mis. 5 Mei 2016 atau 05/05/2016.','4. Judul Buku dipilih dari daftar (diambil dari sheet “Daftar Buku RKAS” = uraian belanja buku pada RKAS Triwulan). Boleh diketik manual.','5. Bila satu peserta didik meminjam lebih dari satu buku, pisahkan judul dengan tanda titik koma ( ; ).','6. Baris yang diawali kata “Contoh” diabaikan saat import.','7. Simpan sebagai .xlsx, lalu klik “Import Excel” pada menu Buku Inventaris › Tanda Terima Peminjaman Buku.'];
+ var cur=S.rows.map(function(r){return [r.n,r.nisn,r.tmp,r.tgl,r.kls,r.jdl]});
+ if(!cur.length)cur=[['Contoh: AHMAD FAUZI','0123456789','Bekasi','5 Mei 2016','1',B[0]?B[0].t:'Buku Teks Pelajaran Matematika Kelas 1']];
+ if(window.ExcelJS){
+  var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Data Peserta Didik',{views:[{state:'frozen',ySplit:1}]});
+  ws.columns=[{width:6},{width:36},{width:16},{width:20},{width:20},{width:10},{width:60},{width:28}];
+  var hr=ws.addRow(HEAD);hr.height=28;
+  var bd={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+  hr.eachCell(function(c){c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC6E0B4'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=bd});
+  for(var i=0;i<N;i++){var d=cur[i]||['','','','','',''],r=ws.addRow([i+1,d[0],d[1],d[2],d[3],d[4],d[5],'']);r.height=20;
+   r.eachCell({includeEmpty:true},function(c,n){c.border={top:{style:'thin',color:{argb:'FFBFBFBF'}},left:{style:'thin',color:{argb:'FFBFBFBF'}},bottom:{style:'thin',color:{argb:'FFBFBFBF'}},right:{style:'thin',color:{argb:'FFBFBFBF'}}};c.alignment={vertical:'middle',wrapText:n===7};if(n===1)c.alignment={horizontal:'center',vertical:'middle'};
+    if(n===3||n===5||n===6)c.numFmt='@'});
+   if(B.length)ws.getCell('G'+(i+2)).dataValidation={type:'list',allowBlank:true,formulae:["'Daftar Buku RKAS'!$B$2:$B$"+(B.length+1)],showErrorMessage:false}}
+  var w2=wb.addWorksheet('Daftar Buku RKAS');w2.columns=[{width:6},{width:90},{width:26}];
+  var h2=w2.addRow(['No','Judul Buku / Mata Pelajaran (Uraian RKAS)','Kode Rekening']);h2.eachCell(function(c){c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC6E0B4'}};c.border=bd});
+  if(B.length)B.forEach(function(x,i){w2.addRow([i+1,x.t,x.rek])});else w2.addRow(['','(Belum ada — impor RKAS Triwulan dahulu, atau ketik judul manual di sheet Data Peserta Didik)','']);
+  var w3=wb.addWorksheet('Petunjuk');w3.getColumn(1).width=110;pet.forEach(function(t,i){var r=w3.addRow([t]);if(!i)r.font={bold:true}});
+  wb.xlsx.writeBuffer().then(function(b){dl(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm);note('Template diunduh.',1)}).catch(function(e){note('Gagal membuat template: '+e.message,0)});
+ }else if(window.XLSX){
+  var a=[HEAD].concat(cur.map(function(d,i){return [i+1,d[0],d[1],d[2],d[3],d[4],d[5],'']}));
+  var wb2=XLSX.utils.book_new(),s1=XLSX.utils.aoa_to_sheet(a);s1['!cols']=[{wch:6},{wch:36},{wch:16},{wch:20},{wch:20},{wch:10},{wch:60},{wch:28}];
+  XLSX.utils.book_append_sheet(wb2,s1,'Data Peserta Didik');
+  XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet([['No','Judul Buku / Mata Pelajaran (Uraian RKAS)','Kode Rekening']].concat(B.map(function(x,i){return [i+1,x.t,x.rek]}))),'Daftar Buku RKAS');
+  XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet(pet.map(function(t){return [t]})),'Petunjuk');
+  XLSX.writeFile(wb2,nm);note('Template diunduh.',1);
+ }else alert('Pustaka Excel belum termuat (periksa koneksi internet), lalu muat ulang halaman.')}
+
+/* ---------- import Excel ---------- */
+function imp(inp){
+ var fl=inp.files&&inp.files[0];if(!fl)return;
+ if(!window.XLSX){alert('Pustaka Excel belum termuat (periksa koneksi internet), lalu muat ulang halaman.');inp.value='';return}
+ var rd=new FileReader();
+ rd.onerror=function(){note('File tidak dapat dibaca.',0)};
+ rd.onload=function(){
+  try{
+   var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'});
+   var sn=wb.SheetNames.filter(function(s){return /peserta|siswa|data/i.test(s)})[0]||wb.SheetNames[0];
+   var a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});
+   var C={n:-1,nisn:-1,tmp:-1,tgl:-1,kls:-1,jdl:-1},st=0;
+   for(var i=0;i<Math.min(a.length,10)&&C.n<0;i++){
+    for(var j=0;j<a[i].length;j++){var t=sq(a[i][j]).toLowerCase();if(!t)continue;
+     if(C.nisn<0&&/nisn/.test(t))C.nisn=j;
+     else if(C.tmp<0&&/tempat/.test(t))C.tmp=j;
+     else if(C.tgl<0&&/(tanggal|tgl).*lahir|lahir/.test(t))C.tgl=j;
+     else if(C.kls<0&&/^(kelas|rombel)/.test(t))C.kls=j;
+     else if(C.jdl<0&&/judul|buku/.test(t))C.jdl=j;
+     else if(C.n<0&&/nama/.test(t))C.n=j}
+    if(C.n>=0)st=i+1;else{C.nisn=C.tmp=C.tgl=C.kls=C.jdl=-1}}
+   if(C.n<0){note('Kolom “Nama Peserta Didik” tidak ditemukan. Gunakan template yang disediakan.',0);inp.value='';return}
+   var out=[];
+   for(var k=st;k<a.length;k++){var R=a[k],nm=sq(R[C.n]);
+    if(!nm||/^(contoh|nama\s*peserta)/i.test(nm))continue;
+    out.push({n:nm,nisn:C.nisn>=0?normNisn(R[C.nisn]):'',tmp:C.tmp>=0?sq(R[C.tmp]):'',tgl:C.tgl>=0?normTgl(R[C.tgl]):'',kls:C.kls>=0?sq(R[C.kls]):'',jdl:C.jdl>=0?sq(R[C.jdl]):''})}
+   if(!out.length){note('Tidak ada data peserta didik yang terbaca. Pastikan nama terisi mulai baris 2.',0);inp.value='';return}
+   if(S.rows.length&&!confirm('Data peserta didik sudah berisi '+S.rows.length+' orang.\n\nOK = TIMPA dengan data Excel ('+out.length+' orang)\nBatal = TAMBAHKAN di bawah data lama')) out=S.rows.concat(out);
+   S.rows=out;save();renderTable();preview();
+   note('✔ '+out.length+' peserta didik diimpor dari “'+fl.name+'”.',1)
+  }catch(e){note('Gagal membaca file: '+e.message,0)}
+  inp.value=''};
+ rd.readAsArrayBuffer(fl)}
+
+/* ---------- aksi ---------- */
+function act(a,el){
+ if(a==='tpl')return tpl();
+ if(a==='imp')return g('tt_file').click();
+ if(a==='print')return doPrint();
+ if(a==='add'){S.rows.push({n:'',nisn:'',tmp:'',tgl:'',kls:(S.rows.length?S.rows[S.rows.length-1].kls:''),jdl:''});save();renderTable();preview();var ins=g('tt_tb').querySelectorAll('tr:last-child input');if(ins[0])ins[0].focus();return}
+ if(a==='rm'){var tr=el.closest('tr'),i=+tr.getAttribute('data-i');S.rows.splice(i,1);save();renderTable();preview();return}
+ if(a==='del'){if(!S.rows.length)return toast('Belum ada data');
+  var go=function(){S.rows=[];save();renderTable();preview();note('Data peserta didik dihapus.',1)};
+  if(typeof window.ask==='function')window.ask('Hapus seluruh data peserta didik pada Tanda Terima Peminjaman Buku?',1).then(function(y){if(y)go()});else if(confirm('Hapus seluruh data peserta didik?'))go();return}
+ if(a==='auto'){auto(true);var f=g('tt_pn').querySelectorAll('[data-f]');f.forEach(function(e){e.value=S.f[e.getAttribute('data-f')]||''});preview();return toast('Identitas diambil dari RKAS / lembaga')}
+ if(a==='fill'){var b=g('tt_bk').value,sc=g('tt_sc').value,kl=g('tt_kl').value;
+  if(!b)return toast('Pilih judul buku terlebih dahulu');if(!S.rows.length)return toast('Belum ada data peserta didik');
+  var n=0;S.rows.forEach(function(r){if(kl&&sq(r.kls)!==kl)return;if(sc==='empty'&&sq(r.jdl))return;r.jdl=b;n++});
+  save();renderTable();preview();toast(n+' baris diisi judul buku')}}
+
+function open(){var h=g('tt_host');if(!h)return;var on=!h.classList.contains('open');h.classList.toggle('open',on);g('tt_open').classList.toggle('on',on);
+ if(on){auto(false);g('tt_pn').innerHTML=panelHtml();renderTable();preview()}}
+
+function mount(){
+ var sec=g('v-inv');if(!sec||g('tt_host'))return;
+ var h=document.createElement('div');h.id='tt_host';h.className='x-np';h.innerHTML=barHtml();
+ var x=g('x_inv');x&&x.parentNode===sec?sec.insertBefore(h,x):sec.appendChild(h);
+ h.addEventListener('click',function(e){
+  if(e.target.closest('#tt_open'))return open();
+  var b=e.target.closest('[data-tt]');if(b)act(b.getAttribute('data-tt'),b)});
+ h.addEventListener('input',function(e){var t=e.target;
+  var f=t.getAttribute&&t.getAttribute('data-f');if(f){S.f[f]=t.value;save();sched();return}
+  var k=t.getAttribute&&t.getAttribute('data-k');if(k){var tr=t.closest('tr');if(!tr)return;var r=S.rows[+tr.getAttribute('data-i')];if(r){r[k]=t.value;save();if(k==='kls')kelasOpts();sched()}}});
+ h.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='tt_sep'){S.sep=t.checked;save();preview();return}
+  if(t.id==='tt_file')imp(t)});
+ if(!g('tt_print')){var p=document.createElement('div');p.id='tt_print';document.body.appendChild(p)}}
+
+mount();
+if(!g('tt_host')){document.addEventListener('DOMContentLoaded',mount)}
+try{new MutationObserver(function(){if(!g('tt_host'))mount()}).observe(g('v-inv')||document.body,{childList:true})}catch(e){}
+window.ttBuku={open:open,print:doPrint,tpl:tpl};
+})();
+</script>
 </body>
 </html>

@@ -763,7 +763,7 @@ function rkPenerima(){const tw=+($('tw')&&$('tw').value)||1,out=[];let hon=0;
   const byCode=code===SI_HON||Object.keys(siS.grp||{}).some(k=>siGk(k)===code&&(siS.grp[k]||{}).per==='guru');
   const byHdr=/honor/i.test(hd)&&/bulan/i.test(r.sat||'');
   if(!byCode&&!byHdr)return;hon++;
-  if(SI_LOMBA.test(r.ur+' '+hd))return;const nm=siGuruNm(r.ur);if(!/[A-Z]{3,}/.test(nm)||/\b(HONOR|HONORARIUM|BELANJA|GAJI|UPAH|PEMBAYARAN|JUMLAH|TOTAL|JASA|PELATIH|INSTRUKTUR|NARASUMBER|PENGAWAS)\b/.test(nm))return;
+  if(SI_LOMBA.test(r.ur+' '+hd)||siEks(i)||/\bTKA\b|tes kemampuan akademik/i.test(r.ur+' '+hd))return;const nm=siGuruNm(r.ur);if(!/[A-Z]{3,}/.test(nm)||/\b(HONOR|HONORARIUM|BELANJA|GAJI|UPAH|PEMBAYARAN|JUMLAH|TOTAL|JASA|PELATIH|INSTRUKTUR|NARASUMBER|PENGAWAS)\b/.test(nm))return;
   const v=r.tw[tw-1]||0;if(!v)return;
   const mo=r.tarif>0?r.tarif:Math.round(v/3),bln=r.tarif>0?Math.round(v/r.tarif*10)/10:3;
   const tx=hd+' '+r.ur,jab=/tenaga\s*kependidikan|tendik|operator|tata\s*usaha|\btu\b|penjaga|satpam|petugas|pustakawan|kebersihan|cleaning|staf|staff/i.test(tx)?'Tenaga Kependidikan':'Guru';
@@ -1017,7 +1017,7 @@ function siEks(i){const r=rkRows[i];if(!r||r.t!=='i')return '';const u=String(r.
  const all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u),ek=all.indexOf('03.03.07')>-1||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
  if(!pr&&!ek)return '';
  if(SI_LOMBA.test(u+' '+hn))return '';
- if(!(/^51020201/.test(rk)||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
+ if(!(/^510202/.test(rk)||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
  if(pr&&!/paskibra/i.test(u))return SI_EKS_LB['03.03.06'];
  const m=SI_EKS_KW.find(q=>q[0].test(u));return m&&m[1]!=='Paskibra'?'Pelatih/Instruktur '+m[1]:SI_EKS_LB['03.03.07']}
 function siItems(tw){const o=[];rkRows.forEach((r,i)=>{if(r.t==='i'){const v=r.tw[tw-1]||0;if(v>0){let hd='';for(let k=i-1;k>=0;k--)if(rkRows[k].t==='h'){hd=rkRows[k].ur||'';break}o.push({i,ur:r.ur,rek:siCode(r.rek),g:Math.round(v),hdr:hd,eks:siEks(i)})}}});return o}
@@ -2502,11 +2502,11 @@ const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function hkRows(){if(!rkRows.length){try{const d=JSON.parse(localStorage.getItem(RK_LS)||'null');if(d&&d.rows){rkRows=d.rows;if(d.meta&&!Object.keys(rkMeta||{}).length)rkMeta=d.meta}}catch(e){}}return rkRows}
 /* kategori sebuah baris belanja RKAS (null = bukan honor kategori khusus) */
 function catOf(i){const r=rkRows[i],u=String(r.ur||''),rk=siGk(siCode(r.rek));
- if(!((/^51020201/.test(rk)||HONRE.test(u))&&!BAD.test(u)))return null;
  let txt=u,lv=1e9,hn='';for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'){if(!hn)hn=h.ur||'';if((h.lvl||1)<lv){lv=h.lvl||1;txt+=' '+(h.ur||'')}}}
  if(SI_LOMBA.test(u+' '+hn))return null;
- if(/\bTKA\b|tes kemampuan akademik/i.test(txt))return{k:'tka',l:'TKA (Pengawas, Teknisi & Proktor)'};
  const e=siEks(i);if(e)return{k:nrm(e),l:e};
+ if(!((/^51020201/.test(rk)||HONRE.test(u))&&!BAD.test(u)))return null;
+ if(/\bTKA\b|tes kemampuan akademik/i.test(txt))return{k:'tka',l:'TKA (Pengawas, Teknisi & Proktor)'};
  if(rk===SI_HON)return null;
  hn=String(hn).replace(/\s+/g,' ').trim();return hn?{k:'h'+nrm(hn).slice(0,40),l:hn}:null}
 function hkCats(tw){const R=hkRows(),C={};R.forEach((r,i)=>{if(r.t!=='i'||!((r.tw||[])[tw-1]>0))return;const c=catOf(i);if(!c)return;(C[c.k]=C[c.k]||{k:c.k,l:c.l,rows:[]}).rows.push(i)});return C}

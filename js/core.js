@@ -1014,11 +1014,10 @@ const SI_LOMBA=/lomba|perlombaan|kejuaraan|festival|turnamen|kompetisi|pertandin
 const SI_EKS_KW=[['paskibra','Paskibra'],['drum ?band','Drumband'],['futsal','Futsal'],['sepak ?bola','Sepak Bola'],['bola voli|voli','Bola Voli'],['basket','Basket'],['bulu tangkis|badminton','Bulu Tangkis'],['pencak silat|silat','Pencak Silat'],['karate','Karate'],['taekwondo','Taekwondo'],['tari','Tari'],['marawis|hadroh|rebana','Marawis/Hadroh'],['qiraah|tilawah|tahfidz|tahfiz|hafidz','Tahfidz/Qiraah'],['paduan suara|vokal|musik|band|angklung','Seni Musik'],['robotik','Robotik'],['pmr','PMR'],['renang','Renang'],['atletik','Atletik'],['catur','Catur'],['kaligrafi','Kaligrafi'],['melukis|menggambar|lukis','Seni Lukis'],['english|bahasa inggris','Bahasa Inggris'],['panahan|memanah','Panahan'],['coding|komputer','Komputer']].map(x=>[new RegExp('\\b('+x[0]+')\\b','i'),x[1]]);
 function siEks(i){const r=rkRows[i];if(!r||r.t!=='i')return '';const u=String(r.ur||''),rk=siGk(siCode(r.rek));let kps=[String(r.kp||'')],hn='',lv=1e9;
  for(let k=i-1;k>=0;k--){const h=rkRows[k];if(h.t==='h'){if(!hn)hn=h.ur||'';if((h.lvl||1)<lv){lv=h.lvl||1;kps.push(String(h.kp||''))}}}
- /* kode program pada judul bagian sering tidak terbaca dari PDF, jadi judul bagian dipakai juga: "... Kepramukaan" = Pramuka, "... (diluar Kepramukaan)" = ekskul lain (mis. Paskibra) */
- const dl=/di\s*luar\s*kepramukaan/i.test(hn),hnPr=!dl&&/kepramukaan|pramuka/i.test(hn),all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u)||hnPr,ek=all.indexOf('03.03.07')>-1||dl||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
+ const all=kps.join(' '),pr=all.indexOf('03.03.06')>-1||/pramuka|kepramukaan/i.test(u),ek=all.indexOf('03.03.07')>-1||/paskibra|ekstrakurikuler|ekskul/i.test(u+' '+hn);
  if(!pr&&!ek)return '';
  if(SI_LOMBA.test(u+' '+hn))return '';
- if(!(rk==='510202010011'||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
+ if(!(/^510202/.test(rk)||rk===SI_HON||/honor|honorarium|pelatih|instruktur|pembina|tutor/i.test(u)))return '';
  if(pr&&!/paskibra/i.test(u))return SI_EKS_LB['03.03.06'];
  const m=SI_EKS_KW.find(q=>q[0].test(u));return m&&m[1]!=='Paskibra'?'Pelatih/Instruktur '+m[1]:SI_EKS_LB['03.03.07']}
 function siItems(tw){const o=[];rkRows.forEach((r,i)=>{if(r.t==='i'){const v=r.tw[tw-1]||0;if(v>0){let hd='';for(let k=i-1;k>=0;k--)if(rkRows[k].t==='h'){hd=rkRows[k].ur||'';break}o.push({i,ur:r.ur,rek:siCode(r.rek),g:Math.round(v),hdr:hd,eks:siEks(i)})}}});return o}

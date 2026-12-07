@@ -2559,7 +2559,7 @@ function hkChk(tw,c,J){const S=hkSrc(tw,c),T=S.reduce((a,x)=>a+x.v,0),ok=T===J,f
  return '<div class="np" style="margin-top:10px;font-size:12px;padding:8px 12px;border-radius:10px;background:'+(ok?'#e8f7ee':'#fff3cd')+'">'+(ok?'✔ <b>Sesuai RKAS.</b> Total tanda terima '+f(J)+' = jumlah '+S.length+' baris RKAS Triwulan '+tw+'.':'⚠ <b>Berbeda dari RKAS.</b> Total tanda terima '+f(J)+', total RKAS Triwulan '+tw+' = '+f(T)+' (selisih '+f(Math.abs(T-J))+'). Penyebab: ada baris yang diedit, dihapus, atau ditambah manual.')+'</div>'+
  '<details class="np" style="margin-top:6px;font-size:12px"><summary style="cursor:pointer;color:#0b3d91;font-weight:700">🔎 Lihat sumber RKAS kategori ini ('+S.length+' baris)</summary><table class="sp-t" style="margin-top:6px"><tr><th>Kode Kegiatan</th><th>Kegiatan</th><th>Uraian</th><th>Volume</th><th>Tarif</th><th>Nilai Tw '+tw+'</th></tr>'+S.map(x=>'<tr><td>'+esc(x.kg)+'</td><td>'+esc(x.kn)+'</td><td>'+esc(x.ur)+'</td><td>'+esc(x.vol==null?'':x.vol)+' '+esc(x.sat)+'</td><td class="n">'+rp(x.tarif)+'</td><td class="n">'+rp(x.v)+'</td></tr>').join('')+'</table></details>'} const sek=()=>esc(
 cur.lembaga||(rkMeta&&rkMeta.nama)||$('nsek').value||'NAMA SEKOLAH');
-function hkDraw(c){const d=$('doc'),tw=ta(),thn=$('thn').value,pj=+$('pjk').value||0,b0=(tw-1)*3,L=hkRecips(tw,c),T=c.l.toUpperCase();
+function hkDraw0(c){const d=$('doc'),tw=ta(),thn=$('thn').value,pj=+$('pjk').value||0,b0=(tw-1)*3,L=hkRecips(tw,c),T=c.l.toUpperCase();
  d.setAttribute('data-hk','1');$('btnH').classList.toggle('hide',view!=='absen');
  const empty='<tr><td colspan="9" style="text-align:center;color:#999;padding:12px">Belum ada penerima. Klik ＋ Tambah Baris.</td></tr>';
  if(view==='spj'){let J=0,P=0,N=0;
@@ -2582,6 +2582,13 @@ function hkDraw(c){const d=$('doc'),tw=ta(),thn=$('thn').value,pj=+$('pjk').valu
   <p class="np" style="font-size:12px;margin-top:6px">Klik sel: ✓ Hadir → S Sakit → I Izin → A Alpa. Klik tanggal: tandai libur. Hari kerja efektif: <b>${wd}</b> hari. Nama penerima diisi di tampilan Tanda Terima kategori yang sama.</p>
   <div style="margin:24px 80px 0 auto;width:260px;text-align:center;font-size:14px">${esc($('kota').value)}, ${n} ${BLN[m]} ${y}<br>Mengetahui,<br><b>Kepala Sekolah</b><br><br><br><br><u><b>${esc($('kepsek').value||'................')}</b></u></div>`;
   $('stats').innerHTML=st([['Penerima',L.length],['Hari Kerja Efektif',wd],['Total Hadir',tH],['Rata-rata Hadir',(wd&&L.length?Math.round(tH/(wd*L.length)*100):0)+'%']])}}
+/* Bila kategori kosong di triwulan terpilih tetapi ada anggarannya di triwulan lain, tampilkan petunjuk + tombol pindah triwulan */
+function hkDraw(c){hkDraw0(c);const d=$('doc'),tw=ta();if(!d||c.rows.length)return;
+ const oth=[];for(let t=1;t<=4;t++){if(t===tw)continue;const k=hkCats(t)[c.k];if(k&&k.rows.length)oth.push({t,v:k.rows.reduce((a,i)=>a+(rkRows[i].tw[t-1]||0),0)})}
+ const html='<div class="np" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff3cd;font-size:13px;line-height:1.6">⚠ <b>'+esc(c.l)+'</b> tidak memiliki anggaran di RKAS <b>Triwulan '+tw+'</b>.'+
+  (oth.length?' Anggarannya ada di: '+oth.map(o=>'<button class="btn g" style="margin:2px 4px;padding:4px 12px" onclick="hkTw('+o.t+')">Triwulan '+o.t+' — Rp '+rp(o.v)+'</button>').join(''):' Belum ada anggaran di triwulan mana pun pada RKAS yang diimpor (pastikan RKAS sudah diimpor).')+'</div>';
+ d.insertAdjacentHTML('afterbegin',html)}
+window.hkTw=function(t){const e=$('tw'),b=$('bln');if(!e)return;e.value=String(t);if(b)b.value=String((t-1)*3);sv(1)};
 const _draw=draw;draw=function(){hkInject();hkOpts();const c=(view==='spj'||view==='absen')?curCat():null;const dd=$('doc');
  if(c)return hkDraw(c);if(dd)dd.removeAttribute('data-hk');return _draw.apply(this,arguments)};
 const _go=go;go=function(){const r=_go.apply(this,arguments);hkInject();hkOpts();return r};

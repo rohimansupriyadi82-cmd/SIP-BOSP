@@ -430,10 +430,9 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 .rt-view{position:relative;flex:1;min-width:0;overflow:hidden;padding:11px 0;
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 52px),transparent 100%);
  mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 52px),transparent 100%)}
-.rt-track{display:flex;width:max-content;will-change:transform;animation:rtScroll var(--rt-dur,60s) linear infinite}
-#rt-bar:hover .rt-track,#rt-bar.pause .rt-track{animation-play-state:paused}
+.rt-track{display:flex;width:max-content;will-change:transform;transform:translate3d(0,0,0)}
 .rt-seq{display:flex;flex:none;align-items:center}
-.rt-msg{display:inline-flex;align-items:center;white-space:nowrap;color:#eaf2ff;font-size:13.5px;font-weight:500;letter-spacing:.15px}
+.rt-msg{display:block;white-space:nowrap;color:#eaf2ff;font-size:13.5px;font-weight:500;letter-spacing:.15px}
 .rt-msg .hl{font-weight:800;background:linear-gradient(90deg,#ffd76a,#fff1b8,#ffd76a);background-size:200% 100%;
  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rtShine 3.5s linear infinite}
 .rt-msg .chip{display:inline-block;margin:0 3px;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;
@@ -447,7 +446,6 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 .rt-ctl{position:relative;z-index:4;flex:none;display:flex;align-items:center;padding:0 10px 0 4px}
 .rt-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid #ffffff44;background:#ffffff1c;color:#fff;cursor:pointer;font-size:12px;line-height:1;transition:.2s}
 .rt-ctl button:hover{background:#f5a300;border-color:#f5a300;color:#3a2200;transform:scale(1.08)}
-@keyframes rtScroll{to{transform:translateX(calc(-1 * var(--rt-w,50%)))}}
 @keyframes rtFlow{to{background-position:300% 0}}
 @keyframes rtShine{to{background-position:200% 0}}
 @keyframes rtPing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
@@ -458,7 +456,6 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
  .rt-msg{font-size:12.5px}.rt-ctl{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .rt-track{animation:none!important}.rt-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
  .rt-msg .hl,.rt-sep i,.rt-dot::after,#rt-bar::after{animation:none}
 }
 @media print{#rt-bar{display:none!important}}
@@ -1996,37 +1993,57 @@ window.ttBuku={open:open,print:doPrint,tpl:tpl,auto:fillAuto};
 })();
 </script>
 <script>
-/* ===== [BARU] Running Text SIP-BOSP — loop mulus, kecepatan konstan, jeda saat hover ===== */
+/* ===== [BARU] Running Text SIP-BOSP — digerakkan JavaScript (rAF): pelan, halus, loop tanpa putus ===== */
 (function(){
 'use strict';
 var bar=document.getElementById('rt-bar'),track=document.getElementById('rt-track'),pp=document.getElementById('rt-pp');
 if(!bar||!track)return;
+var view=bar.querySelector('.rt-view');
+var SPEED=38;               /* piksel per detik — makin kecil makin pelan */
 var MSG='<span class="rt-msg">'
- +'🙏&nbsp;Terima kasih telah menggunakan <span class="hl">SIP-BOSP</span>.'
- +'&nbsp;Sebagai informasi, platform ini adalah <span class="chip ok">alat bantu internal</span>'
+ +'🙏&nbsp;Terima kasih telah menggunakan&nbsp;<span class="hl">SIP-BOSP</span>.'
+ +'&nbsp;Sebagai informasi, platform ini adalah <span class="chip ok">alat bantu internal</span>&nbsp;'
  +'guna memudahkan rekapitulasi dan kerapian berkas administrasi sekolah'
- +'<span class="chip warn">non-resmi Dinas</span>,'
- +'sehingga hasil olah data tetap diselaraskan dengan <span class="hl">aplikasi pelaporan resmi</span> dari Dinas terkait.'
+ +' <span class="chip warn">non-resmi Dinas</span>,'
+ +' sehingga hasil olah data tetap diselaraskan dengan&nbsp;<span class="hl">aplikasi pelaporan resmi</span> dari Dinas terkait.'
  +'</span>'
  +'<span class="rt-sep"><i></i><i></i><i></i></span>';
 function seq(n){var s=document.createElement('div');s.className='rt-seq';s.setAttribute('aria-hidden','true');s.innerHTML=new Array(n+1).join(MSG);return s}
+var W=0,lastVW=0,x=0,cur=SPEED,target=SPEED,hover=false,paused=false,last=0;
 function build(){
+  var vw=view.clientWidth;if(!vw)return false;
   track.innerHTML='';
   var a=seq(1);track.appendChild(a);
-  var one=a.getBoundingClientRect().width||1,view=bar.querySelector('.rt-view').clientWidth||600;
-  var n=Math.max(1,Math.ceil(view/one));
+  var one=a.getBoundingClientRect().width;if(!one)return false;
+  var n=Math.max(1,Math.ceil(vw/one));
   track.innerHTML='';
-  var s1=seq(n),s2=seq(n);
-  s1.removeAttribute('aria-hidden');
+  var s1=seq(n),s2=seq(n);s1.removeAttribute('aria-hidden');
   track.appendChild(s1);track.appendChild(s2);
-  var w=s1.getBoundingClientRect().width;
-  track.style.setProperty('--rt-w',w+'px');
-  track.style.setProperty('--rt-dur',Math.max(20,w/65)+'s'); /* ±65 px/detik */
+  W=s1.getBoundingClientRect().width;lastVW=vw;
+  if(x<=-W)x=x%W;
+  return true;
+}
+function setTarget(){target=(hover||paused)?0:SPEED}
+bar.addEventListener('mouseenter',function(){hover=true;setTarget()});
+bar.addEventListener('mouseleave',function(){hover=false;setTarget()});
+bar.addEventListener('touchstart',function(){hover=true;setTarget()},{passive:true});
+bar.addEventListener('touchend',function(){setTimeout(function(){hover=false;setTarget()},1200)},{passive:true});
+pp.addEventListener('click',function(){paused=!paused;bar.classList.toggle('pause',paused);pp.textContent=paused?'▶':'❚❚';setTarget()});
+function tick(t){
+  if(!last)last=t;
+  var dt=Math.min(.05,(t-last)/1000);last=t;
+  if(!W||view.clientWidth!==lastVW){build()}
+  cur+=(target-cur)*Math.min(1,dt*4);          /* percepatan/perlambatan halus */
+  if(W){
+    x-=cur*dt;
+    if(x<=-W)x+=W;
+    track.style.transform='translate3d('+x.toFixed(2)+'px,0,0)';
+  }
+  requestAnimationFrame(tick);
 }
 build();
-var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,200)});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
-pp.addEventListener('click',function(){var p=bar.classList.toggle('pause');pp.textContent=p?'▶':'❚❚'});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){W=0});
+requestAnimationFrame(tick);
 })();
 </script>
 </body>

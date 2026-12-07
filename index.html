@@ -408,6 +408,61 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 }
 @media print{#x-abar,.x-pb{display:none!important}}
 </style>
+<style id="rt-style">
+/* ===== [BARU] Running Text SIP-BOSP — informasi platform internal ===== */
+#rt-bar{position:relative;display:flex;align-items:stretch;margin:10px 14px 0;border-radius:16px;overflow:hidden;
+ background:linear-gradient(110deg,#071a44 0%,#0b3d91 45%,#1565d8 100%);
+ box-shadow:0 8px 22px #0b3d9138,inset 0 0 0 1px #ffffff22;font-family:Poppins,sans-serif;isolation:isolate}
+#rt-bar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle at 12% 120%,#f5a30055,transparent 40%),
+  radial-gradient(circle at 88% -30%,#38bdf855,transparent 45%),
+  repeating-linear-gradient(115deg,#ffffff08 0 2px,transparent 2px 14px)}
+#rt-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;pointer-events:none;
+ background:linear-gradient(90deg,#f5a300,#fde68a,#38bdf8,#34d399,#f5a300);background-size:300% 100%;animation:rtFlow 6s linear infinite}
+.rt-badge{position:relative;z-index:4;flex:none;display:flex;align-items:center;gap:9px;padding:0 18px 0 14px;
+ background:linear-gradient(135deg,#f5a300,#ffcf4d);color:#4a2c00;font-weight:800;font-size:12px;letter-spacing:.9px;text-transform:uppercase;
+ clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-right:30px;box-shadow:4px 0 14px #0006}
+.rt-dot{position:relative;width:11px;height:11px;border-radius:50%;background:#0b3d91;box-shadow:0 0 0 2px #fff8}
+.rt-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #0b3d91;opacity:0;animation:rtPing 1.8s ease-out infinite}
+.rt-badge small{display:block;font-size:9px;font-weight:600;letter-spacing:.4px;opacity:.75;text-transform:none;margin-top:-1px}
+.rt-badge b{display:block;line-height:1.15}
+.rt-view{position:relative;flex:1;min-width:0;overflow:hidden;padding:11px 0;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 52px),transparent 100%);
+ mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 52px),transparent 100%)}
+.rt-track{display:flex;width:max-content;will-change:transform;animation:rtScroll var(--rt-dur,60s) linear infinite}
+#rt-bar:hover .rt-track,#rt-bar.pause .rt-track{animation-play-state:paused}
+.rt-seq{display:flex;flex:none;align-items:center}
+.rt-msg{display:inline-flex;align-items:center;white-space:nowrap;color:#eaf2ff;font-size:13.5px;font-weight:500;letter-spacing:.15px}
+.rt-msg .hl{font-weight:800;background:linear-gradient(90deg,#ffd76a,#fff1b8,#ffd76a);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rtShine 3.5s linear infinite}
+.rt-msg .chip{display:inline-block;margin:0 3px;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;
+ background:#ffffff1f;border:1px solid #ffffff55;color:#fff;backdrop-filter:blur(2px)}
+.rt-msg .chip.warn{background:#f5a30033;border-color:#f5a300;color:#ffe29a}
+.rt-msg .chip.ok{background:#34d39933;border-color:#34d399;color:#b6f5d8}
+.rt-sep{display:inline-flex;align-items:center;gap:6px;margin:0 34px;color:#ffd76a;font-size:14px;opacity:.95}
+.rt-sep i{width:5px;height:5px;border-radius:50%;background:#ffd76a;animation:rtTwinkle 1.6s ease-in-out infinite}
+.rt-sep i:nth-child(2){animation-delay:.25s;width:8px;height:8px;background:#38bdf8}
+.rt-sep i:nth-child(3){animation-delay:.5s}
+.rt-ctl{position:relative;z-index:4;flex:none;display:flex;align-items:center;padding:0 10px 0 4px}
+.rt-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid #ffffff44;background:#ffffff1c;color:#fff;cursor:pointer;font-size:12px;line-height:1;transition:.2s}
+.rt-ctl button:hover{background:#f5a300;border-color:#f5a300;color:#3a2200;transform:scale(1.08)}
+@keyframes rtScroll{to{transform:translateX(calc(-1 * var(--rt-w,50%)))}}
+@keyframes rtFlow{to{background-position:300% 0}}
+@keyframes rtShine{to{background-position:200% 0}}
+@keyframes rtPing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes rtTwinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.25);opacity:1}}
+@media(max-width:760px){
+ #rt-bar{margin:8px 8px 0;border-radius:13px}
+ .rt-badge{padding-left:10px;padding-right:24px;font-size:10px}.rt-badge small{display:none}
+ .rt-msg{font-size:12.5px}.rt-ctl{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .rt-track{animation:none!important}.rt-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+ .rt-msg .hl,.rt-sep i,.rt-dot::after,#rt-bar::after{animation:none}
+}
+@media print{#rt-bar{display:none!important}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-spj" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-absen" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.3c2.7.2 4.5 2 4.5 4.7"/></symbol><symbol id="i-kw" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-lain" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol><symbol id="i-bku" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></symbol><symbol id="i-sp3b" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m16 8 4 4-4 4M20 12H9"/></symbol><symbol id="i-rkas" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6m-3 3 3-3 3 3"/></symbol><symbol id="i-si" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol><symbol id="i-adm" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM10 17h4"/></symbol></svg>
@@ -449,6 +504,12 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
   
   <div class="tbw tbh" data-tb></div>
 </header>
+<div id="rt-bar" role="marquee" aria-label="Informasi platform SIP-BOSP">
+  <div class="rt-badge"><span class="rt-dot"></span><div><b>Info</b><small>Penting</small></div></div>
+  <div class="rt-view"><div class="rt-track" id="rt-track"></div></div>
+  <div class="rt-ctl"><button type="button" id="rt-pp" title="Jeda / putar teks berjalan" aria-label="Jeda atau putar teks berjalan">❚❚</button></div>
+</div>
+
 <div class="pad">
 
 <section id="v-home">
@@ -1932,6 +1993,40 @@ if(!g('tt_host')){document.addEventListener('DOMContentLoaded',mount)}
 try{new MutationObserver(function(){if(!g('tt_host'))mount()}).observe(g('v-inv')||document.body,{childList:true})}catch(e){}
 window.addEventListener('resize',function(){if(g('tt_pv'))sched()});
 window.ttBuku={open:open,print:doPrint,tpl:tpl,auto:fillAuto};
+})();
+</script>
+<script>
+/* ===== [BARU] Running Text SIP-BOSP — loop mulus, kecepatan konstan, jeda saat hover ===== */
+(function(){
+'use strict';
+var bar=document.getElementById('rt-bar'),track=document.getElementById('rt-track'),pp=document.getElementById('rt-pp');
+if(!bar||!track)return;
+var MSG='<span class="rt-msg">'
+ +'🙏&nbsp;Terima kasih telah menggunakan <span class="hl">SIP-BOSP</span>.'
+ +'&nbsp;Sebagai informasi, platform ini adalah <span class="chip ok">alat bantu internal</span>'
+ +'guna memudahkan rekapitulasi dan kerapian berkas administrasi sekolah'
+ +'<span class="chip warn">non-resmi Dinas</span>,'
+ +'sehingga hasil olah data tetap diselaraskan dengan <span class="hl">aplikasi pelaporan resmi</span> dari Dinas terkait.'
+ +'</span>'
+ +'<span class="rt-sep"><i></i><i></i><i></i></span>';
+function seq(n){var s=document.createElement('div');s.className='rt-seq';s.setAttribute('aria-hidden','true');s.innerHTML=new Array(n+1).join(MSG);return s}
+function build(){
+  track.innerHTML='';
+  var a=seq(1);track.appendChild(a);
+  var one=a.getBoundingClientRect().width||1,view=bar.querySelector('.rt-view').clientWidth||600;
+  var n=Math.max(1,Math.ceil(view/one));
+  track.innerHTML='';
+  var s1=seq(n),s2=seq(n);
+  s1.removeAttribute('aria-hidden');
+  track.appendChild(s1);track.appendChild(s2);
+  var w=s1.getBoundingClientRect().width;
+  track.style.setProperty('--rt-w',w+'px');
+  track.style.setProperty('--rt-dur',Math.max(20,w/65)+'s'); /* ±65 px/detik */
+}
+build();
+var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,200)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
+pp.addEventListener('click',function(){var p=bar.classList.toggle('pause');pp.textContent=p?'▶':'❚❚'});
 })();
 </script>
 </body>

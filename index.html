@@ -1549,6 +1549,18 @@ window.rpReset=function(){
 .rk-pg .rk-sg2{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;margin:20pt 0 0 10mm;width:165mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
 .rk-pg .rk-sg2 .sp{height:46pt}
 .rk-pg .rk-sg2 .sp.mt{height:21mm;display:flex;align-items:center;justify-content:center}
+/* Surat Kuasa dipadatkan agar muat satu halaman F4 */
+.rk-pg.rk-k{line-height:1.28}
+.rk-k .rk-ttl{margin:3mm 0 0;font-size:13pt}
+.rk-k .rk-no{margin:0 0 3mm}
+.rk-k .rk-p{margin:0 0 6pt 20mm}
+.rk-k .rk-kt{margin:0 0 1pt 20mm}
+.rk-k .rk-kt+.rk-p{margin-top:6pt}
+.rk-k .rk-kh{margin:0 0 5pt}
+.rk-k .rk-sg2{margin-top:8pt}
+.rk-k .rk-sg2 .sp{height:28pt}
+.rk-k .rk-sg2 .sp.mt{height:17mm}
+.rk-k .rk-mt{width:19mm;height:13mm}
 .rk-pg .rk-mt{width:21mm;height:15mm;border:1px dashed #555;font-size:7pt;line-height:1.15;display:flex;align-items:center;justify-content:center;color:#666;text-align:center}
 </style>
 <script>
@@ -1633,7 +1645,7 @@ function getKop(){
 }
 
 /* ---------- dokumen ---------- */
-function pg(d){return '<div class="adm-pg rk-pg" data-doc="'+d+'" data-rk="1">'}
+function pg(d){return '<div class="adm-pg rk-pg'+(d==='kuasa'?' rk-k':'')+'" data-doc="'+d+'" data-rk="1">'}
 function kopOr(kop){return kop||'<div class="ak-ph">Kop belum tersedia — isi pada panel “Kop Surat”.</div>'}
 function ttd(c){return '<div class="rk-sg"><div>'+esc(c.tmpS)+', '+esc(dtxt(c.tr,0))+'</div><div>'+(c.jabPlt?'Plt. Kepala Sekolah':'Kepala Sekolah')+'</div><div>'+esc(c.SEK)+'</div><div class="sp"></div><div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div>'}
 
@@ -1671,7 +1683,7 @@ function docKuasa(c,kop){
  h+='<p class="rk-p">'+fmt(sub(S.kuasaIsi,c))+'</p>'+tbl([
   ['Nomor Rekening','<b>'+(c.rek?esc(c.rek):'..................................')+'</b>'],['Atas Nama',esc(c.an)],['Bank',esc(c.bank)]]);
  h+='<p class="rk-p">'+fmt(sub(S.kuasaTutup,c))+'</p>';
- h+='<div class="rk-sg2"><div><div>&nbsp;</div><div>Penerima Kuasa,</div><div>'+esc(p.jabS)+'</div><div>'+esc(c.SEK)+'</div><div class="sp"></div><div>'+nm(p.n)+'</div><div>'+idl(p.nip,p.nik)+'</div></div>'+
+ h+='<div class="rk-sg2"><div><div>&nbsp;</div><div>Penerima Kuasa,</div><div>'+esc(p.jabS)+'</div><div>'+esc(c.SEK)+'</div><div class="sp'+(mt?' mt':'')+'"></div><div>'+nm(p.n)+'</div><div>'+idl(p.nip,p.nik)+'</div></div>'+
   '<div><div>'+esc(c.tmpS)+', '+esc(dtxt(c.tr,0))+'</div><div>Pemberi Kuasa,</div><div>'+(c.jabPlt?'Plt. Kepala Sekolah':'Kepala Sekolah')+'</div><div>'+esc(c.SEK)+'</div>'+
   '<div class="sp'+(mt?' mt':'')+'">'+(mt?'<div class="rk-mt">Meterai<br>Rp10.000</div>':'')+'</div><div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div></div>';
  return h+'</div>';

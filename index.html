@@ -510,6 +510,12 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 .hb-sgp{margin-top:10px;background:#fff;border:1px solid #dbe6fb;border-radius:12px;padding:8px 14px}.hb-sgp summary{cursor:pointer;font-weight:700;color:#0b3d91;font-size:13px}
 .hb-sgp .hb-fm label{display:block}.hb-sgp .hb-fm input{width:100%;padding:7px 9px;border:2px solid #c9d6f2;border-radius:9px;font-family:inherit;font-size:12.5px;box-sizing:border-box}
 .hb-ok{border:0;background:#16a34a;color:#fff;border-radius:7px;padding:4px 7px;margin-left:4px;cursor:pointer;font-weight:800;font-size:12px}.hb-ok:hover{background:#15803d}
+.hb-ev.t-rusak>i{border-color:#ea580c}.hb-ev.t-hilang>i{border-color:#dc2626}.hb-ev.t-kedaluwarsa>i{border-color:#7c3aed}.hb-ev.t-alih>i{border-color:#0891b2}
+.hb-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;margin:2px 3px 0 0;background:#fff3d6;color:#7a4b00;border:1px solid #f5c542}
+.hb-chip.t-rusak{background:#ffe9dc;color:#9a3412;border-color:#fdba74}.hb-chip.t-hilang{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.hb-chip.t-kedaluwarsa{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}.hb-chip.t-alih{background:#cffafe;color:#155e75;border-color:#67e8f9}.hb-chip.t-pakai{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.hb-bd2{display:inline-block;min-width:18px;text-align:center;border-radius:999px;padding:0 6px;margin-left:4px;font-size:11px;font-weight:800;color:#fff}.hb-bd2.e{background:#7f1d1d}.hb-bd2.w{background:#f59e0b;color:#3a2200}.hb-bd2.o{background:#16a34a}
+.hb-ai{display:flex;gap:10px;align-items:center;border-radius:10px;padding:8px 12px;margin-top:6px;font-size:12.5px;border:1px solid;color:#243b6b}.hb-ai>div{flex:1}.hb-ai>span{font-size:18px}
+.hb-ai.err{background:#fee2e2;border-color:#fca5a5}.hb-ai.warn{background:#fff7e0;border-color:#f5c542}.hb-ai.info{background:#eef5ff;border-color:#c9dcfb}
 </style>
 </head>
 <body>
@@ -2117,6 +2123,19 @@ var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','Sep
 var SATS=['pcs','buah','rim','box','dus','pak','botol','unit','lembar','set','roll','kg','liter','buku','batang','kotak','galon','tube','pasang','lusin','sak','kaleng','paket'];
 var SUGRE=/(\d+(?:[.,]\d+)?)\s*(rim|pcs|buah|bh|box|dus|pak|pack|botol|unit|lembar|lbr|set|roll|kg|liter|ltr|buku|batang|kotak|galon|tube|pasang|lusin|sak|kaleng)\b/i;
 var SATN={bh:'buah',lbr:'lembar',ltr:'liter',pack:'pak'};
+var JK=['pakai','rusak','hilang','kedaluwarsa','alih'];
+var JT={
+ pakai:{l:'Dipakai',i:'📤',bl:'DIAMBIL OLEH',kl:'KEPERLUAN *',bp:'nama guru / petugas',by2:'Diambil',kp2:'Keperluan',h:'Dipakai: catat setiap pengambilan agar saldo selalu sama dengan stok fisik.'},
+ rusak:{l:'Rusak',i:'🔧',bl:'DILAPORKAN OLEH',kl:'PENYEBAB KERUSAKAN *',bp:'nama pelapor / petugas',by2:'Dilaporkan oleh',kp2:'Penyebab',h:'Rusak: sebaiknya dibuatkan berita acara kerusakan sebagai bukti pendukung.'},
+ hilang:{l:'Hilang',i:'❓',bl:'DILAPORKAN OLEH',kl:'KRONOLOGI / PENYEBAB *',bp:'nama pelapor / petugas',by2:'Dilaporkan oleh',kp2:'Penyebab',h:'Hilang: buat berita acara kehilangan sesuai ketentuan sekolah / Dinas.'},
+ kedaluwarsa:{l:'Kedaluwarsa',i:'⌛',bl:'DILAPORKAN OLEH',kl:'KETERANGAN *',bp:'nama pelapor / petugas',by2:'Dilaporkan oleh',kp2:'Keterangan',h:'Kedaluwarsa: tulis tanggal kedaluwarsa pada keterangan.'},
+ alih:{l:'Dialihkan',i:'🔁',bl:'PENERIMA / PETUGAS',kl:'TUJUAN PENGALIHAN *',bp:'nama penerima',by2:'Penerima',kp2:'Tujuan',h:'Dialihkan: sebutkan tujuan / penerima dan dasar pengalihan pada keterangan.'}
+};
+var HRMAP={'Habis terpakai':'pakai','Rusak':'rusak','Hilang':'hilang','Kedaluwarsa':'kedaluwarsa','Dialihkan / dihibahkan':'alih'};
+var EDIT=null,BLANKN=0,BLANKV=0;
+function ty(u){return JT[u&&u.t]?u.t:'pakai'}
+function brk(c){return JK.filter(function(k){return c.tp[k]>0}).map(function(k){return JT[k].l+' '+N(c.tp[k])+' '+c.sat}).join(' • ')}
+
 var tst=function(m){try{window.toast(m)}catch(e){alert(m)}};
 var S={u:{},sg:{}};
 try{var d0=JSON.parse(localStorage.getItem(LS)||'null');if(d0&&d0.u&&typeof d0.u==='object')S.u=d0.u;if(d0&&d0.sg&&typeof d0.sg==='object')S.sg=d0.sg}catch(e){}
@@ -2150,20 +2169,26 @@ function O(l){var o=S.u[l.key];if(!o){o=S.u[l.key]={use:[]}}if(!o.use)o.use=[];o
 function calc(l){
  var o=S.u[l.key]||{},use=(o.use||[]).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
  var conf=o.qty!=null,q=conf?+o.qty:(l.sug?l.sug.q:1),sat=o.sat||(l.sug?l.sug.s:'paket');
- var used=0;use.forEach(function(u){used+=+u.q||0});used=R2(used);
- var raw=Math.max(0,R2(q-used)),manual=!!o.habis;
+ var e={pakai:0,rusak:0,hilang:0,kedaluwarsa:0,alih:0},outE=0;
+ use.forEach(function(u){e[ty(u)]+=+u.q||0});
+ JK.forEach(function(k){e[k]=R2(e[k]);outE+=e[k]});outE=R2(outE);
+ var raw=Math.max(0,R2(q-outE)),manual=!!o.habis;
  var status=o.skip?'skip':(!use.length&&!manual)?'belum':(manual||raw<=0)?'habis':'pakai';
- var sisa=status==='habis'?0:raw;
+ var sisa=status==='habis'?0:raw,lost=(manual&&raw>0)?raw:0;
+ var tp={};JK.forEach(function(k){tp[k]=e[k]});
+ if(lost){var k2=HRMAP[o.hr||'Habis terpakai']||'pakai';tp[k2]=R2(tp[k2]+lost)}
+ var used=tp.pakai,loss=R2(tp.rusak+tp.hilang+tp.kedaluwarsa+tp.alih);
  var last=use.length?use[use.length-1].d:'',hd=status==='habis'?(o.habis||last||''):'';
- var unit=q>0?l.pl/q:l.pl,usedV=status==='habis'?l.pl:Math.min(l.pl,used*unit);
+ var unit=q>0?l.pl/q:l.pl,usedV=Math.min(l.pl,used*unit),lossV=Math.min(l.pl,loss*unit);
  var age=l.iso?Math.max(0,Math.floor((Date.now()-new Date(l.iso+'T00:00:00').getTime())/864e5)):0;
- return{o:o,use:use,q:q,sat:sat,conf:conf,used:used,sisa:sisa,status:status,last:last,hd:hd,unit:unit,usedV:usedV,age:age,lost:(manual&&raw>0)?raw:0,over:used>q+1e-9}
+ return{o:o,use:use,q:q,sat:sat,conf:conf,used:used,loss:loss,tp:tp,outE:outE,sisa:sisa,status:status,last:last,hd:hd,unit:unit,usedV:usedV,lossV:lossV,age:age,lost:lost,over:outE>q+1e-9}
 }
 function build(){
- var B=bkuRows(),cnt={},rk=rkNames(),mn='',mx='';LOTS=[];META=B.meta||{};NROW=B.rows.length;
+ var B=bkuRows(),cnt={},rk=rkNames(),mn='',mx='';LOTS=[];BLANKN=0;BLANKV=0;META=B.meta||{};NROW=B.rows.length;
  B.rows.forEach(function(r){
   if(r.iso){if(!mn||r.iso<mn)mn=r.iso;if(!mx||r.iso>mx)mx=r.iso}
-  if(isBlank(r)||isPass(r))return;
+  if(isBlank(r)){var bp=Number(r.pl)||0;if(bp>0&&!isPass(r)){BLANKN++;BLANKV+=bp}return}
+  if(isPass(r))return;
   var pl=Number(r.pl)||0;if(pl<=0)return;
   var dg=String(r.kr).replace(/\D/g,'');if(dg.indexOf('5102')!==0)return;
   var base=[r.iso||'',r.nb||'',dg,pl].join('|');cnt[base]=(cnt[base]||0)+1;
@@ -2181,7 +2206,7 @@ function filt(){
   if(F.grp==='hp'&&!l.hp)return false;
   if(l.c.status==='skip'&&!F.skip)return false;
   if(F.bln!==''&&(+String(l.iso).slice(5,7)-1)!==+F.bln)return false;
-  if(F.st&&l.c.status!==F.st)return false;
+  if(F.st==='loss'){if(!(l.c.loss>0))return false}else if(F.st&&l.c.status!==F.st)return false;
   if(q&&(l.ur+' '+l.nb+' '+l.kr).toLowerCase().indexOf(q)<0)return false;
   return true
  })
@@ -2200,28 +2225,30 @@ function orphans(){var k={};LOTS.forEach(function(l){k[l.key]=1});return Object.
 function render(){
  var h=$('x_hbs');if(!h)return;build();
  $('hb_sat').innerHTML=SATS.map(function(s){return '<option>'+s+'</option>'}).join('');
+ if(!$('hb_sb')){var dl=document.createElement('datalist');dl.id='hb_sb';dl.innerHTML=['Terjatuh / pecah','Terkena air','Cacat produksi','Digigit hewan','Usang / aus','Hilang saat kegiatan','Tidak ditemukan saat inventarisasi','Melewati batas kedaluwarsa','Dialihkan ke unit lain','Dihibahkan'].map(function(x){return '<option>'+x+'</option>'}).join('');document.body.appendChild(dl)}
  if(!NROW){h.innerHTML='<div class="x-em">📥 Belum ada data BKU.<br>Import PDF BKU di menu <b>Persiapan SP3B</b> — daftar barang habis pakai di sini akan terisi otomatis dari BKU.<br><br><button class="btn" onclick="go(\'sp3b\')">Buka Persiapan SP3B ❯</button></div>';return}
  var hp=LOTS.filter(function(l){return l.hp}).length;
- var src='<div class="hb-src"><div>🔗 <b>Terintegrasi dengan BKU</b> — membaca <b>'+N(NROW)+'</b> baris BKU'+(RANGE[0]?' ('+fD(RANGE[0])+' s/d '+fD(RANGE[1])+')':'')+(META.nama?' • '+E(META.nama):'')+'. Ditemukan <b>'+N(hp)+'</b> transaksi barang habis pakai (5.1.02.01.01) dan '+N(LOTS.length-hp)+' belanja barang &amp; jasa lainnya (5.1.02). Pajak &amp; baris tanpa kode rekening tidak dihitung.</div><button class="btn" onclick="hbs.refresh(true)">🔄 Muat ulang dari BKU</button></div>';
+ var src='<div class="hb-src"><div>🔗 <b>Terintegrasi dengan BKU</b> — membaca <b>'+N(NROW)+'</b> baris BKU'+(RANGE[0]?' ('+fD(RANGE[0])+' s/d '+fD(RANGE[1])+')':'')+(META.nama?' • '+E(META.nama):'')+'. Ditemukan <b>'+N(hp)+'</b> transaksi barang habis pakai (5.1.02.01.01) dan '+N(LOTS.length-hp)+' belanja barang &amp; jasa lainnya (5.1.02). Pajak &amp; baris tanpa kode rekening tidak dihitung.'+(BLANKN?' ⚠ <b>'+N(BLANKN)+'</b> baris BKU senilai Rp '+N(BLANKV)+' tidak punya kode rekening.':'')+'</div><button class="btn" onclick="hbs.refresh(true)">🔄 Muat ulang dari BKU</button></div>';
  var bl='<option value="">Semua bulan</option>'+BLN.map(function(b,i){return '<option value="'+i+'"'+(F.bln!==''&&+F.bln===i?' selected':'')+'>'+b+'</option>'}).join('');
  var tools='<div class="hb-tools"><select onchange="hbs.f(\'grp\',this.value)"><option value="hp"'+(F.grp==='hp'?' selected':'')+'>Barang habis pakai (5.1.02.01.01)</option><option value="bj"'+(F.grp==='bj'?' selected':'')+'>Semua barang &amp; jasa (5.1.02)</option></select>'
   +'<select onchange="hbs.f(\'bln\',this.value)">'+bl+'</select>'
-  +'<select onchange="hbs.f(\'st\',this.value)"><option value="">Semua status</option><option value="belum"'+(F.st==='belum'?' selected':'')+'>Belum ada catatan</option><option value="pakai"'+(F.st==='pakai'?' selected':'')+'>Sedang dipakai</option><option value="habis"'+(F.st==='habis'?' selected':'')+'>Habis</option></select>'
+  +'<select onchange="hbs.f(\'st\',this.value)"><option value="">Semua status</option><option value="belum"'+(F.st==='belum'?' selected':'')+'>Belum ada catatan</option><option value="pakai"'+(F.st==='pakai'?' selected':'')+'>Sedang dipakai</option><option value="habis"'+(F.st==='habis'?' selected':'')+'>Habis</option><option value="loss"'+(F.st==='loss'?' selected':'')+'>Ada rusak / hilang / lainnya</option></select>'
   +'<input type="search" placeholder="Cari uraian / no. bukti / kode rekening" value="'+E(F.q)+'" oninput="hbs.f(\'q\',this.value)">'
   +'<label><input type="checkbox" '+(F.skip?'checked':'')+' onchange="hbs.f(\'skip\',this.checked)">tampilkan yang diabaikan</label></div>'
-  +'<div class="hb-tools"><button class="btn g" onclick="hbs.xls()">📗 Export Excel</button><button class="btn y" onclick="hbs.printRekap()">🖨 Cetak Rekap (F4)</button><button class="btn" onclick="hbs.printAll()">🗂 Cetak Semua Kartu Stok</button></div>';
+  +'<div class="hb-tools"><button class="btn g" onclick="hbs.xls()">📗 Export Excel</button><button class="btn y" onclick="hbs.printRekap()">🖨 Cetak Rekap (F4)</button><button class="btn" onclick="hbs.printAll()">🗂 Cetak Semua Kartu Stok</button><button class="btn r" onclick="hbs.audit()">🔎 Periksa Kesalahan <span id="hb_ab"></span></button></div>';
  h.innerHTML='<div class="x-pad">'+src+tools+sgPanel()+'<div id="hb_body"></div></div>';
  body()
 }
 function body(){
  var b=$('hb_body');if(!b)return;filt();
- var tot=0,usedV=0,cb=0,cp=0,ch=0,old=0;
- VIEW.forEach(function(l){var c=l.c;tot+=l.pl;usedV+=c.usedV;if(c.status==='belum'){cb++;if(c.age>30)old++}else if(c.status==='pakai')cp++;else if(c.status==='habis')ch++});
+ var tot=0,usedV=0,cb=0,cp=0,ch=0,old=0,lc=0,lv=0;
+ VIEW.forEach(function(l){var c=l.c;tot+=l.pl;usedV+=c.usedV;if(c.loss>0){lc++;lv+=c.lossV}if(c.status==='belum'){cb++;if(c.age>30)old++}else if(c.status==='pakai')cp++;else if(c.status==='habis')ch++});
  var pc=tot?Math.round(usedV/tot*100):0;
  var cards='<div class="x-cards"><div class="x-card"><div class="x-ct">📦 Transaksi dari BKU</div><div class="x-big">'+N(VIEW.length)+'</div><div class="x-cr">Total belanja '+RP(tot)+'</div></div>'
   +'<div class="x-card"><div class="x-ct">⏳ Belum ada catatan</div><div class="x-big" style="color:'+(old?'#dc2626':'#b45309')+'">'+N(cb)+'</div><div class="x-cr">'+(old?old+' di antaranya &gt; 30 hari sejak dibeli':'Catat pemakaian agar kronologi lengkap')+'</div></div>'
   +'<div class="x-card"><div class="x-ct">🔄 Sedang dipakai</div><div class="x-big" style="color:#0369a1">'+N(cp)+'</div><div class="x-cr">Masih ada sisa saldo</div></div>'
-  +'<div class="x-card"><div class="x-ct">✅ Sudah habis</div><div class="x-big" style="color:#16a34a">'+N(ch)+'</div><div class="x-cr">Nilai terpakai '+RP(Math.round(usedV))+' ('+pc+'%)</div><div class="hb-bar"><i style="width:'+pc+'%"></i></div></div></div>';
+  +'<div class="x-card"><div class="x-ct">✅ Sudah habis</div><div class="x-big" style="color:#16a34a">'+N(ch)+'</div><div class="x-cr">Nilai terpakai '+RP(Math.round(usedV))+' ('+pc+'%)</div><div class="hb-bar"><i style="width:'+pc+'%"></i></div></div>'
+  +'<div class="x-card"><div class="x-ct">⚠ Rusak / hilang / lainnya</div><div class="x-big" style="color:'+(lc?'#ea580c':'#64748b')+'">'+N(lc)+'</div><div class="x-cr">'+(lc?'Nilai '+RP(Math.round(lv))+' — buka Kronologi untuk rincian':'Belum ada kejadian tercatat')+'</div></div></div>';
  var warn=old?'<div class="x-warn">⚠ <b>Peringatan dini:</b> '+old+' barang dibeli lebih dari 30 hari lalu tetapi belum ada catatan pemakaiannya. <a href="#" onclick="hbs.f(\'st\',\'belum\',true);return false">Tampilkan</a></div>':'';
  var rows=VIEW.map(function(l,n){var c=l.c;
   return '<tr class="hb-s-'+c.status+'"><td class="c">'+(n+1)+'</td><td class="c">'+E(l.tg)+'</td><td>'+E(l.nb||'-')+'</td><td title="'+E(l.rk)+'"><b>'+E(l.kr)+'</b></td>'
@@ -2229,43 +2256,81 @@ function body(){
   +'<td class="n">'+N(l.pl)+'</td>'
   +'<td class="c"><input class="'+(c.conf?'':'est')+'" inputmode="decimal" value="'+N(c.q)+'" title="'+(c.conf?'Jumlah dikonfirmasi':'Perkiraan dari uraian BKU — periksa & ubah bila perlu')+'" onchange="hbs.q('+l.i+',this.value)">'+(c.conf?'':'<button class="hb-ok" title="Jumlah &amp; satuan sudah benar — konfirmasi" onclick="hbs.ok('+l.i+')">✔</button>')+'</td>'
   +'<td class="c"><input class="hb-su" list="hb_sat" value="'+E(c.sat)+'" onchange="hbs.s('+l.i+',this.value)"></td>'
-  +'<td class="n">'+N(c.used)+'</td><td class="n"><b>'+N(c.sisa)+'</b></td>'
+  +'<td class="n">'+N(c.used)+'</td><td class="n">'+(c.loss?'<span class="x-bad">'+N(c.loss)+'</span>':'-')+'</td><td class="n"><b>'+N(c.sisa)+'</b></td>'
   +'<td class="c">'+(c.status==='habis'?fD(c.hd):c.last?fD(c.last):'-')+'</td><td class="c">'+pill(c)+'</td>'
   +'<td class="c"><button class="btn hb-b" onclick="hbs.open('+l.i+')">📖 Kronologi</button></td></tr>'
  }).join('');
- var table=VIEW.length?'<div class="hb-tw"><table class="xt hb-t"><thead><tr><th>NO</th><th>TANGGAL<br>BELI</th><th>NO. BUKTI</th><th>KODE<br>REKENING</th><th>URAIAN (BKU)</th><th>NILAI BKU<br>(RP)</th><th>JUMLAH</th><th>SATUAN</th><th>TERPAKAI</th><th>SISA</th><th>TGL PAKAI<br>TERAKHIR / HABIS</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="5">TOTAL ('+VIEW.length+' transaksi)</td><td class="n">'+N(tot)+'</td><td colspan="7"></td></tr></tfoot></table></div>'
+ var table=VIEW.length?'<div class="hb-tw"><table class="xt hb-t"><thead><tr><th>NO</th><th>TANGGAL<br>BELI</th><th>NO. BUKTI</th><th>KODE<br>REKENING</th><th>URAIAN (BKU)</th><th>NILAI BKU<br>(RP)</th><th>JUMLAH</th><th>SATUAN</th><th>DIPAKAI</th><th>RUSAK / HILANG<br>/ LAINNYA</th><th>SISA</th><th>TGL PAKAI<br>TERAKHIR / HABIS</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="5">TOTAL ('+VIEW.length+' transaksi)</td><td class="n">'+N(tot)+'</td><td colspan="8"></td></tr></tfoot></table></div>'
   :'<div class="x-em">Tidak ada transaksi yang cocok dengan filter saat ini.'+(F.grp==='hp'&&LOTS.length?'<br>Coba pilih <b>Semua barang &amp; jasa (5.1.02)</b> bila barang Anda dikodekan di rekening lain.':'')+'</div>';
  var or=orphans(),orh='';
  if(or.length)orh='<div class="x-warn" style="margin-top:14px">⚠ <b>'+or.length+' catatan pemakaian tidak cocok dengan BKU saat ini</b> (BKU mungkin diimpor ulang atau berubah). Catatan tidak dihapus otomatis:<div style="margin-top:6px">'+or.map(function(k){var o=S.u[k],m=o.m||{};return '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span style="flex:1;font-size:12px">'+E(fD(m.iso))+' • '+E(m.nb||'-')+' • '+E((m.ur||k).slice(0,80))+' • '+((o.use||[]).length)+' catatan</span><button class="btn r hb-b" data-k="'+E(k)+'" onclick="hbs.orphDel(this.getAttribute(\'data-k\'))">🗑 Hapus</button></div>'}).join('')+'</div></div>';
- var note='<div class="x-nt">Cara kerja: <b>barang masuk</b> (tanggal, no. bukti, kode rekening, uraian &amp; nilai) dibaca otomatis dari BKU. <b>Jumlah</b> &amp; <b>satuan</b> kolom kuning adalah perkiraan dari uraian BKU — periksa lalu ubah bila perlu. Buka <b>📖 Kronologi</b> untuk mencatat setiap pemakaian (tanggal, jumlah, pengambil, keperluan) sampai barang habis; saldo dihitung otomatis dan tidak boleh melebihi jumlah yang dibeli.</div>';
- b.innerHTML=cards+warn+table+orh+note
+ var note='<div class="x-nt">Cara kerja: <b>barang masuk</b> (tanggal, no. bukti, kode rekening, uraian &amp; nilai) dibaca otomatis dari BKU. <b>Jumlah</b> &amp; <b>satuan</b> kolom kuning adalah perkiraan dari uraian BKU — periksa lalu ubah bila perlu. Buka <b>📖 Kronologi</b> untuk mencatat setiap kejadian — dipakai, rusak, hilang, kedaluwarsa, atau dialihkan (tanggal, jumlah, penanggung jawab, penyebab/keperluan) — sampai barang habis; tombol <b>🔎 Periksa Kesalahan</b> memeriksa seluruh catatan secara otomatis; saldo dihitung otomatis dan tidak boleh melebihi jumlah yang dibeli.</div>';
+ b.innerHTML=cards+warn+table+orh+note;abadge()
 }
 
 /* ---------- dialog kronologi ---------- */
+function chips(c){return JK.filter(function(k){return c.tp[k]>0}).map(function(k){return '<span class="hb-chip t-'+k+'">'+JT[k].i+' '+JT[k].l+' '+N(c.tp[k])+' '+E(c.sat)+'</span>'}).join(' ')}
 function tl(l){var c=l.c,s=c.q,h='';
  h+='<div class="hb-ev in"><i>🛒</i><div><b>Barang masuk — dari BKU</b><small>'+fD(l.iso)+'</small><div class="hb-ed">'+(l.nb?'No. bukti '+E(l.nb)+' • ':'')+'Nilai '+RP(l.pl)+' • Jumlah '+N(c.q)+' '+E(c.sat)+(c.conf?'':' <span class="hb-est">(perkiraan — konfirmasi jumlah)</span>')+'</div><div class="hb-sd">Saldo: <b>'+N(c.q)+'</b> '+E(c.sat)+'</div></div></div>';
- c.use.forEach(function(u){s=R2(s-u.q);
-  h+='<div class="hb-ev out"><i>📤</i><div><b>Dipakai '+N(u.q)+' '+E(c.sat)+'</b><small>'+fD(u.d)+'</small><button class="hb-x" title="Hapus catatan ini" onclick="hbs.del(\''+u.id+'\')">🗑</button><div class="hb-ed">'+E([u.by?'Diambil: '+u.by:'',u.kp?'Keperluan: '+u.kp:'',u.n||''].filter(Boolean).join(' • '))+'</div><div class="hb-sd">Saldo: <b>'+N(Math.max(0,s))+'</b> '+E(c.sat)+'</div></div></div>'});
+ c.use.forEach(function(u){var t=ty(u),J=JT[t];s=R2(s-u.q);
+  h+='<div class="hb-ev out t-'+t+'"><i>'+J.i+'</i><div><b>'+J.l+' '+N(u.q)+' '+E(c.sat)+'</b><small>'+fD(u.d)+'</small><button class="hb-x" title="Hapus catatan ini" onclick="hbs.del(\''+u.id+'\')">🗑</button><button class="hb-x" title="Ubah catatan ini" onclick="hbs.edit(\''+u.id+'\')">✏</button><div class="hb-ed">'+E([u.by?J.by2+': '+u.by:'',u.kp?J.kp2+': '+u.kp:'',u.n||''].filter(Boolean).join(' • '))+'</div><div class="hb-sd">Saldo: <b>'+N(Math.max(0,s))+'</b> '+E(c.sat)+'</div></div></div>'});
  if(c.status==='habis'){
-  var why=c.o.habis?(E(c.o.hr||'Habis')+(c.lost?' — sisa '+N(c.lost)+' '+E(c.sat)+' dihapuskan':'')+(c.o.hn?' • '+E(c.o.hn):'')):'Habis terpakai';
+  var why=c.o.habis?(E(c.o.hr||'Habis')+(c.lost?' — sisa '+N(c.lost)+' '+E(c.sat)+' dihapuskan':'')+(c.o.hn?' • '+E(c.o.hn):'')):'Habis tercatat (saldo 0)';
   h+='<div class="hb-ev end"><i>✅</i><div><b>Habis</b><small>'+fD(c.hd)+'</small><div class="hb-ed">'+why+'</div><div class="hb-sd">Saldo: <b>0</b> '+E(c.sat)+(c.o.habis?' <button class="hb-x" style="float:none;font-size:11px" onclick="hbs.unhabis()">↩ batalkan status habis</button>':'')+'</div></div></div>'}
  return h
 }
+function jtSet(v){var J=JT[v]||JT.pakai,a=$('hb_lbb'),b=$('hb_lbk'),k=$('hb_fk'),f=$('hb_fb'),t=$('hb_hint');
+ if(a)a.textContent=J.bl;if(b)b.textContent=J.kl;if(k){k.setAttribute('list',v==='pakai'?'hb_kp':'hb_sb');k.placeholder=v==='pakai'?'pilih / ketik':'pilih / ketik penyebab'}if(f)f.placeholder=J.bp;if(t)t.textContent=J.h}
 function draw(){
- var l=LOTS[CUR];if(!l)return;var c=l.c,pc=c.q?Math.min(100,Math.round((c.used+c.lost)/c.q*100)):0;
- var minD=l.iso||'',defD=today()<minD?minD:today();
- var h='<h3>📖 Kronologi Barang Habis Pakai</h3><div class="pgs">Barang masuk dari BKU → pemakaian → habis, dengan saldo di setiap langkah.</div>'
+ var l=LOTS[CUR];if(!l)return;var c=l.c,pc=c.q?Math.min(100,Math.round((c.outE+c.lost)/c.q*100)):0;
+ var ed=null;if(EDIT){c.use.forEach(function(u){if(u.id===EDIT)ed=u});if(!ed)EDIT=null}
+ var et=ed?ty(ed):'pakai',J0=JT[et],minD=l.iso||'',defD=ed?ed.d:(today()<minD?minD:today());
+ var canForm=c.status!=='skip'&&(c.status!=='habis'||(ed&&!c.o.habis));
+ var h='<h3>📖 Kronologi Barang Habis Pakai</h3><div class="pgs">Barang masuk dari BKU → dipakai / rusak / hilang / dll → habis, dengan saldo di setiap langkah.</div>'
  +'<div class="hb-hd"><div class="hb-ut">'+E(l.ur||'(tanpa uraian)')+'</div><div>Kode rekening <b>'+E(l.kr)+'</b>'+(l.nb?' • No. bukti <b>'+E(l.nb)+'</b>':'')+' • Dibeli <b>'+fD(l.iso)+'</b> • Nilai BKU <b>'+RP(l.pl)+'</b></div>'
- +'<div class="hb-g"><div>JUMLAH DIBELI<b><input id="hb_q" inputmode="decimal" style="width:62px" value="'+N(c.q)+'" onchange="hbs.q('+l.i+',this.value)"> <input id="hb_s" list="hb_sat" style="width:72px" value="'+E(c.sat)+'" onchange="hbs.s('+l.i+',this.value)">'+(c.conf?'':' <button class="btn g hb-b" onclick="hbs.ok('+l.i+')">✔ Benar</button>')+'</b></div><div>TERPAKAI<b>'+N(c.used)+' '+E(c.sat)+'</b></div><div>SISA SALDO<b>'+N(c.sisa)+' '+E(c.sat)+'</b></div><div>HARGA SATUAN<b>'+RP(Math.round(c.unit))+'</b></div><div>STATUS<b>'+pill(c)+'</b></div></div>'
- +'<div class="hb-bar"><i style="width:'+pc+'%"></i></div>'+(c.over?'<div class="x-warn">⚠ Total pemakaian melebihi jumlah dibeli. Periksa jumlah dibeli atau hapus catatan yang keliru.</div>':'')+(c.conf?'':'<div class="x-warn">Jumlah dibeli masih <b>perkiraan</b> dari uraian BKU. Ubah angka di atas bila berbeda dengan nota/BAST.</div>')+'</div>'
+ +'<div class="hb-g"><div>JUMLAH DIBELI<b><input id="hb_q" inputmode="decimal" style="width:62px" value="'+N(c.q)+'" onchange="hbs.q('+l.i+',this.value)"> <input id="hb_s" list="hb_sat" style="width:72px" value="'+E(c.sat)+'" onchange="hbs.s('+l.i+',this.value)">'+(c.conf?'':' <button class="btn g hb-b" onclick="hbs.ok('+l.i+')">✔ Benar</button>')+'</b></div><div>DIPAKAI<b>'+N(c.used)+' '+E(c.sat)+'</b></div><div>RUSAK / HILANG / LAINNYA<b>'+N(c.loss)+' '+E(c.sat)+'</b></div><div>SISA SALDO<b>'+N(c.sisa)+' '+E(c.sat)+'</b></div><div>HARGA SATUAN<b>'+RP(Math.round(c.unit))+'</b></div><div>STATUS<b>'+pill(c)+'</b></div></div>'
+ +(c.loss>0?'<div style="margin-top:8px">'+chips(c)+'</div>':'')
+ +'<div class="hb-bar"><i style="width:'+pc+'%"></i></div>'+(c.over?'<div class="x-warn">⚠ Total pemakaian + kejadian melebihi jumlah dibeli. Periksa jumlah dibeli atau hapus catatan yang keliru.</div>':'')+(c.conf?'':'<div class="x-warn">Jumlah dibeli masih <b>perkiraan</b> dari uraian BKU. Ubah angka di atas bila berbeda dengan nota/BAST, atau klik <b>✔ Benar</b>.</div>')+'</div>'
  +'<div class="hb-tl">'+tl(l)+'</div>';
- if(c.status==='habis'){h+='<div class="x-nt">✅ Barang sudah berstatus habis — pencatatan pemakaian ditutup'+(c.o.habis?' (klik “batalkan status habis” di kronologi bila perlu mencatat lagi)':'')+'.</div>'}
- else if(c.status!=='skip'){
-  h+='<div class="hb-hd" style="background:#fffdf5"><b>＋ Catat pemakaian</b><div class="hb-fm"><div><label>TANGGAL PAKAI *</label><input type="date" id="hb_fd" min="'+minD+'" max="'+today()+'" value="'+defD+'"></div><div><label>JUMLAH ('+E(c.sat)+') *</label><input id="hb_fq" inputmode="decimal" placeholder="mis. 2"></div><div><label>DIAMBIL OLEH</label><input id="hb_fb" placeholder="nama guru / petugas"></div><div><label>KEPERLUAN *</label><input id="hb_fk" list="hb_kp" placeholder="pilih / ketik"></div><div style="grid-column:1/-1"><label>KETERANGAN</label><input id="hb_fn" placeholder="opsional, mis. untuk ujian akhir kelas 6"></div></div><div class="hb-act"><button class="btn g" onclick="hbs.add()">💾 Simpan Pemakaian</button></div></div>'
-  +'<details><summary>Tandai habis / hapuskan sisa (rusak, hilang, dialihkan)</summary><div class="hb-fm"><div><label>TANGGAL</label><input type="date" id="hb_hd" min="'+(c.last>minD?c.last:minD)+'" max="'+today()+'" value="'+(today()<(c.last||minD)?(c.last||minD):today())+'"></div><div><label>ALASAN</label><select id="hb_hr"><option>Habis terpakai</option><option>Rusak</option><option>Hilang</option><option>Kedaluwarsa</option><option>Dialihkan / dihibahkan</option></select></div><div style="grid-column:1/-1"><label>KETERANGAN</label><input id="hb_hn" placeholder="opsional"></div></div><div class="hb-act"><button class="btn y" onclick="hbs.habis()">✔ Tandai Habis</button></div></details>'}
+ if(canForm){
+  var opts=JK.map(function(k){return '<option value="'+k+'"'+(k===et?' selected':'')+'>'+JT[k].i+' '+JT[k].l+'</option>'}).join('');
+  h+='<div class="hb-hd" id="hb_form" style="background:'+(ed?'#fff3e0':'#fffdf5')+'"><b>'+(ed?'✏ Ubah catatan':'＋ Catat kejadian')+'</b><div class="hb-fm"><div><label>JENIS *</label><select id="hb_ft" onchange="hbs.jt(this.value)">'+opts+'</select></div><div><label>TANGGAL *</label><input type="date" id="hb_fd" min="'+minD+'" max="'+today()+'" value="'+defD+'"></div><div><label>JUMLAH ('+E(c.sat)+') *</label><input id="hb_fq" inputmode="decimal" placeholder="mis. 2" value="'+(ed?E(N(ed.q)):'')+'"></div><div><label id="hb_lbb">'+J0.bl+'</label><input id="hb_fb" placeholder="'+E(J0.bp)+'" value="'+E(ed?ed.by||'':'')+'"></div><div><label id="hb_lbk">'+J0.kl+'</label><input id="hb_fk" list="'+(et==='pakai'?'hb_kp':'hb_sb')+'" placeholder="pilih / ketik" value="'+E(ed?ed.kp||'':'')+'"></div><div style="grid-column:1/-1"><label>KETERANGAN</label><input id="hb_fn" placeholder="opsional, mis. untuk ujian akhir kelas 6" value="'+E(ed?ed.n||'':'')+'"></div></div><div class="x-nt" id="hb_hint">'+J0.h+'</div><div class="hb-act"><button class="btn g" onclick="hbs.add()">💾 '+(ed?'Simpan Perubahan':'Simpan Catatan')+'</button>'+(ed?'<button class="btn" onclick="hbs.cancelEdit()">Batal ubah</button>':'')+'</div></div>'}
+ else if(c.status==='habis'){h+='<div class="x-nt">✅ Barang sudah berstatus habis — pencatatan ditutup'+(c.o.habis?' (klik “batalkan status habis” di kronologi bila perlu mencatat lagi)':' (klik ✏ pada catatan untuk mengubahnya)')+'.</div>'}
+ if(c.status!=='skip'&&c.status!=='habis'&&!ed){
+  h+='<details><summary>Tandai habis / hapuskan sisa (sisa yang tidak dicatat satu per satu)</summary><div class="hb-fm"><div><label>TANGGAL</label><input type="date" id="hb_hd" min="'+(c.last>minD?c.last:minD)+'" max="'+today()+'" value="'+(today()<(c.last||minD)?(c.last||minD):today())+'"></div><div><label>ALASAN</label><select id="hb_hr"><option>Habis terpakai</option><option>Rusak</option><option>Hilang</option><option>Kedaluwarsa</option><option>Dialihkan / dihibahkan</option></select></div><div style="grid-column:1/-1"><label>KETERANGAN</label><input id="hb_hn" placeholder="opsional"></div></div><div class="hb-act"><button class="btn y" onclick="hbs.habis()">✔ Tandai Habis</button></div></details>'}
  h+='<div class="hb-act"><button class="btn y" onclick="hbs.print1()">🖨 Cetak Kartu Stok</button>'+(c.status==='skip'?'<button class="btn g" onclick="hbs.skip(false)">↩ Masukkan kembali ke daftar</button>':'<button class="btn r" onclick="hbs.skip(true)">🚫 Bukan barang habis pakai (abaikan)</button>')+'<button class="btn" onclick="hbs.sgOpen()">✍ Atur Penanda Tangan</button><span style="flex:1"></span><button class="btn" onclick="hbs.close()">Tutup</button></div>';
  $('hb_dbox').innerHTML=h
 }
+
+/* ---------- pemeriksaan kesalahan otomatis ---------- */
+function audit(){
+ var out=[],td=today(),belum=0;
+ LOTS.forEach(function(l){var c=l.c;if(c.status==='skip')return;
+  var nm=(l.ur||'(tanpa uraian)').slice(0,70)+(l.nb?' ['+l.nb+']':'');
+  if(c.over)out.push({lv:'err',i:l.i,nm:nm,m:'Total dipakai + rusak/hilang/dll ('+N(c.outE)+' '+c.sat+') melebihi jumlah dibeli ('+N(c.q)+' '+c.sat+').'});
+  var seen={};
+  c.use.forEach(function(u){var t=ty(u),sig=[u.d,t,u.q,u.kp||'',u.by||''].join('|');
+   if(l.iso&&u.d<l.iso)out.push({lv:'err',i:l.i,nm:nm,m:'Catatan '+JT[t].l+' tanggal '+fD(u.d)+' lebih awal dari tanggal beli di BKU ('+fD(l.iso)+') — tanggal BKU mungkin berubah.'});
+   if(u.d>td)out.push({lv:'err',i:l.i,nm:nm,m:'Catatan '+JT[t].l+' bertanggal '+fD(u.d)+' (belum terjadi).'});
+   if(!(+u.q>0))out.push({lv:'err',i:l.i,nm:nm,m:'Ada catatan dengan jumlah 0 / tidak valid.'});
+   if(t!=='pakai'&&!u.kp)out.push({lv:'warn',i:l.i,nm:nm,m:JT[t].l+' tanggal '+fD(u.d)+' belum disertai penyebab / keterangan.'});
+   if(seen[sig])out.push({lv:'warn',i:l.i,nm:nm,m:'Ada dua catatan identik ('+JT[t].l+' '+N(u.q)+' pada '+fD(u.d)+') — kemungkinan tercatat dobel.'});seen[sig]=1});
+  if(c.o.habis&&c.lost>0&&!c.o.hn&&c.o.hr&&c.o.hr!=='Habis terpakai')out.push({lv:'warn',i:l.i,nm:nm,m:'Sisa '+N(c.lost)+' '+c.sat+' dihapuskan karena “'+c.o.hr+'” tanpa keterangan.'});
+  if(!c.conf&&c.use.length)out.push({lv:'warn',i:l.i,nm:nm,m:'Ada catatan tetapi jumlah dibeli belum dikonfirmasi.'});
+  if(c.status==='belum'&&c.age>30&&l.hp)belum++
+ });
+ orphans().forEach(function(k){var o=S.u[k],m=o.m||{};out.push({lv:'warn',i:-1,nm:(m.ur||k).slice(0,70)+(m.nb?' ['+m.nb+']':''),m:'Catatan tidak cocok dengan BKU saat ini (BKU diimpor ulang / berubah).'})});
+ if(BLANKN)out.push({lv:'info',i:-1,nm:'Baris BKU tanpa kode rekening',m:N(BLANKN)+' baris (total Rp '+N(BLANKV)+') tidak punya kode rekening dan tidak ikut dihitung di menu ini. Periksa BKU bila ada barang habis pakai di dalamnya.'});
+ if(belum)out.push({lv:'info',i:-1,nm:'Belum ada catatan pemakaian',m:belum+' barang habis pakai dibeli lebih dari 30 hari lalu dan belum dicatat pemakaiannya.'});
+ return out
+}
+function abadge(){var e=$('hb_ab');if(!e)return;var a=audit(),er=a.filter(function(x){return x.lv==='err'}).length,w=a.filter(function(x){return x.lv==='warn'}).length;e.innerHTML=(er?'<span class="hb-bd2 e">'+er+'</span>':'')+(w?'<span class="hb-bd2 w">'+w+'</span>':'')+(!er&&!w?'<span class="hb-bd2 o">✔</span>':'')}
+function auditDraw(){var a=audit(),L={err:['⛔','Kesalahan'],warn:['⚠','Peringatan'],info:['ℹ','Informasi']},h='<h3>🔎 Pemeriksaan Kesalahan Data</h3><div class="pgs">Pemeriksaan otomatis atas seluruh catatan barang habis pakai terhadap data BKU saat ini.</div>';
+ var er=a.filter(function(x){return x.lv==='err'}).length,w=a.filter(function(x){return x.lv==='warn'}).length;
+ h+='<div class="hb-hd">'+(er||w?'<b style="color:'+(er?'#dc2626':'#b45309')+'">'+er+' kesalahan • '+w+' peringatan</b> — perbaiki sebelum mencetak kartu stok / rekap.':'<b style="color:#16a34a">✔ Tidak ditemukan kesalahan atau peringatan pada catatan Anda.</b>')+'</div>';
+ ['err','warn','info'].forEach(function(lv){a.filter(function(x){return x.lv===lv}).forEach(function(x){h+='<div class="hb-ai '+lv+'"><span>'+L[lv][0]+'</span><div><b>'+E(x.nm)+'</b><div>'+E(x.m)+'</div></div>'+(x.i>=0?'<button class="btn hb-b" onclick="hbs.open('+x.i+')">Buka</button>':'')+'</div>'})});
+ h+='<div class="x-nt">Yang diperiksa: kelebihan pemakaian, tanggal sebelum tanggal beli / belum terjadi, jumlah tidak valid, catatan dobel, rusak/hilang tanpa penyebab, jumlah belum dikonfirmasi, catatan yatim akibat BKU berubah, dan baris BKU tanpa kode rekening.</div><div class="hb-act"><span style="flex:1"></span><button class="btn" onclick="hbs.close()">Tutup</button></div>';
+ $('hb_dbox').innerHTML=h}
 
 /* ---------- kartu stok & cetak ---------- */
 /* ---------- data penanda tangan ---------- */
@@ -2290,21 +2355,23 @@ function sigHTML(){var g=sgv(),tg=g.tgl||today();
  return '<div class="hb-sg"><div>Mengetahui,<br>Kepala Sekolah<div class="hb-spc"></div>'+nmBlk(g.ks,g.ksNip)+'</div><div>'+(g.kota?E(g.kota)+', ':'')+E(fDL(tg))+'<br>'+E(g.pbJab||'Pengurus Barang')+'<div class="hb-spc"></div>'+nmBlk(g.pb,g.pbNip)+'</div></div>'
 }
 
-function stokHTML(l){var c=l.c,s=c.q,m=META||{},keluar=R2(c.used+c.lost),sisaF=c.status==='habis'?0:c.sisa;
- var rows='<tr><td class="c">1</td><td class="c">'+fD(l.iso)+'</td><td>Pembelian — BKU'+(l.nb?' (bukti '+E(l.nb)+')':'')+'</td><td class="n">'+N(c.q)+'</td><td class="n"></td><td class="n">'+N(c.q)+'</td><td></td><td></td></tr>';
- c.use.forEach(function(u,i){s=R2(s-u.q);rows+='<tr><td class="c">'+(i+2)+'</td><td class="c">'+fD(u.d)+'</td><td>'+E([u.kp,u.n].filter(Boolean).join(' — '))+'</td><td class="n"></td><td class="n">'+N(u.q)+'</td><td class="n">'+N(Math.max(0,s))+'</td><td>'+E(u.by||'')+'</td><td></td></tr>'});
- if(c.status==='habis'&&c.lost)rows+='<tr><td class="c">'+(c.use.length+2)+'</td><td class="c">'+fD(c.hd)+'</td><td>'+E((c.o.hr||'Dihapuskan')+(c.o.hn?' — '+c.o.hn:''))+'</td><td class="n"></td><td class="n">'+N(c.lost)+'</td><td class="n">0</td><td></td><td></td></tr>';
+function stokHTML(l){var c=l.c,s=c.q,m=META||{},keluar=R2(c.outE+c.lost),sisaF=c.status==='habis'?0:c.sisa,rn=1;
+ var rows='<tr><td class="c">'+(rn++)+'</td><td class="c">'+fD(l.iso)+'</td><td>Pembelian — BKU'+(l.nb?' (bukti '+E(l.nb)+')':'')+'</td><td class="n">'+N(c.q)+'</td><td class="n"></td><td class="n">'+N(c.q)+'</td><td></td><td></td></tr>';
+ c.use.forEach(function(u){var t=ty(u),J=JT[t];s=R2(s-u.q);rows+='<tr><td class="c">'+(rn++)+'</td><td class="c">'+fD(u.d)+'</td><td>'+(function(){var tx=E([u.kp,u.n].filter(Boolean).join(' — '));return t==='pakai'?tx:'<b>'+J.l.toUpperCase()+'</b>'+(tx?' — '+tx:'')})()+'</td><td class="n"></td><td class="n">'+N(u.q)+'</td><td class="n">'+N(Math.max(0,s))+'</td><td>'+E(u.by||'')+'</td><td></td></tr>'});
+ if(c.status==='habis'&&c.lost)rows+='<tr><td class="c">'+(rn++)+'</td><td class="c">'+fD(c.hd)+'</td><td>'+E((c.o.hr||'Dihapuskan')+(c.o.hn?' — '+c.o.hn:''))+' (sisa ditutup)</td><td class="n"></td><td class="n">'+N(c.lost)+'</td><td class="n">0</td><td></td><td></td></tr>';
  rows+='<tr><td colspan="3" class="c"><b>JUMLAH</b></td><td class="n"><b>'+N(c.q)+'</b></td><td class="n"><b>'+N(keluar)+'</b></td><td class="n"><b>'+N(sisaF)+'</b></td><td colspan="2"></td></tr>';
- var st=c.status==='habis'?'Habis pada '+fD(c.hd)+(c.lost?' (sisa '+N(c.lost)+' '+E(c.sat)+' dihapuskan: '+E(c.o.hr||'-')+')':''):c.status==='pakai'?'Masih ada sisa '+N(c.sisa)+' '+E(c.sat):'Belum ada pemakaian tercatat';
- var notes=(c.over?'<div class="hb-fn">⚠ Total pemakaian melebihi jumlah dibeli — periksa kembali catatan.</div>':'')+(c.conf?'':'<div class="hb-fn">* Jumlah &amp; satuan masih perkiraan dari uraian BKU dan belum dikonfirmasi.</div>');
+ var st=c.status==='habis'?'Habis pada '+fD(c.hd)+(c.lost?' (sisa '+N(c.lost)+' '+E(c.sat)+' ditutup: '+E(c.o.hr||'-')+')':''):c.status==='pakai'?'Masih ada sisa '+N(c.sisa)+' '+E(c.sat):'Belum ada pemakaian tercatat';
+ var notes=(c.over?'<div class="hb-fn">⚠ Total keluar melebihi jumlah dibeli — periksa kembali catatan.</div>':'')+(c.conf?'':'<div class="hb-fn">* Jumlah &amp; satuan masih perkiraan dari uraian BKU dan belum dikonfirmasi.</div>');
  return '<div class="hb-pg"><h2>KARTU STOK BARANG HABIS PAKAI</h2><div class="hb-sub">'+E(m.nama||'')+(m.npsn?' • NPSN '+E(m.npsn):'')+(m.dana?' • '+E(m.dana):'')+(m.thn?' • Tahun '+E(m.thn):'')+'</div>'
- +'<table class="hb-in2"><tr><td style="width:150px">Nama / uraian barang</td><td>: '+E(l.ur)+'</td></tr><tr><td>Kode rekening</td><td>: '+E(l.kr)+'</td></tr><tr><td>No. bukti BKU</td><td>: '+E(l.nb||'-')+'</td></tr><tr><td>Tanggal pembelian</td><td>: '+fD(l.iso)+'</td></tr><tr><td>Nilai (BKU)</td><td>: '+RP(l.pl)+'</td></tr><tr><td>Jumlah / satuan</td><td>: '+N(c.q)+' '+E(c.sat)+(c.conf?'':'*')+' (harga satuan '+RP(Math.round(c.unit))+')</td></tr><tr><td>Status</td><td>: '+st+'</td></tr></table>'
- +'<table><thead><tr><th style="width:30px">NO</th><th style="width:78px">TANGGAL</th><th>URAIAN / KEPERLUAN</th><th style="width:60px">MASUK</th><th style="width:60px">KELUAR</th><th style="width:60px">SISA</th><th style="width:120px">DIAMBIL OLEH</th><th style="width:60px">PARAF</th></tr></thead><tbody>'+rows+'</tbody></table>'+notes+sigHTML()+'</div>'
+ +'<table class="hb-in2"><tr><td style="width:150px">Nama / uraian barang</td><td>: '+E(l.ur)+'</td></tr><tr><td>Kode rekening</td><td>: '+E(l.kr)+'</td></tr><tr><td>No. bukti BKU</td><td>: '+E(l.nb||'-')+'</td></tr><tr><td>Tanggal pembelian</td><td>: '+fD(l.iso)+'</td></tr><tr><td>Nilai (BKU)</td><td>: '+RP(l.pl)+'</td></tr><tr><td>Jumlah / satuan</td><td>: '+N(c.q)+' '+E(c.sat)+(c.conf?'':'*')+' (harga satuan '+RP(Math.round(c.unit))+')</td></tr><tr><td>Status</td><td>: '+st+'</td></tr>'+(brk(c)&&(c.loss>0)?'<tr><td>Rincian keluar</td><td>: '+E(brk(c))+'</td></tr>':'')+'</table>'
+ +'<table><thead><tr><th style="width:30px">NO</th><th style="width:78px">TANGGAL</th><th>URAIAN / KEPERLUAN</th><th style="width:56px">MASUK</th><th style="width:56px">KELUAR</th><th style="width:56px">SISA</th><th style="width:130px">DIAMBIL / DILAPORKAN OLEH</th><th style="width:56px">PARAF</th></tr></thead><tbody>'+rows+'</tbody></table>'+notes+sigHTML()+'</div>'
 }
 function rekapHTML(){
- var m=META||{},t=0,star=false;
- var rows=VIEW.map(function(l,i){var c=l.c;t+=l.pl;if(!c.conf)star=true;return '<tr><td class="c">'+(i+1)+'</td><td class="c">'+fD(l.iso)+'</td><td>'+E(l.nb||'-')+'</td><td>'+E(l.kr)+'</td><td>'+E(l.ur)+'</td><td class="n">'+N(l.pl)+'</td><td class="n">'+N(c.q)+' '+E(c.sat)+(c.conf?'':'*')+'</td><td class="n">'+N(c.used)+'</td><td class="n">'+(c.lost?N(c.lost):'-')+'</td><td class="n">'+N(c.sisa)+'</td><td class="c">'+(c.status==='habis'?fD(c.hd):c.last?fD(c.last):'-')+'</td><td class="c">'+({belum:'Belum dicatat',pakai:'Dipakai',habis:'Habis',skip:'Diabaikan'}[c.status])+'</td></tr>'}).join('');
- return '<div class="hb-pg"><h2>REKAPITULASI RIWAYAT BARANG HABIS PAKAI</h2><div class="hb-sub">'+E(m.nama||'')+(m.npsn?' • NPSN '+E(m.npsn):'')+(m.thn?' • Tahun '+E(m.thn):'')+' • Sumber: BKU</div><table><thead><tr><th>NO</th><th>TGL BELI</th><th>NO. BUKTI</th><th>KODE REK.</th><th>URAIAN</th><th>NILAI (RP)</th><th>JUMLAH</th><th>TERPAKAI</th><th>DIHAPUSKAN</th><th>SISA</th><th>TGL PAKAI TERAKHIR / HABIS</th><th>STATUS</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="5"><b>TOTAL</b></td><td class="n"><b>'+N(t)+'</b></td><td colspan="7"></td></tr></tfoot></table>'+(star?'<div class="hb-fn">* Jumlah &amp; satuan masih perkiraan dari uraian BKU dan belum dikonfirmasi.</div>':'')+sigHTML()+'</div>'
+ var m=META||{},t=0,star=false,uv=0,lv=0,bv={};
+ var rows=VIEW.map(function(l,i){var c=l.c;t+=l.pl;uv+=c.usedV;lv+=c.lossV;JK.forEach(function(k){if(k!=='pakai'&&c.tp[k]>0)bv[k]=(bv[k]||0)+Math.min(l.pl,c.tp[k]*c.unit)});if(!c.conf)star=true;
+  return '<tr><td class="c">'+(i+1)+'</td><td class="c">'+fD(l.iso)+'</td><td>'+E(l.nb||'-')+'</td><td>'+E(l.kr)+'</td><td>'+E(l.ur)+'</td><td class="n">'+N(l.pl)+'</td><td class="n">'+N(c.q)+' '+E(c.sat)+(c.conf?'':'*')+'</td><td class="n">'+N(c.used)+'</td><td class="n">'+(c.loss?N(c.loss):'-')+'</td><td class="n">'+N(c.sisa)+'</td><td class="c">'+(c.status==='habis'?fD(c.hd):c.last?fD(c.last):'-')+'</td><td class="c">'+({belum:'Belum dicatat',pakai:'Dipakai',habis:'Habis',skip:'Diabaikan'}[c.status])+'</td></tr>'}).join('');
+ var ring='Nilai dipakai '+RP(Math.round(uv))+(lv>0?' • Nilai rusak / hilang / lainnya '+RP(Math.round(lv))+' ('+JK.filter(function(k){return bv[k]>0}).map(function(k){return JT[k].l+' '+RP(Math.round(bv[k]))}).join(', ')+')':'');
+ return '<div class="hb-pg"><h2>REKAPITULASI RIWAYAT BARANG HABIS PAKAI</h2><div class="hb-sub">'+E(m.nama||'')+(m.npsn?' • NPSN '+E(m.npsn):'')+(m.thn?' • Tahun '+E(m.thn):'')+' • Sumber: BKU</div><table><thead><tr><th>NO</th><th>TGL BELI</th><th>NO. BUKTI</th><th>KODE REK.</th><th>URAIAN</th><th>NILAI (RP)</th><th>JUMLAH</th><th>DIPAKAI</th><th>RUSAK / HILANG / LAINNYA</th><th>SISA</th><th>TGL PAKAI TERAKHIR / HABIS</th><th>STATUS</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="5"><b>TOTAL</b></td><td class="n"><b>'+N(t)+'</b></td><td colspan="7"></td></tr></tfoot></table><div class="hb-fn">'+ring+'</div>'+(star?'<div class="hb-fn">* Jumlah &amp; satuan masih perkiraan dari uraian BKU dan belum dikonfirmasi.</div>':'')+sigHTML()+'</div>'
 }
 function doPrint(html,page){
  var el=$('hb_pr');if(!el){el=document.createElement('div');el.id='hb_pr';document.body.appendChild(el)}
@@ -2318,46 +2385,60 @@ function doPrint(html,page){
 function xls(){
  if(!window.XLSX)return tst('Library Excel belum termuat, periksa koneksi internet');
  filt();if(!VIEW.length)return tst('Tidak ada data untuk diexport');
- var A=[['No','Tanggal Beli','No. Bukti','Kode Rekening','Uraian (BKU)','Nilai BKU (Rp)','Jumlah','Satuan','Jumlah Terkonfirmasi','Harga Satuan (Rp)','Terpakai','Dihapuskan (rusak/hilang)','Sisa','Nilai Terpakai (Rp)','Pemakaian Terakhir','Tanggal Habis','Status']],B=[['Uraian Barang','No. Bukti','Tanggal','Jenis','Jumlah','Satuan','Saldo','Diambil Oleh','Keperluan','Keterangan']];
+ var A=[['No','Tanggal Beli','No. Bukti','Kode Rekening','Uraian (BKU)','Nilai BKU (Rp)','Jumlah','Satuan','Jumlah Terkonfirmasi','Harga Satuan (Rp)','Dipakai','Rusak','Hilang','Kedaluwarsa','Dialihkan','Sisa','Nilai Dipakai (Rp)','Nilai Rusak/Hilang/Lainnya (Rp)','Catatan Terakhir','Tanggal Habis','Status']],B=[['Uraian Barang','No. Bukti','Tanggal','Jenis','Jumlah','Satuan','Saldo','Diambil / Dilaporkan Oleh','Keperluan / Penyebab','Keterangan']];
  var SL={belum:'Belum ada catatan',pakai:'Sedang dipakai',habis:'Habis',skip:'Diabaikan'};
  VIEW.forEach(function(l,i){var c=l.c,s=c.q;
-  A.push([i+1,fD(l.iso),l.nb,l.kr,l.ur,l.pl,c.q,c.sat,c.conf?'Ya':'Belum (perkiraan)',Math.round(c.unit),c.used,c.lost,c.sisa,Math.round(c.usedV),c.last?fD(c.last):'',c.status==='habis'?fD(c.hd):'',SL[c.status]]);
+  A.push([i+1,fD(l.iso),l.nb,l.kr,l.ur,l.pl,c.q,c.sat,c.conf?'Ya':'Belum (perkiraan)',Math.round(c.unit),c.tp.pakai,c.tp.rusak,c.tp.hilang,c.tp.kedaluwarsa,c.tp.alih,c.sisa,Math.round(c.usedV),Math.round(c.lossV),c.last?fD(c.last):'',c.status==='habis'?fD(c.hd):'',SL[c.status]]);
   B.push([l.ur,l.nb,fD(l.iso),'Masuk (BKU)',c.q,c.sat,c.q,'','Pembelian','']);
-  c.use.forEach(function(u){s=R2(s-u.q);B.push([l.ur,l.nb,fD(u.d),'Keluar',u.q,c.sat,Math.max(0,s),u.by||'',u.kp||'',u.n||''])});
-  if(c.status==='habis')B.push([l.ur,l.nb,fD(c.hd),'Habis',c.lost||0,c.sat,0,'',c.o.hr||'Habis terpakai',c.o.hn||''])});
+  c.use.forEach(function(u){var t=ty(u);s=R2(s-u.q);B.push([l.ur,l.nb,fD(u.d),JT[t].l,u.q,c.sat,Math.max(0,s),u.by||'',u.kp||'',u.n||''])});
+  if(c.status==='habis')B.push([l.ur,l.nb,fD(c.hd),'Habis'+(c.lost?' (sisa ditutup: '+(c.o.hr||'-')+')':''),c.lost||0,c.sat,0,'',c.o.hr||'Habis terpakai',c.o.hn||''])});
  var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(A),w2=XLSX.utils.aoa_to_sheet(B);
- w1['!cols']=[{wch:5},{wch:12},{wch:14},{wch:18},{wch:60},{wch:16},{wch:9},{wch:9},{wch:18},{wch:16},{wch:9},{wch:14},{wch:9},{wch:18},{wch:16},{wch:14},{wch:18}];
- w2['!cols']=[{wch:60},{wch:14},{wch:12},{wch:12},{wch:9},{wch:9},{wch:9},{wch:20},{wch:28},{wch:34}];
+ w1['!cols']=[{wch:5},{wch:12},{wch:14},{wch:18},{wch:60},{wch:16},{wch:9},{wch:9},{wch:18},{wch:16},{wch:9},{wch:9},{wch:9},{wch:12},{wch:11},{wch:9},{wch:18},{wch:26},{wch:16},{wch:14},{wch:18}];
+ w2['!cols']=[{wch:60},{wch:14},{wch:12},{wch:20},{wch:9},{wch:9},{wch:9},{wch:24},{wch:30},{wch:34}];
  XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Kronologi');
+ var au=audit().filter(function(x){return x.lv!=='info'});
+ if(au.length){var C=[['Tingkat','Barang','Keterangan']];au.forEach(function(x){C.push([x.lv==='err'?'Kesalahan':'Peringatan',x.nm,x.m])});var w3=XLSX.utils.aoa_to_sheet(C);w3['!cols']=[{wch:12},{wch:60},{wch:90}];XLSX.utils.book_append_sheet(wb,w3,'Pemeriksaan')}
  XLSX.writeFile(wb,'Riwayat_Barang_Habis_Pakai.xlsx');tst('Excel diunduh')
 }
 
 /* ---------- aksi ---------- */
-function keep(){build();body();if($('hb_dlg').style.display==='flex')draw()}
+function keep(){build();body();if($('hb_dlg').style.display==='flex'&&CUR>=0)draw()}
 window.hbs={
  refresh:function(t){render();if(t)tst('Data dimuat ulang dari BKU: '+LOTS.length+' transaksi barang & jasa')},
  f:function(k,v,full){F[k]=v;if(full)render();else body()},
  q:function(i,v){var l=LOTS[i];if(!l)return;var q=parseQ(v);if(!(q>0)){tst('Jumlah harus lebih dari 0');return keep()}
-  if(q<l.c.used-1e-9){tst('Jumlah tidak boleh lebih kecil dari yang sudah dipakai ('+N(l.c.used)+')');return keep()}
+  if(q<l.c.outE-1e-9){tst('Jumlah tidak boleh lebih kecil dari yang sudah dicatat keluar ('+N(l.c.outE)+')');return keep()}
   O(l).qty=q;save();keep()},
  s:function(i,v){var l=LOTS[i];if(!l)return;v=String(v||'').trim();if(!v)return keep();O(l).sat=v;save();keep()},
- open:function(i){CUR=i;draw();$('hb_dlg').style.display='flex'},
- close:function(){$('hb_dlg').style.display='none';CUR=-1;body()},
- add:function(){var l=LOTS[CUR];if(!l)return;var c=l.c,d=$('hb_fd').value,q=parseQ($('hb_fq').value),by=$('hb_fb').value.trim(),kp=$('hb_fk').value.trim(),n=$('hb_fn').value.trim();
+ open:function(i){CUR=i;EDIT=null;draw();$('hb_dlg').style.display='flex'},
+ close:function(){$('hb_dlg').style.display='none';CUR=-1;EDIT=null;body()},
+ jt:function(v){jtSet(v)},
+ edit:function(id){var l=LOTS[CUR];if(!l)return;if(l.c.o.habis)return tst('Batalkan status habis dulu sebelum mengubah catatan');EDIT=id;draw();var f=$('hb_form');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})},
+ cancelEdit:function(){EDIT=null;draw()},
+ add:function(){var l=LOTS[CUR];if(!l)return;var c=l.c,t=$('hb_ft').value,d=$('hb_fd').value,q=parseQ($('hb_fq').value),by=$('hb_fb').value.trim(),kp=$('hb_fk').value.trim(),n=$('hb_fn').value.trim();
+  var ed=null;if(EDIT){c.use.forEach(function(u){if(u.id===EDIT)ed=u})}
   if(!c.conf)return tst('Konfirmasi dulu jumlah & satuan yang dibeli: klik ✔ Benar atau ubah angkanya');
-  if(!d)return tst('Isi tanggal pemakaian');
-  if(l.iso&&d<l.iso)return tst('Tanggal pemakaian tidak boleh sebelum tanggal pembelian di BKU ('+fD(l.iso)+')');
-  if(d>today())return tst('Tanggal pemakaian belum terjadi');
-  if(!(q>0))return tst('Isi jumlah yang dipakai');
-  if(q>c.sisa+1e-9)return tst('Jumlah melebihi sisa saldo ('+N(c.sisa)+' '+c.sat+')');
-  if(!kp)return tst('Isi keperluan penggunaan');
-  var o=O(l);o.use.push({id:uid(),d:d,q:q,by:by,kp:kp,n:n});save();keep();tst('Pemakaian dicatat')},
- del:function(id){var l=LOTS[CUR];if(!l)return;window.ask('Hapus catatan pemakaian ini?',1).then(function(y){if(!y)return;var o=O(l);o.use=o.use.filter(function(u){return u.id!==id});save();keep()})},
+  if(!d)return tst('Isi tanggal kejadian');
+  if(l.iso&&d<l.iso)return tst('Tanggal tidak boleh sebelum tanggal pembelian di BKU ('+fD(l.iso)+')');
+  if(d>today())return tst('Tanggal belum terjadi');
+  if(!(q>0))return tst('Isi jumlah');
+  var avail=R2(c.sisa+(ed?(+ed.q||0):0));
+  if(q>avail+1e-9)return tst('Jumlah melebihi sisa saldo ('+N(avail)+' '+c.sat+')');
+  if(!kp)return tst(t==='pakai'?'Isi keperluan penggunaan':'Isi penyebab / keterangan kejadian');
+  var dup=c.use.some(function(u){return(!ed||u.id!==ed.id)&&u.d===d&&ty(u)===t&&+u.q===q&&(u.kp||'')===kp&&(u.by||'')===by});
+  function commit(){var o=O(l);
+   if(ed){o.use.forEach(function(u){if(u.id===ed.id){u.t=t;u.d=d;u.q=q;u.by=by;u.kp=kp;u.n=n}})}
+   else o.use.push({id:uid(),t:t,d:d,q:q,by:by,kp:kp,n:n});
+   EDIT=null;save();keep();tst(ed?'Catatan diperbarui':JT[t].l+' dicatat')}
+  if(dup)window.ask('Sudah ada catatan yang <b>sama persis</b> (tanggal, jenis, jumlah, penanggung jawab &amp; keterangan). Tetap simpan sebagai catatan baru?',1).then(function(y){if(y)commit()});else commit()},
+ del:function(id){var l=LOTS[CUR];if(!l)return;var u0=null;l.c.use.forEach(function(u){if(u.id===id)u0=u});if(!u0)return;
+  window.ask('Hapus catatan <b>'+JT[ty(u0)].l+' '+N(u0.q)+' '+E(l.c.sat)+'</b> tanggal '+fD(u0.d)+'?',1).then(function(y){if(!y)return;var o=O(l);o.use=o.use.filter(function(u){return u.id!==id});if(EDIT===id)EDIT=null;save();keep()})},
  habis:function(){var l=LOTS[CUR];if(!l)return;var c=l.c,d=$('hb_hd').value;
-  if(!c.conf)return tst('Konfirmasi dulu jumlah & satuan yang dibeli: klik ✔ Benar atau ubah angkanya');if(!d)return tst('Isi tanggal');if(l.iso&&d<l.iso)return tst('Tanggal tidak boleh sebelum tanggal pembelian');if(c.last&&d<c.last)return tst('Tanggal tidak boleh sebelum pemakaian terakhir ('+fD(c.last)+')');if(d>today())return tst('Tanggal belum terjadi');
+  if(!c.conf)return tst('Konfirmasi dulu jumlah & satuan yang dibeli: klik ✔ Benar atau ubah angkanya');if(!d)return tst('Isi tanggal');if(l.iso&&d<l.iso)return tst('Tanggal tidak boleh sebelum tanggal pembelian');if(c.last&&d<c.last)return tst('Tanggal tidak boleh sebelum catatan terakhir ('+fD(c.last)+')');if(d>today())return tst('Tanggal belum terjadi');
   var o=O(l);o.habis=d;o.hr=$('hb_hr').value;o.hn=$('hb_hn').value.trim();save();keep();tst('Ditandai habis')},
  unhabis:function(){var l=LOTS[CUR];if(!l)return;var o=O(l);delete o.habis;delete o.hr;delete o.hn;save();keep()},
  skip:function(v){var l=LOTS[CUR];if(!l)return;var o=O(l);if(v)o.skip=true;else delete o.skip;save();keep();if(v){hbs.close()}},
+ audit:function(){CUR=-1;EDIT=null;auditDraw();$('hb_dlg').style.display='flex'},
  orphDel:function(k){window.ask('Hapus catatan pemakaian yang tidak cocok dengan BKU ini?',1).then(function(y){if(!y)return;delete S.u[k];save();body()})},
  print1:function(){var l=LOTS[CUR];if(l)doPrint(stokHTML(l),'@page{size:215mm 330mm;margin:12mm 15mm}')},
  printAll:function(){filt();var a=VIEW.filter(function(l){return l.c.status!=='belum'&&l.c.status!=='skip'});if(!a.length)return tst('Belum ada barang dengan catatan pemakaian');doPrint(a.map(stokHTML).join(''),'@page{size:215mm 330mm;margin:12mm 15mm}')},

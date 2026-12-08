@@ -711,9 +711,9 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
     </div></div>
     <div id="si_ks" class="wide hide"><label>UNGGAH KOP SEKOLAH / LEMBAGA (SUDAH JADI, PNG/JPG)</label><button class="btn y" style="padding:7px 12px" onclick="$('si_kf').click()">⬆ Unggah Gambar Kop</button><input type="file" id="si_kf" class="hide" accept="image/png,image/jpeg" onchange="siUpKop(this)"><div id="si_kp" style="margin-top:6px"></div></div>
     <h4>Kepala Sekolah &amp; Bendahara</h4>
-    <div><label>NAMA KEPALA SEKOLAH</label><input data-k="ksN" oninput="siBind(this)"></div><div><label>NIP KEPALA SEKOLAH (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="ksNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="196806042006042004"></div>
+    <div><label>NAMA KEPALA SEKOLAH</label><input data-k="ksN" oninput="siBind(this)"></div><div><label>NIP KEPALA SEKOLAH (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="ksNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="18 digit angka NIP"></div>
     <div><label>NIK KEPALA SEKOLAH</label><input data-k="ksNik" oninput="siBind(this)" inputmode="numeric"></div><div></div>
-    <div><label>NAMA BENDAHARA</label><input data-k="bdN" oninput="siBind(this)"></div><div><label>NIP BENDAHARA (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="bdNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="198001062014092021"></div>
+    <div><label>NAMA BENDAHARA</label><input data-k="bdN" oninput="siBind(this)"></div><div><label>NIP BENDAHARA (ANGKA SAJA, TANPA TITIK/SPASI)</label><input data-k="bdNip" oninput="siBind(this)" inputmode="numeric" maxlength="18" placeholder="18 digit angka NIP"></div>
     <div><label>NIK BENDAHARA</label><input data-k="bdNik" oninput="siBind(this)" inputmode="numeric"></div><div></div>
     <h4>Rekening &amp; Surat</h4>
     <div><label>ATAS NAMA REKENING</label><input data-k="rekAn" oninput="siBind(this)"></div><div><label>NO. REKENING</label><input data-k="rekNo" oninput="siBind(this)" inputmode="numeric"></div>
@@ -829,7 +829,7 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
    <div class="si-g">
     <h4>Kepala Sekolah (penandatangan)</h4>
     <div><label>NAMA LENGKAP (BESERTA GELAR)</label><input data-a="kN" oninput="admBind(this)" list="adm_dl"></div>
-    <div><label>NIP (18 DIGIT, ANGKA SAJA)</label><input data-a="kNip" oninput="admBind(this)" inputmode="numeric" maxlength="18" placeholder="196806042006042004"></div>
+    <div><label>NIP (18 DIGIT, ANGKA SAJA)</label><input data-a="kNip" oninput="admBind(this)" inputmode="numeric" maxlength="18" placeholder="18 digit angka NIP"></div>
     <div><label>NIK (16 DIGIT — JIKA NON-ASN)</label><input data-a="kNik" oninput="admBind(this)" inputmode="numeric" maxlength="16"></div>
     <h4>Bendahara BOSP</h4>
     <div><label>NAMA LENGKAP (BESERTA GELAR)</label><input data-a="bN" oninput="admBind(this)" list="adm_dl"></div>
@@ -978,7 +978,7 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
   <div class="pp-b"><button class="btn" onclick="spPOk()">OK</button><button class="btn r" onclick="spPClose()">Batal</button></div>
 </div>
 
-<script src="js/core.js?v=20261207c"></script>
+<script src="js/core.js?v=20261209a"></script>
 <style>
 #v-kalk:not(.kkh-on) #kkh{display:none}
 #v-kalk.kkh-on>*:not(.vt):not(#kkh_tabs):not(#kkh){display:none!important}
@@ -1386,10 +1386,10 @@ function panel(){
  h+=H('Lampiran: Daftar Hadir &amp; Form Rencana Anggaran per Unsur','lamp');
  h+='<div class="wide rp-bt" data-for="lamp"><button class="btn y" onclick="rpPeserta(0)">↻ Isi Kepala Sekolah, Komite &amp; Bendahara</button><button class="btn" onclick="rpPeserta(1)">👥 + Nama dari Data Guru Lembaga</button><button class="btn r" onclick="rpPeserta(2)">🧹 Kosongkan Daftar</button></div>';
  h+='<div class="wide rp-xl" data-for="lamp"><div class="rp-xt">📗 Isi Daftar Hadir dari Excel (.xlsx)</div><div class="rp-bt"><button class="btn g" onclick="rpTpl()">⬇ Unduh Template Excel</button><button class="btn y" onclick="document.getElementById(\'rp_xf\').click()">⬆ Import Excel</button><span id="rp_xi" class="rp-xs"></span></div><input type="file" id="rp_xf" class="hide" accept=".xlsx,.xls" onchange="rpImp(this)"><div class="adm-hint" style="margin:6px 0 0">Isi template cukup 2 kolom: <b>Nama Lengkap</b> &amp; <b>Jabatan / Unsur</b> (kolom No boleh dikosongkan), lalu import. Hasilnya langsung tampil pada Daftar Hadir dan dapat diedit lagi pada kotak di bawah.</div></div>';
- h+=F('pes','DAFTAR PESERTA — FORMAT: NAMA | JABATAN / UNSUR (SATU BARIS = SATU ORANG; KOSONG = OTOMATIS)',{f:'lamp',ta:1,r:7,ph:'TATI LESTARI, S.Pd | Kepala Sekolah'});
+ h+=F('pes','DAFTAR PESERTA — FORMAT: NAMA | JABATAN / UNSUR (SATU BARIS = SATU ORANG; KOSONG = OTOMATIS)',{f:'lamp',ta:1,r:7,ph:'ROHIMAN SUPRIYADI | Kepala Sekolah'});
  h+=F('rows','JUMLAH BARIS DAFTAR HADIR MINIMAL (BARIS KOSONG UNTUK TAMBAHAN)',{f:'lamp',n:1,ph:'20'});
  h+=F('lb','JUMLAH LEMBAR FORM RENCANA ANGGARAN',{f:'lamp',n:1})+F('br','JUMLAH BARIS TIAP LEMBAR (5–34)',{f:'lamp',n:1});
- h+=F('unsur','NAMA &amp; UNSUR TIAP LEMBAR (OPSIONAL) — FORMAT: NAMA | UNSUR; JIKA DIISI, 1 BARIS = 1 LEMBAR',{f:'lamp',ta:1,r:3,ph:'IKA KOMALASARI | Guru Kelas 1'});
+ h+=F('unsur','NAMA &amp; UNSUR TIAP LEMBAR (OPSIONAL) — FORMAT: NAMA | UNSUR; JIKA DIISI, 1 BARIS = 1 LEMBAR',{f:'lamp',ta:1,r:3,ph:'RAFIDAN ATHARI SUPRIYADI | Bendahara'});
  h+='<div class="wide rp-bt"><button class="btn y" onclick="rpReset()">↺ Kembalikan Teks Bawaan</button><button class="btn g" onclick="rpPrintAll()">🖨 Cetak Semua (Undangan + Berita Acara + Lampiran)</button></div>';
  return h+'</div>';
 }
@@ -1857,6 +1857,31 @@ window.rkReset=function(){
 })();
 </script>
 
+<script id="pejabatseed">
+/* ===== [BARU] Nama pejabat bawaan: Kepala Sekolah = Rohiman Supriyadi, Bendahara = Rafidan Athari Supriyadi =====
+   Nama lama bawaan (Barliyah / Sakinah) diganti otomatis; NIP/NIK lama dikosongkan agar tidak salah orang.
+   Setelah itu semua isian tetap bisa Anda ubah sendiri; nama yang bukan bawaan lama tidak pernah ditimpa. */
+(function(){
+'use strict';
+var KS='Rohiman Supriyadi', BD='Rafidan Athari Supriyadi', OLD=/barliyah|sakinah/i, SEEDK='bosp_pejabat_seed_v1';
+var P=[ // [selector nama, nama baru, selector NIP, selector NIK]
+ ['#v-adm [data-a="kN"]',KS,'#v-adm [data-a="kNip"]','#v-adm [data-a="kNik"]'],
+ ['#v-adm [data-a="bN"]',BD,'#v-adm [data-a="bNip"]','#v-adm [data-a="bNik"]'],
+ ['[data-k="ksN"]',KS,'[data-k="ksNip"]','[data-k="ksNik"]'],
+ ['[data-k="bdN"]',BD,'[data-k="bdNip"]','[data-k="bdNik"]']];
+function set(e,v){if(!e||e.value===v) return; e.value=v; try{e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}}
+function pass(first){
+ var seeded=false; try{seeded=localStorage.getItem(SEEDK)==='1'}catch(x){}
+ P.forEach(function(r){
+  var n=document.querySelector(r[0]); if(!n) return;
+  var v=String(n.value||'').trim();
+  if(OLD.test(v)||(!v&&!seeded&&first)){ set(n,r[1]); set(document.querySelector(r[2]),''); set(document.querySelector(r[3]),'') }
+ });
+}
+function run(){pass(true);setTimeout(function(){pass(false)},700);setTimeout(function(){pass(false)},2000);setTimeout(function(){pass(false);try{localStorage.setItem(SEEDK,'1')}catch(x){}},4000)}
+if(document.readyState==='complete') setTimeout(run,300); else window.addEventListener('load',function(){setTimeout(run,300)});
+})();
+</script>
 <script id="slimnavjs">
 (function(){
 function init(){

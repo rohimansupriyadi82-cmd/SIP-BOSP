@@ -904,7 +904,7 @@ async function rkExport(){if(!rkRows.length)return toast('Import file RKAS dahul
 
 /* ===== Cetak SI (Standing Instruction) — terintegrasi RKAS ===== */
 const SI_LS='si_data_v1';
-const SI_LOGO_DEF=ASSET('assets/logo-si.png');const SI_DEF={tipe:'negeri',k:['PEMERINTAH KABUPATEN BEKASI','DINAS PENDIDIKAN','','','',''],logo:'',kop:'',kopW:0,kopH:0,ksN:'',ksNip:'',ksNik:'',bdN:'',bdNip:'',bdNik:'',rekAn:'',rekNo:'',bankTujuan:'Bank bjb Cabang Babelan',bankDef:'BJB',sd:'',kota:'Bekasi',tgl:'',tglTxt:'',nomor:'',nomA:'',nomB:'',nomRT:'',sifat:'Biasa',lamp:'1 Berkas',dana:'BOSP Reguler',thn:'',npsn:'',eks:{'03.03.06':'Pelatih/Instruktur Pramuka','03.03.07':'Pelatih/Instruktur Paskibra'},ppn:11,p22:1.5,p23:2,p21:5,batas:2000000,ver:6,grp:{'5.1.02.02.01.0013':{brg:'Honor Guru Bulan {bulan}',pay:'',bank:'',rek:'',on:true,per:'guru'},'5.1.02.01.01.0024':{brg:'Belanja Bahan Habis Pakai ATK',pay:'Bahan Habis Pakai',bank:'',rek:'',on:true},'5.2.05.01.01.0001':{brg:'Pengadaan Buku Teks Utama/Pendamping Peserta Didik',pay:'',bank:'',rek:'',on:true}}};
+const SI_LOGO_DEF=ASSET('assets/logo-si.png');const SI_DEF={tipe:'negeri',k:['PEMERINTAH KABUPATEN BEKASI','DINAS PENDIDIKAN','','','',''],logo:'',kop:'',kopW:0,kopH:0,ksN:'Rohiman Supriyadi',ksNip:'',ksNik:'',bdN:'Rafidan Athari Supriyadi',bdNip:'',bdNik:'',rekAn:'',rekNo:'',bankTujuan:'Bank bjb Cabang Babelan',bankDef:'BJB',sd:'',kota:'Bekasi',tgl:'',tglTxt:'',nomor:'',nomA:'',nomB:'',nomRT:'',sifat:'Biasa',lamp:'1 Berkas',dana:'BOSP Reguler',thn:'',npsn:'',eks:{'03.03.06':'Pelatih/Instruktur Pramuka','03.03.07':'Pelatih/Instruktur Paskibra'},ppn:11,p22:1.5,p23:2,p21:5,batas:2000000,ver:6,grp:{'5.1.02.02.01.0013':{brg:'Honor Guru Bulan {bulan}',pay:'',bank:'',rek:'',on:true,per:'guru'},'5.1.02.01.01.0024':{brg:'Belanja Bahan Habis Pakai ATK',pay:'Bahan Habis Pakai',bank:'',rek:'',on:true},'5.2.05.01.01.0001':{brg:'Pengadaan Buku Teks Utama/Pendamping Peserta Didik',pay:'',bank:'',rek:'',on:true}}};
 let siS=JSON.parse(JSON.stringify(SI_DEF)),siD={},siTw='1',siIn=false,siMig=false;
 const SI_HON='510202010013';
 /* Nama uraian kegiatan GLOBAL per kode rekening (dipakai di SI Non Tunai, Tunai & Pajak). Bisa diubah di panel "Pengelompokan per Kode Rekening". */
@@ -1926,8 +1926,8 @@ const ADM_DEF={ver:1,sk:'tim',mode:'manual',kopImg:'',logo:'def',
  sek:'SD Negeri Muara Bakti 01',kab:'Kabupaten Bekasi',thn:'2026',tmp:'Muara Bakti',tgl:'2026-02-02',perda:'',
  nKl:'421.2',nKs:'SDN.MB01',nUrT:'007',nUrB:'008',
  spJenis:'reg',nSpKl:'400.3.5.5',nSpUr:'007',nSrUr:'008',spBlS:'',spBlP:'',spTmp:'Bekasi',spTgl:'',spTgl2:'',spKec:'',spSek:'',spJab:'Plt. Kepala Sekolah',spSif:'Penting',spLamp:'1 Bundel',opN:'',opNip:'',pwN:'',pwNip:'',spStd:['','','','','','',''],spPagu:'',
- kN:'',kNip:'',kNik:'',
- bN:'',bNip:'',bNik:'',bTmp:'',bTgl:'',bJab:'Guru / Tenaga Kependidikan',bAlm:'',
+ kN:'Rohiman Supriyadi',kNip:'',kNik:'',
+ bN:'Rafidan Athari Supriyadi',bNip:'',bNik:'',bTmp:'',bTgl:'',bJab:'Guru / Tenaga Kependidikan',bAlm:'',
  tim:[{j:'Penanggung Jawab',u:'Kepala Satuan Pendidikan (Kepala Sekolah)'},
   {j:'Bendahara BOSP',u:'Guru / Tenaga Kependidikan (ASN/Non-ASN)'},
   {n:'',id:'',j:'Anggota (Operator Dapodik / ARKAS)',u:'Guru / Tenaga Administrasi Sekolah'},

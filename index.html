@@ -586,7 +586,7 @@ aside .nav.on{box-shadow:0 3px 10px #f5a30055!important}
 <div class="card c6"><div class="ic">🧮</div><h3>Persiapan SP3B</h3><p>Import BKU (PDF), filter tanggal &amp; kode rekening, jumlah otomatis</p><button class="go" onclick="go('sp3b')">Mulai ❯</button></div>
 <div class="card c7"><div class="ic">📑</div><h3>Import RKAS Triwulan</h3><p>Import PDF RKAS, pilih triwulan &amp; uraian belanja, export Excel F4 berumus</p><button class="go" onclick="go('rkas')">Mulai ❯</button></div>
 <div class="card c8"><div class="ic">🏦</div><h3>Cetak SI</h3><p>SI Non Tunai, Tunai &amp; Pajak otomatis dari RKAS per triwulan, bisa diedit</p><button class="go" onclick="go('si')">Mulai ❯</button></div>
-<div class="card c9"><div class="ic">🗂️</div><h3>Cetak Adm. BOSP</h3><p>Cetak SK Tim, SK Bendahara, SPTJM RKAS &amp; Surat Permohonan Pengesahan lengkap dengan kop &amp; data pejabat, plus Surat Undangan, Berita Acara &amp; Lampiran Rapat RKAS</p><button class="go" onclick="go('adm')">Mulai ❯</button></div>
+<div class="card c9"><div class="ic">🗂️</div><h3>Cetak Adm. BOSP</h3><p>Cetak SK Tim, SK Bendahara, SPTJM RKAS &amp; Surat Permohonan Pengesahan lengkap dengan kop &amp; data pejabat, plus Surat Undangan, Berita Acara &amp; Lampiran Rapat RKAS, serta Permohonan Pencetakan Rekening Koran &amp; Surat Kuasa</p><button class="go" onclick="go('adm')">Mulai ❯</button></div>
 <div class="card c10"><div class="ic">📘</div><h3>Cetak Cover RKAS</h3><p>Cover RKAS 2 desain &amp; 5 kombinasi warna, nama sekolah, kecamatan, tahun &amp; logo bisa diedit, cetak F4</p><button class="go" onclick="go('cov')">Mulai ❯</button></div>
 <div class="card c11"><div class="ic">🗓️</div><h3>Kaldik Otomatis</h3><p>Kalender pendidikan, libur &amp; hari efektif tersusun otomatis, cetak F4</p><button class="go" onclick="go('kaldik')">Mulai ❯</button></div>
 <div class="card c12"><div class="ic">🧮</div><h3>Kalkulator Canggih</h3><p>Hitung pagu BOSP TK, SD, SMP &amp; SMA ⇄ jumlah siswa</p><button class="go" onclick="go('kalk')">Mulai ❯</button></div>
@@ -1517,6 +1517,318 @@ window.rpReset=function(){
  save();
  var f=root.querySelectorAll('#rp_p [data-rp]'); for(var i=0;i<f.length;i++){var k=f[i].getAttribute('data-rp'); f[i].value=S[k]==null?'':S[k]}
  nomUpd(); sched(10);
+};
+})();
+</script>
+
+<style id="rkcss">
+/* ===== [BARU] Cetak Adm. BOSP — Permohonan Pencetakan Rekening Koran & Surat Kuasa (F4) ===== */
+#v-adm:not(.rk-on) #rk_p{display:none!important}
+#v-adm.rk-on #rp_p{display:none!important}
+#v-adm.rk-on #adm_p_tim,#v-adm.rk-on #adm_p_sp,#v-adm.rk-on .adm-tim-only,#v-adm.rk-on .adm-bend-only,#v-adm.rk-on .adm-sj-only,#v-adm.rk-on .adm-sr-only,#v-adm.rk-on .adm-sp-only{display:none!important}
+#v-adm.rk-on.rk-kuasa .adm-bend-only.wide{display:block!important}
+#v-adm.rk-on #adm_p_id h4,#v-adm.rk-on #adm_p_id .adm-pv,#v-adm.rk-on #adm_p_id div:has(>[data-a=nKl]),#v-adm.rk-on #adm_p_id div:has(>#adm_perda),#v-adm.rk-on #adm_p_id div:has(>[data-a=tmp]),#v-adm.rk-on #adm_p_id div:has(>[data-a=tgl]){display:none!important}
+#rk_p textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:2px solid #c9d6f2;border-radius:10px;font:13px/1.45 Poppins,Arial,sans-serif;resize:vertical;background:#fff;color:#0b2a5b}
+#rk_p textarea:focus{outline:0;border-color:#5b9bff}
+#rk_p .rk-bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#rk_p .rk-bt .btn{padding:7px 12px;font-size:12px}
+#rk_p .rk-inf{background:#f3fbf7;border:2px dashed #34d399;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.55;color:#0f5a40}
+#rk_p .rk-inf.bad{background:#fff7ed;border-color:#fb923c;color:#9a3412}
+.adm-pg.rk-pg{font-family:'Arial Narrow','Liberation Sans Narrow','Archivo Narrow','Nimbus Sans Narrow',Arial,'Liberation Sans',sans-serif;font-size:12pt;line-height:1.5;color:#000}
+@media screen{.adm-pg.rk-pg{min-height:330mm}}
+@media print{.adm-pg.rk-pg{min-height:0!important}.adm-pg.rk-pg+.adm-pg.rk-pg{break-before:page;page-break-before:always}}
+.rk-pg .rk-hd{display:grid;grid-template-columns:20mm 5mm 1fr;margin:8mm 0 9mm}
+.rk-pg .rk-p{margin:0 0 14pt 20mm;text-align:justify}
+.rk-pg .rk-dt{display:grid;grid-template-columns:35mm 5mm 1fr;margin:0 0 14pt 20mm}
+.rk-pg .rk-kt{display:grid;grid-template-columns:32mm 5mm 1fr;margin:0 0 10pt 20mm}
+.rk-pg .rk-sg{margin:20pt 0 0 100mm;width:60mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.rk-pg .rk-sg .sp{height:46pt}
+.rk-pg .rk-ttl{text-align:center;font-weight:700;font-size:14pt;text-decoration:underline;margin:8mm 0 0}
+.rk-pg .rk-no{text-align:center;margin:0 0 7mm}
+.rk-pg .rk-kh{text-align:center;font-weight:700;letter-spacing:3pt;margin:0 0 10pt}
+.rk-pg .rk-sg2{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;margin:20pt 0 0 10mm;width:165mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.rk-pg .rk-sg2 .sp{height:46pt}
+.rk-pg .rk-sg2 .sp.mt{height:21mm;display:flex;align-items:center;justify-content:center}
+.rk-pg .rk-mt{width:21mm;height:15mm;border:1px dashed #555;font-size:7pt;line-height:1.15;display:flex;align-items:center;justify-content:center;color:#666;text-align:center}
+</style>
+<script>
+/* ===== [BARU] Cetak Adm. BOSP — Permohonan Pencetakan Rekening Koran & Surat Kuasa Pencetakan Rekening Koran =====
+   Modul tambahan: tidak mengubah fungsi lama (admShow/admBind/admPrint dsb).
+   Kop surat, identitas sekolah, kepala sekolah, bendahara, operator, rekening & bank diambil dari panel yang sudah ada
+   (Kop Surat, Identitas, Kepala Sekolah & Bendahara BOSP, SPTJM, dan Data Sekolah/Rekening pada menu Cetak SI). */
+(function(){
+'use strict';
+var KEY='bosp_rekkoran_v1';
+var g=function(i){return document.getElementById(i)};
+var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+var LBL={pmh:'Permohonan Rek. Koran',kuasa:'Surat Kuasa Rek. Koran'};
+var BTN={pmh:'rk_b_pmh',kuasa:'rk_b_kuasa'};
+var host=g('adm_doc'), root=g('v-adm');
+if(!host||!root) return;
+
+var DEF={
+ nKl:'900', jab:'Kepala Sekolah', penerima:'bend', meterai:'ya',
+ kuasaIsi:'Untuk mewakili Pemberi Kuasa mengurus dan mencetak Rekening Koran {dana} {sek} pada {bank} untuk periode {awal} s.d {akhir}, dengan data rekening sebagai berikut:',
+ kuasaTutup:'Rekening Koran tersebut dipergunakan sebagai kelengkapan administrasi pertanggungjawaban penggunaan dana {dana} Tahun Anggaran {thn}. Demikian Surat Kuasa ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.'
+};
+var S=load(), cur=null, busy=false, own=false, tmr=0, pgOld=null;
+
+function load(){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ for(var k in DEF) if(s[k]===undefined) s[k]=DEF[k]; return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function A(k){var e=root.querySelector('[data-a="'+k+'"]');return e?String(e.value||'').trim():''}
+function SI(k){var e=document.querySelector('[data-k="'+k+'"]');return e&&e.value!=null?String(e.value).trim():''}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function title(s){return String(s).toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+function pd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function dtxt(d,pad){return d?(pad&&d.getDate()<10?'0':'')+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear():'.......... ................ ........'}
+var DOT='..............................';
+
+/* ---------- konteks data (semua dari panel yang sudah ada + isian modul ini) ---------- */
+function kabInfo(){
+ var k=A('kab'); if(!k) k=A('k.0').replace(/^\s*pemerintah\s*/i,'');
+ var m=/^\s*(kabupaten|kab\.?|kota)\s+(.*)$/i.exec(k), kota=m&&/^kota/i.test(m[1]);
+ var nama=m?m[2]:k; nama=nama?title(nama.trim()):'';
+ return {nama:nama,full:(kota?'Kota ':'Kabupaten ')+(nama||'..........'),sing:(kota?'Kota ':'Kab. ')+(nama||'..........')};
+}
+function ctx(){
+ var sek=A('sek'), SEK=sek?sek.toUpperCase():'..........';
+ var kec=(A('spKec')||A('k.3')).replace(/^\s*kecamatan\s*/i,''); kec=kec?title(kec):'..........';
+ var kab=kabInfo();
+ var tr=pd(S.tgl), tw=pd(S.tglAwal), ta=pd(S.tglAkhir)||tr;
+ var thn=A('thn')||(tr?String(tr.getFullYear()):'....');
+ var ks=A('nKs')||'.....';
+ function nomor(u){return (S.nKl||'...')+'/'+(u||'...')+'/'+ks+'/'+(tr?ROM[tr.getMonth()]:'...')+'/'+(tr?tr.getFullYear():'....')}
+ var rek=S.rek||SI('rekNo');
+ return {sek:sek,SEK:SEK,kec:kec,kab:kab,tr:tr,thn:thn,
+  nomP:nomor(S.nUr),nomK:nomor(S.nUrK),
+  tmpS:S.tmp||A('spTmp')||kab.nama||'..........',
+  awal:tw?dtxt(tw,1):('01 Januari '+thn), akhir:dtxt(ta,0),
+  rek:rek, an:S.an||SI('rekAn')||SEK, bank:S.bank||SI('bankDef')||'BJB ( Bank Jabar Banten )',
+  dana:S.dana||SI('dana')||'BOSP Reguler',
+  kN:A('kN'),kNip:A('kNip'),kNik:A('kNik'),bN:A('bN'),bNip:A('bNip'),bNik:A('bNik')};
+}
+function almLines(c){var l=lines(S.alm); if(l.length) return l;
+ var a=A('k.4'), r=[]; if(a) r.push(a); r.push('Kec. '+c.kec+' '+c.kab.sing); return r}
+function jabK(c){return c.jabPlt?'Plt. Kepala':'Kepala'}
+function sub(t,c){return String(t||'').replace(/\{dana\}/g,c.dana).replace(/\{sek\}/g,c.SEK).replace(/\{bank\}/g,c.bank).replace(/\{awal\}/g,c.awal).replace(/\{akhir\}/g,c.akhir).replace(/\{thn\}/g,c.thn)}
+function nm(n){return '<b><u>'+(n?esc(n):DOT)+'</u></b>'}
+function idl(nip,nik){return nip?'NIP. '+esc(nip):(nik?'NIK. '+esc(nik):'')}
+function idRow(nip,nik){return nip?['NIP',esc(nip)]:(nik?['NIK',esc(nik)]:['NIP / NIK',DOT])}
+
+/* ---------- kop: pakai kop yang sudah dirender menu Adm. BOSP (logo, teks & gambar kop ikut) ---------- */
+function getKop(){
+ var html='';
+ try{
+  if(typeof window.admShow==='function'){
+   window.admShow('surat');
+   var k=host.querySelector('.ak-kop,.ak-kimg,.ak-ph');
+   if(k) html=k.outerHTML;
+  }
+ }catch(e){}
+ return html;
+}
+
+/* ---------- dokumen ---------- */
+function pg(d){return '<div class="adm-pg rk-pg" data-doc="'+d+'" data-rk="1">'}
+function kopOr(kop){return kop||'<div class="ak-ph">Kop belum tersedia — isi pada panel “Kop Surat”.</div>'}
+function ttd(c){return '<div class="rk-sg"><div>'+esc(c.tmpS)+', '+esc(dtxt(c.tr,0))+'</div><div>'+(c.jabPlt?'Plt. Kepala Sekolah':'Kepala Sekolah')+'</div><div>'+esc(c.SEK)+'</div><div class="sp"></div><div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div>'}
+
+function docPmh(c,kop){
+ var al=almLines(c), h=pg('pmh')+kopOr(kop);
+ h+='<div class="rk-hd"><span>Nomor</span><span>:</span><span>'+esc(c.nomP)+'</span>'+
+  '<span>Hal</span><span>:</span><span><b><i>Permohonan Pencetakan Rekening Koran '+esc(c.dana)+'<br>'+esc(c.SEK)+' Tahun '+esc(c.thn)+'</i></b></span></div>';
+ h+='<p class="rk-p">Yang bertandatangan di bawah ini, '+jabK(c)+' '+esc(c.SEK)+' di Lingkungan Dinas Pendidikan Kecamatan '+esc(c.kec)+' '+esc(c.kab.full)+'.</p>';
+ h+='<p class="rk-p">Dengan ini mohon Pencetakan Rekening Koran dari '+esc(c.awal)+' s.d '+esc(c.akhir)+' oleh Pihak '+esc(c.bank)+' atas nama '+esc(c.an)+'</p>';
+ h+='<div class="rk-dt"><span>Nomor Rekening</span><span>:</span><span><b>'+(c.rek?esc(c.rek):'..................................')+'</b></span>'+
+  '<span>Alamat</span><span>:</span><span>'+al.map(esc).join('<br>')+'</span></div>';
+ h+='<p class="rk-p">Demikian surat ini kami buat, atas kerjasamanya kami ucapkan terimakasih</p>';
+ return h+ttd(c)+'</div>';
+}
+
+function penerima(c){
+ if(S.penerima==='op')
+  return {n:S.opN||A('opN'),nip:S.opNip||A('opNip'),nik:S.opNik||'',jabS:S.opJab||'Operator Sekolah',alm:S.opAlm||''};
+ return {n:c.bN,nip:c.bNip,nik:c.bNik,jabS:'Bendahara BOSP',alm:A('bAlm')};
+}
+function tbl(rows){return rows.map(function(r){return '<div class="rk-kt"><span>'+r[0]+'</span><span>:</span><span>'+r[1]+'</span></div>'}).join('')}
+
+function docKuasa(c,kop){
+ var p=penerima(c), al=almLines(c).join(', '), ik=idRow(c.kNip,c.kNik), ip=idRow(p.nip,p.nik), mt=S.meterai!=='tidak';
+ var h=pg('kuasa')+kopOr(kop)+'<div class="rk-ttl">SURAT KUASA</div><div class="rk-no">Nomor : '+esc(c.nomK)+'</div>';
+ h+='<p class="rk-p">Yang bertanda tangan di bawah ini:</p>'+tbl([
+  ['Nama','<b>'+(c.kN?esc(c.kN):DOT)+'</b>'],[ik[0],ik[1]],
+  ['Jabatan',jabK(c)+' '+esc(c.SEK)],['Alamat',esc(al)]]);
+ h+='<p class="rk-p">Dalam hal ini bertindak untuk dan atas nama '+esc(c.SEK)+', selanjutnya disebut sebagai <b>PEMBERI KUASA</b>.</p>';
+ h+='<p class="rk-p">Dengan ini memberikan kuasa kepada:</p>'+tbl([
+  ['Nama','<b>'+(p.n?esc(p.n):DOT)+'</b>'],[ip[0],ip[1]],
+  ['Jabatan',esc(p.jabS)+' '+esc(c.SEK)],['Alamat',p.alm?esc(p.alm):DOT]]);
+ h+='<p class="rk-p">Selanjutnya disebut sebagai <b>PENERIMA KUASA</b>.</p>';
+ h+='<div class="rk-kh">KHUSUS</div>';
+ h+='<p class="rk-p">'+fmt(sub(S.kuasaIsi,c))+'</p>'+tbl([
+  ['Nomor Rekening','<b>'+(c.rek?esc(c.rek):'..................................')+'</b>'],['Atas Nama',esc(c.an)],['Bank',esc(c.bank)]]);
+ h+='<p class="rk-p">'+fmt(sub(S.kuasaTutup,c))+'</p>';
+ h+='<div class="rk-sg2"><div><div>&nbsp;</div><div>Penerima Kuasa,</div><div>'+esc(p.jabS)+'</div><div>'+esc(c.SEK)+'</div><div class="sp"></div><div>'+nm(p.n)+'</div><div>'+idl(p.nip,p.nik)+'</div></div>'+
+  '<div><div>'+esc(c.tmpS)+', '+esc(dtxt(c.tr,0))+'</div><div>Pemberi Kuasa,</div><div>'+(c.jabPlt?'Plt. Kepala Sekolah':'Kepala Sekolah')+'</div><div>'+esc(c.SEK)+'</div>'+
+  '<div class="sp'+(mt?' mt':'')+'">'+(mt?'<div class="rk-mt">Meterai<br>Rp10.000</div>':'')+'</div><div>'+nm(c.kN)+'</div><div>'+idl(c.kNip,c.kNik)+'</div></div></div>';
+ return h+'</div>';
+}
+function build(which,kop){
+ var c=ctx(); c.jabPlt=S.jab==='Plt. Kepala Sekolah';
+ if(which==='pmh') return docPmh(c,kop);
+ if(which==='kuasa') return docKuasa(c,kop);
+ return docPmh(c,kop)+docKuasa(c,kop);
+}
+
+/* ---------- render ---------- */
+function render(all){
+ if(!cur) return;
+ busy=true;
+ try{
+  var kop=getKop();
+  host.innerHTML=build(all?'all':cur,kop);
+  state(); inf();
+  var pn=g('adm_pn'); if(pn) pn.textContent=host.querySelectorAll('.adm-pg').length+' halaman';
+ }finally{ obs.takeRecords(); busy=false; }
+}
+function sched(ms){if(host.getAttribute('data-all')) return;clearTimeout(tmr);tmr=setTimeout(function(){render(false)},ms||40)}
+function state(){
+ root.classList.toggle('rk-on',!!cur);
+ root.classList.toggle('rk-kuasa',cur==='kuasa');
+ for(var k in BTN){var b=g(BTN[k]); if(b) b.classList.toggle('on',k===cur)}
+ if(cur){
+  var bs=root.querySelectorAll('[id^="adm_b_"],[id^="rp_b_"]'); for(var i=0;i<bs.length;i++) bs[i].classList.remove('on');
+  var pl=g('adm_pl'); if(pl) pl.textContent=LBL[cur];
+ }
+ var f=root.querySelectorAll('#rk_p [data-for]');
+ for(var j=0;j<f.length;j++){
+  var on=cur&&(' '+f[j].getAttribute('data-for')+' ').indexOf(' '+cur+' ')>-1;
+  if(on&&f[j].classList.contains('rk-op')&&S.penerima!=='op') on=false;
+  f[j].style.display=on?'':'none';
+ }
+}
+function go(d){
+ own=true; try{var b=g('adm_b_surat'); if(b) b.click()}catch(e){} own=false; // menonaktifkan mode dokumen lain
+ cur=d; var w=g('adm_warn'); if(w) w.style.display='none';
+ render(false); var p=g('rk_p'); if(p) p.open=true;
+}
+function off(){cur=null;state();root.classList.remove('rk-on','rk-kuasa')}
+
+/* ---------- cetak ---------- */
+function clean(){
+ document.body.classList.remove('admview');
+ var pgEl=g('pg'); if(pgEl&&pgOld!==null){pgEl.textContent=pgOld;pgOld=null}
+ if(host.getAttribute('data-all')){host.removeAttribute('data-all'); if(cur) render(false)}
+}
+function doPrint(all){
+ if(!cur) return;
+ if(all){clearTimeout(tmr);render(true);host.setAttribute('data-all','1')}
+ var pgEl=g('pg'); if(pgEl&&pgOld===null){pgOld=pgEl.textContent;pgEl.textContent='@page{size:215mm 330mm;margin:12mm 20mm 15mm}'}
+ document.body.classList.add('admview');
+ var once=function(){document.removeEventListener('click',once,true);setTimeout(clean,0)};
+ window.addEventListener('afterprint',function ap(){window.removeEventListener('afterprint',ap);clean()});
+ setTimeout(function(){document.addEventListener('click',once,true)},800);
+ window.print();
+}
+
+/* ---------- panel isian ---------- */
+function F(k,l,o){o=o||{};var f=o.f||'pmh kuasa';
+ var v=S[k]==null?'':S[k], inp;
+ if(o.ta) inp='<textarea data-rk="'+k+'" rows="'+(o.r||3)+'" placeholder="'+esc(o.ph||'')+'">'+esc(v)+'</textarea>';
+ else if(o.sel) inp='<select data-rk="'+k+'">'+o.sel.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>';
+ else inp='<input data-rk="'+k+'" type="'+(o.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(o.ph||'')+'"'+(o.n?' inputmode="numeric"':'')+'>';
+ return '<div class="'+(o.w||o.ta?'wide ':'')+(o.c||'')+' rk-f" data-for="'+f+'"><label>'+l+'</label>'+inp+'</div>';
+}
+function H(t,f){return '<h4 data-for="'+f+'">'+t+'</h4>'}
+function N(t,f){return '<div class="adm-hint" data-for="'+f+'">'+t+'</div>'}
+function panel(){
+ var h='<summary>🏦 Data Permohonan Pencetakan Rekening Koran &amp; Surat Kuasa</summary><div class="si-g">';
+ h+=H('Data Surat (dipakai bersama)','pmh kuasa');
+ h+=F('tgl','TANGGAL SURAT',{t:'date'})+F('tmp','TEMPAT SURAT (KOSONG = OTOMATIS DARI KABUPATEN, MIS. BEKASI)');
+ h+=F('jab','JABATAN PENANDATANGAN',{sel:[['Kepala Sekolah','Kepala Sekolah'],['Plt. Kepala Sekolah','Plt. Kepala Sekolah']]});
+ h+=F('nKl','KODE KLASIFIKASI SURAT',{ph:'900'});
+ h+=F('nUr','NO. URUT SURAT PERMOHONAN',{f:'pmh',ph:'019'})+F('nUrK','NO. URUT SURAT KUASA',{f:'kuasa',ph:'020'});
+ h+='<div class="wide adm-pv" data-for="pmh kuasa" style="margin:0">Nomor yang tercetak: <b id="rk_nom"></b> <span style="color:#8a9ab8">(kode sekolah mengikuti panel Identitas, bulan &amp; tahun mengikuti tanggal surat)</span></div>';
+ h+='<div class="wide rk-bt" data-for="pmh kuasa"><button class="btn y" onclick="rkToday()">📅 Isi Tanggal Hari Ini</button></div>';
+ h+=H('Periode Rekening Koran','pmh kuasa');
+ h+=F('tglAwal','DARI TANGGAL (KOSONG = 1 JANUARI TAHUN ANGGARAN)',{t:'date'})+F('tglAkhir','SAMPAI TANGGAL (KOSONG = SAMA DENGAN TANGGAL SURAT)',{t:'date'});
+ h+=H('Rekening &amp; Bank','pmh kuasa');
+ h+='<div class="wide rk-inf" id="rk_inf" data-for="pmh kuasa"></div>';
+ h+=F('rek','NOMOR REKENING (KOSONG = DARI CETAK SI)',{n:1})+F('an','ATAS NAMA REKENING (KOSONG = DARI CETAK SI / NAMA SEKOLAH)');
+ h+=F('bank','NAMA BANK (KOSONG = DARI CETAK SI)')+F('dana','SUMBER DANA (KOSONG = DARI CETAK SI)');
+ h+=F('alm','ALAMAT SEKOLAH — SATU BARIS = SATU BARIS CETAK (KOSONG = OTOMATIS DARI KOP BARIS 5 + KECAMATAN)',{ta:1,r:2});
+ h+=N('Kop surat, nama sekolah, tahun anggaran, kecamatan, Kepala Sekolah &amp; Bendahara mengikuti panel Kop Surat, Identitas dan “Kepala Sekolah &amp; Bendahara BOSP” di atas. Kolom yang dikosongkan memakai data yang sudah ada di menu Cetak SI.','pmh kuasa');
+ h+=H('Surat Kuasa — Penerima Kuasa','kuasa');
+ h+=N('Kepala Sekolah (Pemberi Kuasa) menguasakan pencetakan rekening koran kepada <b>Bendahara BOSP</b> atau <b>Operator Sekolah</b>. Data Bendahara diambil dari panel “Kepala Sekolah &amp; Bendahara BOSP” (alamat bendahara tampil di panel itu saat Surat Kuasa dipilih).','kuasa');
+ h+=F('penerima','PENERIMA KUASA',{f:'kuasa',sel:[['bend','Bendahara BOSP'],['op','Operator Sekolah']]})+F('meterai','MATERAI PADA PEMBERI KUASA',{f:'kuasa',sel:[['ya','Sediakan kotak meterai Rp10.000'],['tidak','Tanpa meterai']]});
+ h+=F('opN','NAMA OPERATOR SEKOLAH (KOSONG = DARI DATA SPTJM)',{f:'kuasa',c:'rk-op'}).replace('data-rk="opN"','data-rk="opN" list="adm_dl"');
+ h+=F('opNip','NIP OPERATOR (KOSONG = DARI DATA SPTJM)',{f:'kuasa',c:'rk-op',n:1})+F('opNik','NIK OPERATOR (JIKA NON-ASN)',{f:'kuasa',c:'rk-op',n:1})+F('opJab','JABATAN OPERATOR (KOSONG = OPERATOR SEKOLAH)',{f:'kuasa',c:'rk-op'});
+ h+=F('opAlm','ALAMAT OPERATOR',{f:'kuasa',c:'rk-op',w:1});
+ h+=F('kuasaIsi','ISI KUASA KHUSUS — {sek} {dana} {bank} {awal} {akhir} {thn} OTOMATIS TERISI',{f:'kuasa',ta:1,r:3});
+ h+=F('kuasaTutup','PENUTUP SURAT KUASA',{f:'kuasa',ta:1,r:3});
+ h+='<div class="wide rk-bt"><button class="btn" onclick="rkAuto()">↻ Ambil Rekening, Bank &amp; Alamat dari Data yang Ada</button><button class="btn y" onclick="rkReset()">↺ Kembalikan Teks Bawaan</button><button class="btn g" onclick="rkPrintAll()">🖨 Cetak Permohonan + Surat Kuasa</button></div>';
+ return h+'</div>';
+}
+function inf(){
+ var e=g('rk_inf'); if(!e) return;
+ var c=ctx(), bad=!c.rek;
+ e.className='wide rk-inf'+(bad?' bad':'');
+ e.innerHTML=(bad?'⚠ <b>No. rekening belum terbaca</b> dari menu Cetak SI — isi kolom Nomor Rekening di bawah (atau lengkapi di Cetak SI › Data Sekolah, Kop, Pejabat &amp; Rekening).<br>':'✔ Data terbaca otomatis dari Cetak SI.<br>')+
+  'No. Rekening: <b>'+esc(c.rek||'(kosong)')+'</b> • Atas nama: <b>'+esc(c.an)+'</b> • Bank: <b>'+esc(c.bank)+'</b> • Sumber dana: <b>'+esc(c.dana)+'</b>';
+ var ph={rek:SI('rekNo'),an:SI('rekAn')||c.SEK,bank:SI('bankDef')||'BJB ( Bank Jabar Banten )',dana:SI('dana')||'BOSP Reguler'};
+ for(var k in ph){var i=root.querySelector('#rk_p [data-rk="'+k+'"]'); if(i&&!S[k]) i.placeholder=ph[k]}
+}
+function nomUpd(){var e=g('rk_nom'); if(!e) return; var c=ctx(); e.textContent=(cur==='kuasa'?c.nomK:cur==='pmh'?c.nomP:c.nomP+'  •  '+c.nomK)}
+function setIn(k){var f=root.querySelector('#rk_p [data-rk="'+k+'"]'); if(f) f.value=S[k]==null?'':S[k]}
+
+/* ---------- inisialisasi ---------- */
+var obs=new MutationObserver(function(){
+ if(busy||!cur) return;
+ if(host.querySelector('[data-rk]')) return;
+ sched(10);
+});
+obs.observe(host,{childList:true});
+
+(function init(){
+ var ref=g('rp_b_lamp')||g('adm_b_surat'); if(!ref||!ref.parentNode) return;
+ [['pmh','🏦 Cetak Permohonan Pencetakan Rekening Koran'],['kuasa','📝 Cetak Surat Kuasa Rekening Koran']].forEach(function(d){
+  var b=document.createElement('button'); b.className='btn'; b.id=BTN[d[0]]; b.type='button'; b.textContent=d[1];
+  b.addEventListener('click',function(){go(d[0])});
+  ref.parentNode.insertBefore(b,ref.nextSibling); ref=b;
+ });
+ var bar=root.querySelector('.adm-bar'); var p=document.createElement('details');
+ p.className='bk-card sp-card adm-np'; p.id='rk_p'; p.innerHTML=panel();
+ if(bar) bar.parentNode.insertBefore(p,bar); else root.appendChild(p);
+ function upd(e,ms){var k=e.target.getAttribute&&e.target.getAttribute('data-rk'); if(!k) return; S[k]=e.target.value; save(); nomUpd(); if(k==='penerima') state(); sched(ms)}
+ p.addEventListener('input',function(e){upd(e,60)});
+ p.addEventListener('change',function(e){upd(e,10)});
+ root.addEventListener('input',function(e){if(cur&&e.target.hasAttribute&&e.target.hasAttribute('data-a')) sched(80)});
+ root.addEventListener('change',function(e){if(cur&&e.target.hasAttribute&&e.target.hasAttribute('data-a')) sched(80)});
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null; if(!b||!cur) return;
+  var oc=b.getAttribute('onclick')||'';
+  if(/admPrint\(/.test(oc)&&root.contains(b)){e.preventDefault();e.stopPropagation();doPrint(/both/.test(oc))}
+ },true);
+ document.addEventListener('click',function(e){
+  if(own) return;
+  var b=e.target.closest?e.target.closest('button'):null;
+  if(b&&/^(adm_b_(tim|bend|sptjm|surat)|rp_b_(und|ba|lamp))$/.test(b.id)&&cur) off();
+ },true);
+ nomUpd(); state();
+})();
+
+window.rkToday=function(){var d=new Date(), z=function(n){return (n<10?'0':'')+n};
+ S.tgl=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); save(); setIn('tgl'); nomUpd(); sched(10)};
+window.rkAuto=function(){['rek','an','bank','dana','alm'].forEach(function(k){S[k]='';setIn(k)}); save(); nomUpd(); sched(10);
+ var i=g('rk_inf'); if(i) inf()};
+window.rkPrintAll=function(){if(!cur) go('pmh'); doPrint(true)};
+window.rkReset=function(){
+ if(!confirm('Kembalikan teks bawaan Surat Kuasa (isi kuasa & penutup) serta kode klasifikasi? Data surat lain tidak diubah.')) return;
+ ['nKl','kuasaIsi','kuasaTutup'].forEach(function(k){S[k]=DEF[k];setIn(k)});
+ save(); nomUpd(); sched(10);
 };
 })();
 </script>
@@ -2514,7 +2826,7 @@ var D=[
 ['lain','Honorarium Kegiatan','Menghitung honor JTM, transport, tunjangan, dan koreksi soal.','Jumlah JTM, kehadiran, dan tarif','Muat lembaga dan isi Tahun Ajaran.|Klik Pengaturan Tarif lalu Simpan.|Klik Tambah Data Honor; isi nama, periode, JTM, hadir, tunjangan, koreksi.|Centang sub-baris bila guru mengajar lebih dari 1 mapel.|Gunakan Filter Periode bila perlu.|Export Excel atau Cetak/PDF.','Cek tarif sebelum mencetak.|Reset filter bila ada data yang tidak tampil.'],
 ['hon','Cek Kelayakan Honor','Daftar periksa syarat tiap penerima honor.','Bukti Dapodik, status kepegawaian, sertifikasi|Juknis tahun berjalan','Cocokkan Daftar Syarat dengan juknis; ubah, tambah, atau matikan bila perlu.|Tambahkan nama penerima bila belum ada, pilih jenis Guru atau Tendik.|Klik tanda tiap syarat: ✔ terpenuhi, ✖ tidak, · belum dicek.|Isi catatan.|Export Excel atau Cetak.','Syarat bawaan belum dicocokkan dengan teks juknis asli.|Syarat yang tidak wajib hanya menjadi catatan.|Kembalikan Bawaan menghapus syarat tambahan Anda.'],
 ['val','Validasi & Keamanan Data','Rekonsiliasi rekening koran dengan BKU, cadangan kedua, dan riwayat perubahan.','BKU sudah diimpor|Rekening koran Excel, CSV, atau PDF','Pada bagian 1, pilih berkas rekening koran.|Isi Saldo kas tunai BKU bila ada.|Periksa tabel rekonsiliasi per bulan: selisih dan status.|Telusuri mutasi yang belum ada di BKU; unduh Draf BKU bila perlu.|Export Rekonsiliasi untuk arsip.|Pada bagian 2, aktifkan Peringatan sebelum cetak.|Gunakan Kembalikan pada riwayat hanya bila yakin.','Draf BKU harus diperiksa sebelum dipakai.|Hapus data rek. koran tidak menghapus BKU.|Pulihkan dari IndexedDB menimpa data saat ini.|IndexedDB tetap di browser yang sama; simpan juga file backup.'],
-['adm','Cetak Adm. BOSP','Mencetak SK, SPTJM, surat permohonan, undangan, berita acara, dan lampiran rapat.','Logo/kop, data pejabat, nomor surat|RKAS untuk rincian SPTJM','Lengkapi Kop Surat, Identitas, serta Kepala Sekolah & Bendahara (bisa ambil dari Cetak SI, RKAS, atau Data Lembaga).|Pilih dokumen yang akan dicetak.|SK Tim: isi anggota no. 3–5.|SPTJM/Surat: pilih jenis RKAS awal atau Perubahan.|Rapat: buka panel Data Rapat; daftar hadir bisa diimpor dari Excel.|Periksa pratinjau, lalu Cetak (F4).','Kolom kosong tercetak titik-titik.|Periksa nomor, tanggal, NIP/NIK sebelum tanda tangan.'],
+['adm','Cetak Adm. BOSP','Mencetak SK, SPTJM, surat permohonan, undangan, berita acara, lampiran rapat, permohonan pencetakan rekening koran, dan surat kuasa.','Logo/kop, data pejabat, nomor surat|RKAS untuk rincian SPTJM','Lengkapi Kop Surat, Identitas, serta Kepala Sekolah & Bendahara (bisa ambil dari Cetak SI, RKAS, atau Data Lembaga).|Pilih dokumen yang akan dicetak.|SK Tim: isi anggota no. 3–5.|SPTJM/Surat: pilih jenis RKAS awal atau Perubahan.|Rapat: buka panel Data Rapat; daftar hadir bisa diimpor dari Excel.|Rekening Koran: pilih Permohonan atau Surat Kuasa, isi tanggal, nomor urut & periode (rekening, bank, sumber dana otomatis dari Cetak SI); untuk Surat Kuasa pilih penerima kuasa Bendahara atau Operator.|Periksa pratinjau, lalu Cetak (F4).','Kolom kosong tercetak titik-titik.|Periksa nomor, tanggal, NIP/NIK sebelum tanda tangan.|Periksa nomor rekening digit demi digit sebelum dicetak.'],
 ['cov','Cetak Cover RKAS','Membuat sampul RKAS.','Logo, nama sekolah, kecamatan, tahun','Pilih desain dan warna.|Isi identitas dan tagline.|Unggah logo kiri/kanan bila perlu.|Klik Cetak Cover (F4).','Pilih kertas 215 × 330 mm, margin None, aktifkan Background graphics.'],
 ['kaldik','Kaldik Otomatis','Menyusun kalender pendidikan dan hari efektif.','Kalender resmi dari Dinas Pendidikan','Pilih tahun pelajaran, jenjang, hari sekolah.|Isi tanggal awal, semester genap, dan akhir.|Isi identitas sekolah.|Tambah/ubah daftar libur dan kegiatan.|Export Excel atau Cetak (F4).','Cocokkan libur dengan kalender resmi.|Susun Ulang Otomatis dapat mengganti editan.'],
 ['hbs','Riwayat Barang Habis Pakai','Mencatat pemakaian barang dari BKU sampai habis.','BKU sudah diimpor di Persiapan SP3B','Saring bulan/status atau cari uraian.|Buka barang, konfirmasi jumlah dan satuan.|Catat pemakaian, rusak, atau hilang beserta tanggal dan keterangan.|Klik Periksa Kesalahan.|Isi data penandatangan.|Cetak rekap/kartu stok atau Export Excel.','Jumlah yang dibaca otomatis harus dicocokkan dengan nota.'],

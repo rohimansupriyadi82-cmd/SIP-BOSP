@@ -2638,7 +2638,7 @@ window.gdAll=function(b,o){var r=b.closest?b.closest('.gd-b'):null;if(!r)return;
 function gdPut(secId,key){var g=GD[key],sec=$(secId);if(!g||!sec)return;
  var ex=sec.querySelectorAll('details.pg-guide');
  if(ex.length===1&&ex[0].getAttribute('data-gd')===key)return;
- var wasOpen=false;Array.prototype.forEach.call(ex,function(e){if(e.open)wasOpen=true;if(e.parentNode)e.parentNode.removeChild(e)});
+ var wasOpen=false;Array.prototype.forEach.call(ex,function(e){if(e.open&&e.getAttribute('data-gd'))wasOpen=true;if(e.parentNode)e.parentNode.removeChild(e)});
  var d=document.createElement('details');d.className='pg-guide gd';d.setAttribute('data-gd',key);d.open=wasOpen;
  d.innerHTML='<summary>📖 Panduan: '+g.t+'</summary>'+gdBody(g);
  var vt=sec.querySelector('.vt');if(vt&&vt.parentNode)vt.parentNode.insertBefore(d,vt.nextSibling);else sec.insertBefore(d,sec.firstChild)}

@@ -1138,7 +1138,7 @@ aside{overflow-y:auto;scrollbar-width:thin}
 </style>
 <script src="js/monitor-inventaris.js?v=20261207a"></script>
 <style>.bv-box{background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 10px #0b3d9120;overflow-x:auto}.bv-box h3{margin-bottom:8px}.bv-tl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}.bv-tl label{font-size:12px;font-weight:600}@media print{#v-val{display:none!important}}</style>
-<script src="js/validasi.js?v=20261210f"></script>
+<script src="js/validasi.js?v=20261210g"></script>
 <style id="rpcss">
 /* ===== [BARU] Adm. BOSP — Undangan, Berita Acara & Lampiran Rapat (F4 215 x 330 mm) ===== */
 #v-adm:not(.rp-on) #rp_p{display:none!important}
@@ -2641,7 +2641,7 @@ function gdPut(secId,key){var g=GD[key],sec=$(secId);if(!g||!sec)return;
  var wasOpen=false;Array.prototype.forEach.call(ex,function(e){if(e.open&&e.getAttribute('data-gd'))wasOpen=true;if(e.parentNode)e.parentNode.removeChild(e)});
  var d=document.createElement('details');d.className='pg-guide gd';d.setAttribute('data-gd',key);d.open=wasOpen;
  d.innerHTML='<summary>📖 Panduan: '+g.t+'</summary>'+gdBody(g);
- var vt=sec.querySelector('.vt');if(vt&&vt.parentNode)vt.parentNode.insertBefore(d,vt.nextSibling);else sec.insertBefore(d,sec.firstChild)}
+ var ref=sec.querySelector('#bv_auto')||sec.querySelector('.vt');if(ref&&ref.parentNode)ref.parentNode.insertBefore(d,ref.nextSibling);else sec.insertBefore(d,sec.firstChild)}
 function gdAfter(v){var k=v==='mon'?'hbs':v;if(KEYMAP[k])gdPut(KEYMAP[k],k)}
 window.gdAfter=gdAfter;
 

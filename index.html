@@ -1138,7 +1138,7 @@ aside{overflow-y:auto;scrollbar-width:thin}
 </style>
 <script src="js/monitor-inventaris.js?v=20261207a"></script>
 <style>.bv-box{background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 10px #0b3d9120;overflow-x:auto}.bv-box h3{margin-bottom:8px}.bv-tl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}.bv-tl label{font-size:12px;font-weight:600}@media print{#v-val{display:none!important}}</style>
-<script src="js/validasi.js?v=20261210g"></script>
+<script src="js/validasi.js?v=20261210h"></script>
 <style id="rpcss">
 /* ===== [BARU] Adm. BOSP — Undangan, Berita Acara & Lampiran Rapat (F4 215 x 330 mm) ===== */
 #v-adm:not(.rp-on) #rp_p{display:none!important}
@@ -2601,7 +2601,7 @@ if(typeof b0==='function')window.bantuan=function(){var r=b0.apply(this,argument
 </script>
 <script>
 /* ===== [BARU] Perapian Panduan semua menu + Pusat Panduan baru =====
-   Menggantikan tampilan kotak "📖 Panduan" di setiap menu dengan format seragam (bagian bisa dibuka/ditutup) dan isi yang lebih rinci.
+   Panduan setiap menu dipisah menjadi tombol "📖 Panduan" di header menu (membuka jendela sendiri) dengan format seragam dan isi yang lebih rinci.
    Tidak mengubah fungsi menu apa pun. Panduan menu "hbs" memakai isi yang sudah ada. */
 (function(){
 'use strict';
@@ -2622,36 +2622,43 @@ var css=ids.map(function(i){return'#'+i+' details.gd'}).join(',')+'{margin:12px 
 +'details.gd-s[open]>summary{border-bottom:1px solid #e3ecfc;background:#f3f7ff;border-radius:10px 10px 0 0}'
 +'details.gd-s ol,details.gd-s ul{margin:8px 12px 10px 30px;padding:0;font-size:13px;color:#243b6b;line-height:1.65}details.gd-s li{margin-bottom:5px}'
 +'details.gd-tip{background:#fffaf0;border-color:#f5d9a6}details.gd-tip>summary{color:#92400e}details.gd-tip[open]>summary{background:#fff3d6}'
-+'@media print{details.gd{display:none!important}}'
++'.gd-btn{border:1.5px solid #1565d8;background:#fff;color:#1565d8;border-radius:999px;padding:7px 16px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #1565d822;font-family:inherit}.gd-btn:hover{background:#1565d8;color:#fff}'
++'@media print{#gd_dlg,.gd-btn{display:none!important}}'
 +'.pp-q{width:100%;box-sizing:border-box;border:1.5px solid #c9dcfb;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}'
 +'.pp-qk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.pp-qk button{text-align:left;border:1px solid #c9dcfb;background:#f3f7ff;color:#0b3d91;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer}.pp-qk button small{display:block;font-weight:500;color:#4b5f88;margin-top:2px}'
 +'#pp_dlg details.pp-fq{border:1px solid #dbe6fb;border-radius:10px;margin:5px 0;background:#fff}#pp_dlg details.pp-fq>summary{cursor:pointer;padding:8px 12px;font-weight:700;color:#0b3d91;font-size:13px}#pp_dlg details.pp-fq div{padding:2px 14px 10px;font-size:12.5px;color:#243b6b;line-height:1.6}'
 +'.pp-cat{margin:14px 0 6px;font-weight:800;color:#0b3d91;font-size:13.5px}.pp-it p b{font-size:inherit;color:inherit}';
 var st=document.createElement('style');st.id='gd-style';st.textContent=css;document.head.appendChild(st);
 
-/* ---------- penyusun kotak panduan ---------- */
-function gdBody(g){var h='<div class="gd-b"><p class="gd-i">'+g.intro+'</p><div class="gd-ctl"><button type="button" onclick="gdAll(this,1)">Buka semua</button><button type="button" onclick="gdAll(this,0)">Tutup semua</button><button type="button" onclick="ppOpen()">📚 Pusat Panduan</button></div>';
+/* ---------- panduan dipisah: tombol "📖 Panduan" di header menu -> jendela sendiri ---------- */
+function gdBody(g){var h='<div class="gd-b"><p class="gd-i">'+g.intro+'</p><div class="gd-ctl"><button type="button" onclick="gdAll(this,1)">Buka semua</button><button type="button" onclick="gdAll(this,0)">Tutup semua</button><button type="button" onclick="gdClose();ppOpen()">📚 Pusat Panduan</button></div>';
  g.s.forEach(function(sc,i){var tip=/^(Tips|Catatan|Batasan|Kesalahan)/i.test(sc[0]);
   h+='<details class="gd-s'+(tip?' gd-tip':'')+'"'+(i<2&&!tip?' open':'')+'><summary>'+sc[0]+'</summary>'+(tip?'<ul>':'<ol>')+sc[1].map(function(x){return'<li>'+x+'</li>'}).join('')+(tip?'</ul>':'</ol>')+'</details>'});
  return h+'</div>'}
 window.gdAll=function(b,o){var r=b.closest?b.closest('.gd-b'):null;if(!r)return;Array.prototype.forEach.call(r.querySelectorAll('details.gd-s'),function(d){d.open=!!o})};
-function gdPut(secId,key){var g=GD[key],sec=$(secId);if(!g||!sec)return;
- var ex=sec.querySelectorAll('details.pg-guide');
- if(ex.length===1&&ex[0].getAttribute('data-gd')===key)return;
- var wasOpen=false;Array.prototype.forEach.call(ex,function(e){if(e.open&&e.getAttribute('data-gd'))wasOpen=true;if(e.parentNode)e.parentNode.removeChild(e)});
- var d=document.createElement('details');d.className='pg-guide gd';d.setAttribute('data-gd',key);d.open=wasOpen;
- d.innerHTML='<summary>📖 Panduan: '+g.t+'</summary>'+gdBody(g);
- var ref=sec.querySelector('#bv_auto')||sec.querySelector('.vt');if(ref&&ref.parentNode)ref.parentNode.insertBefore(d,ref.nextSibling);else sec.insertBefore(d,sec.firstChild)}
-function gdAfter(v){var k=v==='mon'?'hbs':v;if(KEYMAP[k])gdPut(KEYMAP[k],k)}
+window.gdShow=function(key){var g=GD[key];if(!g)return;var d=$('gd_dlg');
+ if(!d){d=document.createElement('div');d.className='dlg';d.id='gd_dlg';d.onclick=function(e){if(e.target===d)gdClose()};d.innerHTML='<div class="dbox" id="gd_box"></div>';document.body.appendChild(d);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')gdClose()})}
+ $('gd_box').innerHTML='<h3 style="margin:0 0 6px;color:#0b3d91">📖 Panduan: '+g.t+'</h3>'+gdBody(g)+'<div style="text-align:right;margin-top:10px"><button class="btn" onclick="gdClose()">Tutup</button></div>';
+ d.style.display='flex';$('gd_box').scrollTop=0};
+window.gdClose=function(){var d=$('gd_dlg');if(d)d.style.display='none'};
+/* tombol di header menu; kotak panduan lama (inline) dihapus agar halaman langsung menampilkan isi menu */
+function gdBtn(secId,key){var sec=$(secId);if(!sec||!GD[key])return;
+ Array.prototype.forEach.call(sec.querySelectorAll('details.pg-guide'),function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+ var vt=sec.querySelector('.vt');if(!vt)return;var b=vt.querySelector('.gd-btn');
+ if(!b){b=document.createElement('button');b.type='button';b.className='gd-btn';b.textContent='📖 Panduan';b.onclick=function(){gdShow(b.getAttribute('data-gd'))};
+  var fl=false;try{fl=/flex/.test(getComputedStyle(vt).display)}catch(e){}
+  b.style.cssText=fl?'margin-left:auto;align-self:center':'float:right';vt.appendChild(b)}
+ b.setAttribute('data-gd',key)}
+function gdAfter(v){var k=v==='mon'?'hbs':v;if(KEYMAP[k])gdBtn(KEYMAP[k],k)}
 window.gdAfter=gdAfter;
-
-/* pasang awal + ikuti navigasi (guru bawaan menu lama yang dimuat ulang akan diganti lagi) */
 var pe=window.pgEnsure;
-window.pgEnsure=function(secId,key){if(GD[key]&&KEYMAP[key]===secId){gdPut(secId,key);return}return pe?pe.apply(this,arguments):undefined};
-['bku','rkas','sp3b','si','hon','adm','cov','kaldik','kalk','hbs','rvr','inv','val'].forEach(function(k){gdPut(KEYMAP[k],k)});
+window.pgEnsure=function(secId,key){if(GD[key]&&KEYMAP[key]===secId){gdBtn(secId,key);return}return pe?pe.apply(this,arguments):undefined};
+var FIX=['bku','rkas','sp3b','si','hon','adm','cov','kaldik','kalk','hbs','rvr','inv','val'];
+function gdAll0(){FIX.forEach(function(k){try{gdBtn(KEYMAP[k],k)}catch(e){}})}
+gdAll0();[300,1200].forEach(function(t){setTimeout(gdAll0,t)});
 var g0=window.go;
 window.go=function(v){var r=g0?g0.apply(this,arguments):undefined;[0,200,700].forEach(function(t){setTimeout(function(){try{gdAfter(v)}catch(e){}},t)});return r};
-[400,1500].forEach(function(t){setTimeout(function(){['bku','rkas','sp3b','si','hon','adm','cov','kaldik','kalk','hbs','rvr','inv','val'].forEach(function(k){try{gdPut(KEYMAP[k],k)}catch(e){}})},t)});
 
 /* ---------- Pusat Panduan ---------- */
 var TTL={bku:['📊','Cek Pengerjaan BKU'],rkas:['📑','Import RKAS Triwulan'],sp3b:['🧮','Persiapan SP3B'],si:['🏦','Cetak SI'],spj:['📄','SPJ Tanda Terima Honor'],absen:['📋','Absen Kehadiran Honor'],kw:['🧾','Kwitansi Pembayaran Honor'],lain:['💼','Honorarium Kegiatan'],hon:['✅','Cek Kelayakan Honor'],adm:['🗂️','Cetak Adm. BOSP'],cov:['📘','Cetak Cover RKAS'],kaldik:['🗓️','Kaldik Otomatis'],hbs:['📦','Riwayat Barang Habis Pakai'],rvr:['📈','RKAS vs Realisasi'],inv:['🗃️','Buku Inventaris'],kalk:['🧮','Kalkulator Canggih'],val:['🛡️','Validasi &amp; Keamanan Data']};
@@ -2689,9 +2696,7 @@ window.ppFilter=function(q){q=String(q||'').toLowerCase().trim();var b=$('pp_bod
 window.ppOpen=function(){var d=$('pp_dlg');if(!d){d=document.createElement('div');d.className='dlg';d.id='pp_dlg';d.onclick=function(e){if(e.target===d)ppClose()};d.innerHTML='<div class="dbox" id="pp_box"></div>';document.body.appendChild(d)}
  $('pp_box').innerHTML=ppHtml();d.style.display='flex';$('pp_box').scrollTop=0};
 window.ppClose=function(){var d=$('pp_dlg');if(d)d.style.display='none'};
-window.ppGo=function(k,guide){ppClose();go(k);if(!guide)return;
- setTimeout(function(){try{gdAfter(k)}catch(e){}var id=KEYMAP[k==='mon'?'hbs':k]||('v-'+k),d=document.querySelector('#'+id+' details.gd');
-  if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}},400)};
+window.ppGo=function(k,guide){ppClose();go(k);if(!guide)return;setTimeout(function(){try{gdAfter(k)}catch(e){}gdShow(k)},250)};
 })();
 
 </script>

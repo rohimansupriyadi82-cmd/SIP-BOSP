@@ -426,7 +426,7 @@ function bkuSource(){if(CK.bku&&CK.bku.rows.length)return{rows:CK.bku.rows,chk:C
 function kindOf(pages){var c=cp(pages.map(function(p){return p.map(function(i){return i.s}).join(' ')}).join(' '));
  if(c.indexOf('BUKUKASUMUM')>-1)return'bku';if(c.indexOf('MUTASIREKENING')>-1||(c.indexOf('MUTASIDEBET')>-1&&c.indexOf('SALDOAKHIR')>-1))return'bank';
  if(c.indexOf('SUMBERDANA')>-1&&c.indexOf('NPSN')>-1)return'bku';return''}
-window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||[]);if(!fs.length)return;var bad=[],gb=0,gk=0,el=$('ck_busy');
+window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||[]);if(!fs.length)return;window.__ckbusy=1;var bad=[],gb=0,gk=0,el=$('ck_busy');
  for(var i=0;i<fs.length;i++){var f=fs[i];if(el)el.textContent='Membaca '+(i+1)+'/'+fs.length+': '+f.name+' …';
   try{var buf=await f.arrayBuffer();
    if(/\.pdf$/i.test(f.name)){var pg=await pdfPages(buf);
@@ -437,7 +437,7 @@ window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||
     else throw new Error('bukan BKU tahunan atau rekening koran')}
    else{var r2=fromSheet(XLSX.read(buf,{type:'array'}));BK={rows:r2.rows,file:f.name,meta:r2.meta||{},chk:r2.chk,warn:r2.warn||[]};bkSave();gk=1}}
   catch(e){bad.push(f.name+' — '+(e.message||e))}}
- inp.value='';render();render_auto();
+ inp.value='';window.__ckbusy=0;render();render_auto();
  if(gb||gk)ckAutoFill();
  var ban=$('ck_bad');if(ban)ban.innerHTML=bad.length?'<div class="rk-wn">⚠ File tidak bisa dibaca:<br>'+bad.map(E).join('<br>')+'</div>':'';
  toast_(fs.length-bad.length+' file terbaca'+(bad.length?', '+bad.length+' gagal':''))};
@@ -541,7 +541,7 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
    return'<tr><td>'+BLN[z.m-1]+'</td><td class="n">'+N(z.bku)+'</td><td class="n">'+N(z.bank)+'</td><td class="n"><b>'+N(z.sel)+'</b></td><td><span class="xp" style="background:'+col+'">'+lb+'</span></td><td><button class="btn" onclick="ckToForm('+z.m+')">Isi form ⬇</button></td></tr>'}).join('')+'</table></div>';
  h+='<div class="bv-tl" style="margin-top:12px"><button class="btn g" onclick="ckToForm()">📝 Isi ke Pendampingan BKU ⬇</button><button class="btn" onclick="bvRekon(1)">📗 Export Excel hasil cek</button><button class="btn y" onclick="bvAutoAll()">💾 Simpan semua bulan ke monitoring</button></div><div class="x-nt">Tombol hijau mengisi NPSN, nama lembaga, SiLPA, saldo awal &amp; akhir rekening, dan saldo BKU ke formulir <b>Pendampingan BKU</b> (bulan terakhir yang ada di BKU), menampilkan <b>Hasil Verifikasi Selisih</b>, lalu langsung turun ke formulir. Periksa, lalu tekan <b>SIMPAN DATA MONITORING</b>. NPSN tetap tersamar; tekan 👁 untuk melihatnya. Pencocokan transaksi bersifat dugaan; verifikasi akhir tetap oleh admin BOSP. Rumus SiLPA yang ada tidak diubah.</div></div></div>';
  el.innerHTML=h}
-function mountAuto(){var sec=$('v-bku');if(!sec)return;var el=$('bv_auto');if(!el){el=document.createElement('div');el.id='bv_auto';el.style.cssText='padding:0 0 4px';var vt=sec.querySelector('.vt'),w=sec.querySelector('.bk-wrap');if(vt&&vt.parentNode)vt.parentNode.insertBefore(el,vt.nextSibling);else if(w)w.parentNode.insertBefore(el,w);else return}render_auto();mountDiag()}
+function mountAuto(){var sec=$('v-bku');if(!sec)return;var el=$('bv_auto');if(!el){el=document.createElement('div');el.id='bv_auto';el.style.cssText='padding:0 0 4px';var vt=sec.querySelector('.vt'),w=sec.querySelector('.bk-wrap');if(vt&&vt.parentNode)vt.parentNode.insertBefore(el,vt.nextSibling);else if(w)w.parentNode.insertBefore(el,w);else return}if(window.__ckbusy&&el.innerHTML){mountDiag();return}render_auto();mountDiag()}
 
 function rkHtml(){var B0=raw(),rg=B0.length?B0.map(function(x){return x.iso}).sort():[],h='',tn=V.tunai||0;
  var st='<style>.rk-s{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.rk-c{flex:1 1 140px;border:1px solid #d6e0f5;border-radius:10px;padding:8px 10px;background:#f7faff}.rk-c b{display:block;font-size:14px;color:#0b3d91}.rk-c small{color:#5a6f99;font-size:11px}.rk-ok,.rk-bd{border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12.5px;line-height:1.5}.rk-ok{background:#e8f7ee;color:#15803d;border:1px solid #b7e4c7}.rk-bd{background:#fdeaea;color:#b91c1c;border:1px solid #f5b5b5}.rk-wn{background:#fff7e6;color:#92400e;border:1px solid #f5d9a6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12px;line-height:1.5}</style>';
@@ -593,5 +593,9 @@ window.go=function(v){var s=$('v-val');
   ALL.forEach(function(i){var e=$(i);if(e)e.classList.add('hide')});
   document.querySelectorAll('.nav[data-v]').forEach(function(n){n.classList.toggle('on',n.dataset.v==='val')});
   s.classList.remove('hide','fade');void s.offsetWidth;s.classList.add('fade');render();window.scrollTo(0,0);if(typeof uiSave==='function')uiSave();return}
- if(s)s.classList.add('hide');var rv=prev.apply(this,arguments);if(v==='bku')setTimeout(function(){try{mountAuto()}catch(e){}},80);return rv};
+ if(s)s.classList.add('hide');var rv=prev.apply(this,arguments);if(v==='bku'){try{mountAuto()}catch(e){}setTimeout(function(){try{mountAuto()}catch(e){}},80)}return rv};
+/* kartu Cek Otomatis dipasang sejak halaman dimuat, sehingga langsung ada walau menu dipulihkan dari sesi terakhir tanpa klik */
+[0,300,1200].forEach(function(t){setTimeout(function(){try{mountAuto()}catch(e){}},t)});
+try{var sB=$('v-bku');if(sB&&window.MutationObserver)new MutationObserver(function(){if(!$('bv_auto')){try{mountAuto()}catch(e){}}}).observe(sB,{childList:true})}catch(e){}
+
 })();

@@ -308,8 +308,7 @@ function fillBku(X,m){var r=X.M.months.filter(function(z){return z.m===m})[0];if
  s('bk_silpa',X.M.awalB);s('bk_awal',BK.chk.awal||0);s('bk_akhir',r.bank);s('bk_bku',r.bku);bkuHit();return true}
 window.bvToBku=function(m){var X=MR(1);if(!X||!X.M)return;
  if(!X.M.months.some(function(z){return z.m===m}))return;
- window.go('bku');setTimeout(function(){try{fillBku(X,m);
-  toast_('Saldo '+BLN[m-1]+' diisi dari rekening koran — lengkapi NPSN bila perlu, lalu Simpan')}catch(e){toast_('Gagal mengisi form Cek Pengerjaan BKU')}},120)};
+ window.go('bku');setTimeout(function(){ckToForm(m)},150)};
 /* isi & simpan semua bulan: sama seperti menekan Simpan satu per satu */
 window.bvAutoAll=function(){var X=MR(1);if(!X||!X.M)return toast_('Impor BKU dan rekening koran dulu');
  if(!$('bk_npsn')||!String($('bk_npsn').value||'').trim()){return toast_('Isi NPSN di formulir Pendampingan BKU dulu')}
@@ -440,11 +439,23 @@ window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||
  if(gb||gk)ckAutoFill();
  var ban=$('ck_bad');if(ban)ban.innerHTML=bad.length?'<div class="rk-wn">⚠ File tidak bisa dibaca:<br>'+bad.map(E).join('<br>')+'</div>':'';
  toast_(fs.length-bad.length+' file terbaca'+(bad.length?', '+bad.length+' gagal':''))};
+window.ckDrop=function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files;if(f&&f.length)ckFiles({files:f,value:''})};
 window.ckDelBku=function(){if(!confirm('Hapus file BKU yang diunggah di sini? (BKU di Persiapan SP3B tidak terpengaruh)'))return;CK.bku=null;ckSave();render_auto()};
-function ckAutoFill(){try{var S=bkuSource();if(!S||!BK.rows.length)return;var X=MR(1);if(!X||!X.M)return;var ev=evalSchool({rows:S.rows,chk:S.chk},{rows:BK.rows,chk:BK.chk});if(!ev.cut)return;
- var m=S.meta||{};if($('bk_npsn')&&!$('bk_npsn').value&&m.npsn){$('bk_npsn').value=m.npsn;try{bkuCari()}catch(e){}}
- if($('bk_nama')&&!$('bk_nama').value&&m.nama)$('bk_nama').value=m.nama;
- fillBku(X,ev.cut)}catch(e){}}
+/* NPSN & nama lembaga di formulir Pendampingan BKU diisi dari data BKU (NPSN tetap tersamar di layar; tombol 👁 milik aplikasi tidak dilewati) */
+function ckIdentity(m){m=m||{};var np=$('bk_npsn'),nm=$('bk_nama');if(!np)return;
+ if(m.npsn&&np.value!==m.npsn){if(nm)nm.value='';np.value=m.npsn;try{bkuCari()}catch(e){}}
+ if(nm&&!nm.value&&m.nama)nm.value=m.nama}
+function ckPick(){var S=bkuSource();if(!S||!BK.rows.length)return null;var X=MR(1);if(!X||!X.M)return null;
+ var ev=evalSchool({rows:S.rows,chk:S.chk},{rows:BK.rows,chk:BK.chk});return{S:S,X:X,ev:ev}}
+function ckAutoFill(){try{var k=ckPick();if(!k||!k.ev.cut)return;ckIdentity(k.S.meta);fillBku(k.X,k.ev.cut)}catch(e){}}
+/* tombol "Isi ke Pendampingan BKU" / "Isi form": isi semua kolom, hitung hasil verifikasi, lalu turun ke formulir */
+window.ckToForm=function(m){var k=ckPick();if(!k)return toast_('Impor BKU dan rekening koran dulu');
+ m=m||k.ev.cut;if(!m||!k.X.M.months.some(function(z){return z.m===m}))return toast_('Bulan tidak tersedia pada data yang diimpor');
+ try{ckIdentity(k.S.meta);if(!fillBku(k.X,m))throw 0}catch(e){return toast_('Gagal mengisi formulir Pendampingan BKU')}
+ var f=document.querySelector('#v-bku .bk-form');
+ if(f){try{f.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){f.scrollIntoView()}
+  try{var o=f.style.boxShadow;f.style.transition='box-shadow .4s';f.style.boxShadow='0 0 0 4px #f59e0b';setTimeout(function(){f.style.boxShadow=o||''},2200)}catch(e){}}
+ toast_('Formulir Pendampingan BKU terisi ('+BLN[m-1]+') — periksa hasil verifikasi, lalu tekan SIMPAN DATA MONITORING')};
 
 /* --- panel di menu Cek Pengerjaan BKU --- */
 function kind(u){u=String(u||'').toLowerCase();
@@ -456,8 +467,13 @@ function kind(u){u=String(u||'').toLowerCase();
 var VC={'BALANCE':['#e8f7ee','#15803d','✔'],'ADA SELISIH':['#fff7e0','#b45309','▲'],'PERLU PERBAIKAN':['#fdecec','#b91c1c','✖']};
 function render_auto(){var el=$('bv_auto');if(!el)return;
  var S=bkuSource(),hasB=BK.rows.length>0,h='<div class="bk-card" style="margin:0 0 14px"><div class="bk-h">⚙️ Cek Otomatis BKU vs Rekening Koran</div><div class="bk-b">';
- h+='<div class="x-nt">Unggah <b>file BKU tahunan (PDF)</b> dan <b>rekening koran BJB (PDF / Excel)</b> lembaga Anda — boleh sekaligus, urutan bebas. Aplikasi membaca, <b>memverifikasi keakuratan bacaannya</b>, lalu menampilkan apakah BKU sudah balance dengan rekening, penyebab selisih, dan langkah perbaikannya.</div>'
- +'<div class="bv-tl"><input type="file" multiple accept=".pdf,.xlsx,.xls,.csv" onchange="ckFiles(this)"><span id="ck_busy" style="font-size:12px;color:#0b3d91"></span></div><div id="ck_bad"></div>';
+
+ var zs='display:block;border:2px dashed #9db8f0;background:#f4f8ff;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:12.5px;line-height:1.5';
+ h+='<div class="x-nt">Impor <b>BKU tahunan</b> dan <b>rekening koran BJB</b> lembaga Anda di satu tempat ini (klik kotak, atau seret file ke dalamnya). Jenis file dikenali otomatis; aplikasi <b>memverifikasi keakuratan bacaannya</b>, lalu menampilkan apakah BKU sudah balance, penyebab selisih, dan langkah perbaikannya.</div>'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:8px 0">'
+ +'<label style="'+zs+'" ondragover="event.preventDefault()" ondrop="ckDrop(event)"><div style="font-size:22px">📘</div><b>Impor BKU (PDF)</b><br><small>BKU tahunan dari aplikasi BOSP</small><input type="file" accept=".pdf" multiple style="display:none" onchange="ckFiles(this)"></label>'
+ +'<label style="'+zs+'" ondragover="event.preventDefault()" ondrop="ckDrop(event)"><div style="font-size:22px">🏦</div><b>Impor Rekening Koran (PDF / Excel)</b><br><small>Mutasi rekening BJB</small><input type="file" accept=".pdf,.xlsx,.xls,.csv" multiple style="display:none" onchange="ckFiles(this)"></label></div>'
+ +'<div><span id="ck_busy" style="font-size:12px;color:#0b3d91"></span></div><div id="ck_bad"></div>';
  h+='<div class="rk-s" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><div class="rk-c"><small>BKU</small><b style="font-size:12.5px">'+(S?E(S.label)+' — '+S.rows.length+' baris':'belum ada')+'</b>'+(S&&S.own?'<button class="btn" style="margin-top:4px" onclick="ckDelBku()">Hapus</button>':'')+'</div><div class="rk-c"><small>Rekening koran</small><b style="font-size:12.5px">'+(hasB?E(BK.file)+' — '+BK.rows.length+' mutasi':'belum ada')+'</b>'+(hasB?'<button class="btn" style="margin-top:4px" onclick="bvClr()">Hapus</button>':'')+'</div></div>';
  if(!S||!hasB){h+='<div class="x-nt">'+(!S&&!hasB?'Belum ada file. Pilih file BKU dan rekening koran di atas.':!S?'Tinggal BKU: pilih file BKU tahunan (PDF) di atas, atau impor di menu <b>Persiapan SP3B</b>.':'Tinggal rekening koran: pilih file rekening koran BJB (PDF / Excel) di atas.')+'</div></div></div>';el.innerHTML=h;return}
  var bkuObj={rows:S.rows,chk:S.chk},bankObj={rows:BK.rows,chk:BK.chk},ev=evalSchool(bkuObj,bankObj),X=MR(1),M=X&&X.M,vc=VC[ev.status]||['#eef2fb','#0b3d91','●'];
@@ -484,8 +500,8 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
  /* tabel per bulan */
  if(M&&ev.months.length)h+='<h3 style="margin:12px 0 4px">Per bulan</h3><div style="overflow:auto"><table class="xt"><tr><th>Bulan</th><th>Saldo BKU</th><th>Saldo Rekening</th><th>Selisih</th><th>Status</th><th></th></tr>'
   +ev.months.map(function(z){var col=z.st==='ok'?CL.g:z.st==='jelas'?CL.y:CL.r,lb=z.st==='ok'?'SINKRON':z.st==='jelas'?'TERJELASKAN':'PERIKSA';
-   return'<tr><td>'+BLN[z.m-1]+'</td><td class="n">'+N(z.bku)+'</td><td class="n">'+N(z.bank)+'</td><td class="n"><b>'+N(z.sel)+'</b></td><td><span class="xp" style="background:'+col+'">'+lb+'</span></td><td><button class="btn" onclick="bvToBku('+z.m+')">Isi form</button></td></tr>'}).join('')+'</table></div>';
- h+='<div class="bv-tl" style="margin-top:12px"><button class="btn g" onclick="bvAutoAll()">⚡ Isi &amp; simpan semua bulan ke monitoring</button><button class="btn" onclick="bvRekon(1)">📗 Export Excel hasil cek</button></div><div class="x-nt">Formulir di bawah sudah terisi otomatis untuk bulan terakhir; periksa lalu tekan Simpan. Pencocokan transaksi bersifat dugaan (tanggal di bank bisa bergeser); verifikasi akhir tetap oleh admin BOSP. Rumus SiLPA yang ada tidak diubah.</div></div></div>';
+   return'<tr><td>'+BLN[z.m-1]+'</td><td class="n">'+N(z.bku)+'</td><td class="n">'+N(z.bank)+'</td><td class="n"><b>'+N(z.sel)+'</b></td><td><span class="xp" style="background:'+col+'">'+lb+'</span></td><td><button class="btn" onclick="ckToForm('+z.m+')">Isi form ⬇</button></td></tr>'}).join('')+'</table></div>';
+ h+='<div class="bv-tl" style="margin-top:12px"><button class="btn g" onclick="ckToForm()">📝 Isi ke Pendampingan BKU ⬇</button><button class="btn" onclick="bvRekon(1)">📗 Export Excel hasil cek</button><button class="btn y" onclick="bvAutoAll()">💾 Simpan semua bulan ke monitoring</button></div><div class="x-nt">Tombol hijau mengisi NPSN, nama lembaga, SiLPA, saldo awal &amp; akhir rekening, dan saldo BKU ke formulir <b>Pendampingan BKU</b> (bulan terakhir yang ada di BKU), menampilkan <b>Hasil Verifikasi Selisih</b>, lalu langsung turun ke formulir. Periksa, lalu tekan <b>SIMPAN DATA MONITORING</b>. NPSN tetap tersamar; tekan 👁 untuk melihatnya. Pencocokan transaksi bersifat dugaan; verifikasi akhir tetap oleh admin BOSP. Rumus SiLPA yang ada tidak diubah.</div></div></div>';
  el.innerHTML=h}
 function mountAuto(){var w=document.querySelector('#v-bku .bk-wrap');if(!w)return;var el=$('bv_auto');if(!el){el=document.createElement('div');el.id='bv_auto';el.style.cssText='padding:0 0 4px';w.parentNode.insertBefore(el,w)}render_auto()}
 

@@ -381,6 +381,12 @@ function mscore(nama,text){var t=ntok(nama);if(!t.length)return 0;var c=cp(text)
 function rp(n){return(n<0?'−':'')+'Rp '+N(Math.abs(n))}
 var ROUT={'biaya administrasi bank':1,'jasa giro / bunga':1,'pajak bunga':1};
 var SARAN={'biaya administrasi bank':'Catat biaya administrasi bank di BKU (sebagai pengeluaran) pada tanggal sesuai rekening koran.','jasa giro / bunga':'Catat bunga / jasa giro bank di BKU sebagai penerimaan.','pajak bunga':'Catat pajak bunga di BKU sebagai pengeluaran.','penerimaan dana BOSP':'Penerimaan dana belum ada di BKU — catat penerimaan dana pada tanggal sesuai rekening koran.','transaksi lain':'Cari bukti transaksi ini lalu catat di BKU; bila tidak dikenal, konfirmasi ke bank.','belum muncul di bank':'Periksa: mungkin belum cair, dibayar tunai, atau tanggal / nominalnya berbeda dengan rekening koran.'};
+/* kelompokkan transaksi yang belum cocok (bank belum di BKU / BKU belum di bank) sampai tanggal endI */
+function grpUpTo(R,B,endI){var grp={},ord=[];
+ function G(j,dir){var k=j+'|'+dir;if(!grp[k]){grp[k]={j:j,dir:dir,n:0,v:0,items:[],saran:SARAN[j]||''};ord.push(k)}return grp[k]}
+ R.rs.forEach(function(r){if(r.ok||r.b.iso>endI)return;var a=r.b.kr-r.b.db,g=G(kind(r.b.u),a<0?'keluar':'masuk');g.n++;g.v+=a;if(g.items.length<40)g.items.push({t:r.b.iso,u:sh(r.b.u),v:a})});
+ R.nb.forEach(function(i){var x=B[i];if(x.iso>endI)return;var a=bnet(x),g=G('belum muncul di bank',a<0?'keluar':'masuk');g.n++;g.v+=a;if(g.items.length<40)g.items.push({t:x.iso,u:sh(x.ur),v:a})});
+ return ord.map(function(k){return grp[k]}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)})}
 function evalSchool(bku,bank){var o={status:'',notes:[],months:[],groups:[],sBku:null,sBank:null,sel:null,cut:0,selAwal:0,awalB:0};
  var B=bku.rows.map(function(r){return{iso:r.iso,ur:r.ur,pm:r.pm,pl:r.pl,sd:r.sd,kr:r.kr,nb:r.nb}});
  var lastB=B.filter(function(x){return!isSaldoRow(x)&&(+x.pm||+x.pl)}).reduce(function(m,x){return x.iso>m?x.iso:m},'');
@@ -398,11 +404,7 @@ function evalSchool(bku,bank){var o={status:'',notes:[],months:[],groups:[],sBku
  o.months=M.months.filter(function(q){return q.m<=cutM});
  if(bku.chk.tunai)o.notes.push('Ada saldo kas tunai penutup '+rp(bku.chk.tunai)+': saldo bulan sebelum bulan terakhir hanya perkiraan');
  if(Math.abs(M.selAwal)>=1)o.notes.push('Saldo awal rekening '+rp(bank.chk.awal||0)+' berbeda dengan saldo awal BKU '+rp(M.awalB)+' (selisih '+rp(M.selAwal)+')');
- var endI=by+'-'+p2(cutM)+'-31',grp={},ord=[];
- function G(j,dir){var k=j+'|'+dir;if(!grp[k]){grp[k]={j:j,dir:dir,n:0,v:0,items:[],saran:SARAN[j]||''};ord.push(k)}return grp[k]}
- R.rs.forEach(function(r){if(r.ok||r.b.iso>endI)return;var a=r.b.kr-r.b.db,g=G(kind(r.b.u),a<0?'keluar':'masuk');g.n++;g.v+=a;if(g.items.length<40)g.items.push({t:r.b.iso,u:sh(r.b.u),v:a})});
- R.nb.forEach(function(i){var x=B[i];if(x.iso>endI)return;var a=bnet(x),g=G('belum muncul di bank',a<0?'keluar':'masuk');g.n++;g.v+=a;if(g.items.length<40)g.items.push({t:x.iso,u:sh(x.ur),v:a})});
- o.groups=ord.map(function(k){return grp[k]}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
+ o.groups=grpUpTo(R,B,by+'-'+p2(cutM)+'-31');
  var asing=o.groups.filter(function(g){return!ROUT[g.j]}).length;
  o.expl={awal:M.selAwal,bank:o.groups.filter(function(g){return g.j!=='belum muncul di bank'}).reduce(function(t,g){return t+g.v},0),bku:o.groups.filter(function(g){return g.j==='belum muncul di bank'}).reduce(function(t,g){return t+g.v},0)};
  if(o.status==='PERLU PERBAIKAN')return o;
@@ -457,6 +459,39 @@ window.ckToForm=function(m){var k=ckPick();if(!k)return toast_('Impor BKU dan re
   try{var o=f.style.boxShadow;f.style.transition='box-shadow .4s';f.style.boxShadow='0 0 0 4px #f59e0b';setTimeout(function(){f.style.boxShadow=o||''},2200)}catch(e){}}
  toast_('Formulir Pendampingan BKU terisi ('+BLN[m-1]+') — periksa hasil verifikasi, lalu tekan SIMPAN DATA MONITORING')};
 
+
+/* ---------- keterangan penyebab & solusi selisih (formulir Pendampingan BKU + panel Cek Otomatis) ---------- */
+function diagBuild(o){var d1=o.awal-o.silpa,d2=o.akhir-o.bku,dt=d2-d1,A=Math.abs(d1)>=1,T=Math.abs(dt)>=1;
+ if(!A&&!T&&Math.abs(d2)<1)return'';
+ var c=[],s=[],gs=(o.groups||[]).filter(function(g){return g.n});
+ if(A)c.push('<b>Saldo awal berbeda.</b> Saldo awal rekening koran '+rp(o.awal)+', sedangkan SiLPA / saldo awal di BKU '+rp(o.silpa)+' (selisih '+rp(d1)+'). '+(d1>0?'Artinya ada dana di rekening yang belum tercatat sebagai saldo awal BKU — umumnya <b>SiLPA tahun lalu yang belum dimasukkan</b> (atau belum penuh), atau sisa bunga / dana lain.':'Artinya saldo awal di BKU lebih besar daripada rekening — angka SiLPA mungkin keliru, atau ada dana tahun lalu yang sudah keluar dari rekening tetapi belum dicatat.'));
+ if(A&&!T)c.push('Semua transaksi sepanjang tahun sudah sama antara BKU dan rekening koran; selisih <b>seluruhnya berasal dari saldo awal</b>.');
+ if(T)c.push('<b>Transaksi tahun berjalan tidak sama</b> (selisih '+rp(dt)+'). '+(dt<0?'Rekening berkurang lebih banyak daripada BKU: biasanya <b>biaya administrasi, pajak bunga, atau potongan bank</b> yang belum dicatat di BKU, atau penerimaan di BKU yang belum masuk ke bank.':'Rekening bertambah lebih banyak (atau berkurang lebih sedikit) daripada BKU: biasanya <b>bunga / penerimaan di bank yang belum dicatat</b> di BKU, atau pengeluaran di BKU yang belum benar-benar keluar dari bank (belum cair / dibayar tunai).'));
+ if(gs.length)c.push('<b>Terdeteksi dari file yang diimpor:</b><ul style="margin:3px 0 0 16px;padding:0">'+gs.slice(0,5).map(function(g){var ds=g.items.slice(0,4).map(function(x){return tgl(x.t).slice(0,5)}).join(', ');return'<li>'+E(g.j)+' ('+g.dir+') ×'+g.n+' = <b>'+rp(g.v)+'</b>'+(ds?' — tgl '+ds+(g.n>4?', …':''):'')+'</li>'}).join('')+'</ul>');
+ if(A){s.push('Bandingkan <b>saldo akhir 31 Desember tahun lalu</b> pada rekening koran dan BKU tahun lalu dengan saldo awal tahun ini.');
+  s.push(d1>0?'Bila dana itu sah (SiLPA / sisa dana tahun lalu): di aplikasi penyusun BKU, isi <b>saldo awal bank (Desember tahun lalu)</b> sebesar <b>'+rp(o.awal)+'</b>.':'Periksa kembali angka SiLPA di BKU; sesuaikan dengan saldo rekening <b>'+rp(o.awal)+'</b> bila memang sah.');
+  s.push('Bila dana itu <b>bukan SiLPA BOSP</b> (mis. dana lain atau bunga), catat sesuai ketentuan dan konsultasikan dengan pengawas / admin BOSP Dinas.')}
+ if(T){s.push(gs.length?'Catat transaksi yang terdaftar di atas pada BKU (tanggal sesuai rekening koran). Rinciannya ada di <b>Yang perlu diperbaiki di BKU</b> pada panel Cek Otomatis.':'Cocokkan mutasi rekening koran dengan BKU bulan demi bulan. Impor BKU dan rekening koran di panel <b>Cek Otomatis</b> agar transaksi penyebabnya terdaftar otomatis.');
+  s.push(dt<0?'Catat biaya administrasi, pajak bunga, atau potongan bank yang belum ada di BKU; pastikan penerimaan di BKU benar-benar sudah masuk ke bank.':'Catat bunga / penerimaan bank yang belum ada di BKU; pastikan pengeluaran di BKU sudah benar-benar dibayarkan lewat bank pada periode ini.')}
+ s.push('Setelah BKU diperbaiki: <b>cetak ulang PDF</b>, impor lagi di panel Cek Otomatis, klik <b>Isi ke Pendampingan BKU</b>, lalu simpan.');
+ s.push('<b>Jangan</b> mengubah angka di formulir agar selisih tampak nol — selisih hilang hanya bila BKU-nya yang diperbaiki.');
+ return'<div style="border:1px solid #f5c542;background:#fffaf0;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12px;line-height:1.55;color:#243b6b;text-align:left"><div style="font-weight:800;color:#b45309;margin-bottom:4px">🔎 Keterangan &amp; solusi — selisih rekening − BKU = '+rp(d2)+'</div><b>Kemungkinan penyebab</b><ul style="margin:3px 0 8px 18px;padding:0">'+c.map(function(x){return'<li style="margin-bottom:3px">'+x+'</li>'}).join('')+'</ul><b>Solusi — yang perlu dilakukan</b><ol style="margin:3px 0 0 18px;padding:0">'+s.map(function(x){return'<li style="margin-bottom:3px">'+x+'</li>'}).join('')+'</ol></div>'}
+function pv(id){var e=$(id);return e?(parseInt(String(e.value||'').replace(/[^\d-]/g,''),10)||0):0}
+function formDiag(){var el=$('bv_expl');if(!el)return;var st=$('bk_stt'),tx=st?st.textContent:'',
+ o={silpa:pv('bk_silpa'),awal:pv('bk_awal'),akhir:pv('bk_akhir'),bku:pv('bk_bku')};
+ if(!/PERBAIKAN/i.test(tx)||(!o.silpa&&!o.awal&&!o.akhir&&!o.bku)){el.innerHTML='';return}
+ /* pengayaan dari file yang diimpor — hanya bila angka formulir persis sama dengan data bulan itu dan NPSN cocok */
+ try{var k=ckPick();if(k&&$('bk_bulan')){var m=BKU_M.indexOf($('bk_bulan').value)+1,z=k.X.M.months.filter(function(q){return q.m===m})[0],
+  np=String(($('bk_npsn')||{}).value||''),mp=String((k.S.meta&&k.S.meta.npsn)||'');
+  if(z&&(!mp||!np||np===mp)&&z.bank===o.akhir&&z.bku===o.bku)o.groups=grpUpTo(k.X.R,k.X.B,BK.rows[0].iso.slice(0,4)+'-'+p2(m)+'-31')}}catch(e){}
+ el.innerHTML=diagBuild(o)}
+function mountDiag(){var sel=document.querySelector('#v-bku .bk-sel');if(!sel)return;
+ if(!$('bv_expl')){var d=document.createElement('div');d.id='bv_expl';sel.parentNode.insertBefore(d,sel.nextSibling)}
+ ['bk_silpa','bk_awal','bk_akhir','bk_bku'].forEach(function(id){var e=$(id);if(e&&!e.__vd){e.__vd=1;e.addEventListener('input',function(){setTimeout(formDiag,0)})}});
+ var b=$('bk_bulan');if(b&&!b.__vd){b.__vd=1;b.addEventListener('change',function(){setTimeout(formDiag,60)})}
+ if(typeof window.bkuHit==='function'&&!window.bkuHit.__vd){var h0=window.bkuHit;window.bkuHit=function(){var r=h0.apply(this,arguments);try{formDiag()}catch(e){}return r};window.bkuHit.__vd=1}
+ formDiag()}
+
 /* --- panel di menu Cek Pengerjaan BKU --- */
 function kind(u){u=String(u||'').toLowerCase();
  if(/pajak|pph|pjk/.test(u))return'pajak bunga';
@@ -483,6 +518,7 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
   :(ev.sel!=null?'Saldo rekening '+rp(ev.sBank)+' vs saldo BKU '+rp(ev.sBku)+' → selisih '+rp(ev.sel)+' sampai akhir '+BLN[ev.cut-1]+'. ':'')+((ev.notes&&ev.notes[0])||'Periksa rincian di bawah.');
  h+='<div style="background:'+vc[0]+';color:'+vc[1]+';border-radius:12px;padding:12px 14px;margin:10px 0;border:1px solid '+vc[1]+'33"><div style="font-size:18px;font-weight:800">'+vc[2]+' '+E(ev.status)+'</div><div style="font-size:13px;margin-top:4px;line-height:1.5">'+E(head)+'</div></div>';
  if(ev.expl&&ev.sel!=null&&Math.abs(ev.sel)>=1&&Math.abs(ev.expl.awal+ev.expl.bank-ev.expl.bku-ev.sel)<1){var e=ev.expl,pz=[];if(Math.abs(e.awal)>=1)pz.push('selisih saldo awal '+rp(e.awal));if(Math.abs(e.bank)>=1)pz.push('mutasi bank yang belum ada di BKU '+rp(e.bank));if(Math.abs(e.bku)>=1)pz.push('baris BKU yang belum ada di bank '+rp(-e.bku));h+='<div style="font-size:12.5px;margin:2px 0 8px"><b>Penjabaran selisih:</b> '+pz.map(E).join(' + ')+' = <b>'+rp(ev.sel)+'</b></div>'}
+ if(ev.status!=='BALANCE'&&ev.sBank!=null)h+=diagBuild({silpa:ev.awalB,awal:BK.chk.awal||0,akhir:ev.sBank,bku:ev.sBku,groups:ev.groups});
  /* uji keakuratan */
  var ck=[];
  ck.push([S.chk.ok,S.own?(S.chk.ok?'BKU terbaca akurat: '+S.chk.n+' baris, saldo berjalan nyambung'+(S.chk.foot?', total penerimaan, pengeluaran & saldo akhir sama dengan baris "Jumlah" pada PDF':''):'BKU belum terbaca akurat: '+(S.chk.notes||[]).join('; ')):(S.chk.ok?'Saldo berjalan BKU nyambung ('+S.rows.length+' baris)':'BKU: '+(S.chk.notes||[]).join('; '))]);
@@ -503,7 +539,7 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
    return'<tr><td>'+BLN[z.m-1]+'</td><td class="n">'+N(z.bku)+'</td><td class="n">'+N(z.bank)+'</td><td class="n"><b>'+N(z.sel)+'</b></td><td><span class="xp" style="background:'+col+'">'+lb+'</span></td><td><button class="btn" onclick="ckToForm('+z.m+')">Isi form ⬇</button></td></tr>'}).join('')+'</table></div>';
  h+='<div class="bv-tl" style="margin-top:12px"><button class="btn g" onclick="ckToForm()">📝 Isi ke Pendampingan BKU ⬇</button><button class="btn" onclick="bvRekon(1)">📗 Export Excel hasil cek</button><button class="btn y" onclick="bvAutoAll()">💾 Simpan semua bulan ke monitoring</button></div><div class="x-nt">Tombol hijau mengisi NPSN, nama lembaga, SiLPA, saldo awal &amp; akhir rekening, dan saldo BKU ke formulir <b>Pendampingan BKU</b> (bulan terakhir yang ada di BKU), menampilkan <b>Hasil Verifikasi Selisih</b>, lalu langsung turun ke formulir. Periksa, lalu tekan <b>SIMPAN DATA MONITORING</b>. NPSN tetap tersamar; tekan 👁 untuk melihatnya. Pencocokan transaksi bersifat dugaan; verifikasi akhir tetap oleh admin BOSP. Rumus SiLPA yang ada tidak diubah.</div></div></div>';
  el.innerHTML=h}
-function mountAuto(){var w=document.querySelector('#v-bku .bk-wrap');if(!w)return;var el=$('bv_auto');if(!el){el=document.createElement('div');el.id='bv_auto';el.style.cssText='padding:0 0 4px';w.parentNode.insertBefore(el,w)}render_auto()}
+function mountAuto(){var w=document.querySelector('#v-bku .bk-wrap');if(!w)return;var el=$('bv_auto');if(!el){el=document.createElement('div');el.id='bv_auto';el.style.cssText='padding:0 0 4px';w.parentNode.insertBefore(el,w)}render_auto();mountDiag()}
 
 function rkHtml(){var B0=raw(),rg=B0.length?B0.map(function(x){return x.iso}).sort():[],h='',tn=V.tunai||0;
  var st='<style>.rk-s{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.rk-c{flex:1 1 140px;border:1px solid #d6e0f5;border-radius:10px;padding:8px 10px;background:#f7faff}.rk-c b{display:block;font-size:14px;color:#0b3d91}.rk-c small{color:#5a6f99;font-size:11px}.rk-ok,.rk-bd{border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12.5px;line-height:1.5}.rk-ok{background:#e8f7ee;color:#15803d;border:1px solid #b7e4c7}.rk-bd{background:#fdeaea;color:#b91c1c;border:1px solid #f5b5b5}.rk-wn{background:#fff7e6;color:#92400e;border:1px solid #f5d9a6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12px;line-height:1.5}</style>';

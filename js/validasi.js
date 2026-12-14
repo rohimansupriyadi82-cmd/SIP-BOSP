@@ -274,6 +274,116 @@ var RK={parsePages:parsePages,parseGrid:parseGrid,resolve:resolve,recon:recon,mo
 var BK={rows:[],file:'',meta:{},chk:null,warn:[]},RKK='bosp_rekkor_v1';
 try{var sv0=jget(RKK,null);if(sv0&&sv0.rows&&sv0.rows.length)BK=sv0}catch(e){}
 function bkSave(){try{localStorage.setItem(RKK,JSON.stringify(BK))}catch(e){}}
+/* ---------- foto / gambar rekening koran (OCR) ---------- */
+/* normalisasi salah baca khas OCR pada angka: kurung terbaca { } [ ], pemisah desimal koma/titik tertukar, karakter sisa di ujung */
+function ocrTok(s){var m=String(s).match(/^([\(\{\[]?)(-?[\d.,]{4,})([\)\}\]\u00b0'`\u2019]*)$/);if(!m)return String(s);
+ var core=m[2];if(!/[.,]/.test(core)||!/^-?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?$/.test(core))return String(s);
+ var neg=!!m[1]||/[\)\}\]]/.test(m[3]),dec=null,ip=core;
+ if(/[.,]\d\d$/.test(core)&&(core.match(/[.,]/g)||[]).length&&!/^-?\d{1,3}[.,]\d{3}$/.test(core)){dec=core.slice(-2);ip=core.slice(0,-3)}
+ var sg=ip.charAt(0)==='-'?'-':'';ip=ip.replace(/[^\d]/g,'');if(!ip)return String(s);
+ ip=ip.replace(/\B(?=(\d{3})+(?!\d))/g,',');var o=sg+ip+(dec!=null?'.'+dec:'');return neg?'('+o+')':o}
+/* kata hasil OCR [{text,x0,y0,x1,y1}] -> format halaman seperti pdf.js, sehingga memakai pembaca rekening koran yang sama */
+function ocrPages(words,W,H){var sc=595/W,out=[];
+ words.forEach(function(w){var s=String(w.text||'').trim();if(!s)return;var parts=s.split('|').filter(Boolean);if(!parts.length)return;
+  var tw=w.x1-w.x0,tot=parts.join('').length||1,acc=0;
+  parts.forEach(function(p){var wd=tw*p.length/tot;out.push({s:ocrTok(p),x:(w.x0+acc)*sc,w:wd*sc,y:(H-w.y1)*sc});acc+=wd})});
+ return[out]}
+/* syarat ketat untuk gambar: saldo awal & saldo akhir benar-benar terbaca, semua baris nyambung apa adanya, tanpa koreksi otomatis */
+function ocrStrict(P,r){return!!(r&&r.rows.length&&P.saldoAwal!=null&&P.footer!=null&&r.chk.ok&&!r.chk.fix&&!r.rows.some(function(x){return x.w}))}
+RK.ocrPages=ocrPages;RK.ocrStrict=ocrStrict;RK.ocrTok=ocrTok;
+/* ---------- pembaca gambar: persiapan (skala + luruskan), OCR, editor koreksi ---------- */
+function ocrSkew(cv){var sw=Math.min(700,cv.width),sh=Math.round(cv.height*sw/cv.width),c=document.createElement('canvas');c.width=sw;c.height=sh;var x=c.getContext('2d');x.drawImage(cv,0,0,sw,sh);
+ var d=x.getImageData(0,0,sw,sh).data,n=sw*sh,g=new Uint8Array(n),hist=new Array(256).fill(0),i;
+ for(i=0;i<n;i++){var v=((d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000)|0;g[i]=v;hist[v]++}
+ var sum=0;for(i=0;i<256;i++)sum+=i*hist[i];var sB=0,wB=0,mx=-1,th=128;
+ for(i=0;i<256;i++){wB+=hist[i];if(!wB)continue;var wF=n-wB;if(!wF)break;sB+=i*hist[i];var mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>mx){mx=b;th=i}}
+ var px=[],py=[];for(var y=0;y<sh;y++)for(var xx=0;xx<sw;xx++)if(g[y*sw+xx]<th){px.push(xx);py.push(y)}
+ if(px.length<200||px.length>n*.5)return 0;
+ var best=-1,ba=0,m=px.length,off=sw+5,L=sh+sw*2+12;
+ for(var a=-5;a<=5.001;a+=.25){var t=a*Math.PI/180,cs=Math.cos(t),sn=Math.sin(t),bins=new Float64Array(L),k;
+  for(k=0;k<m;k++)bins[Math.round(py[k]*cs+px[k]*sn)+off]++;
+  var mean=m/L,v2=0;for(k=0;k<L;k++){var dd=bins[k]-mean;v2+=dd*dd}
+  if(v2>best){best=v2;ba=a}}
+ return ba}
+function ocrLoad(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){res({im:im,url:u})};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('gambar tidak bisa dibuka'))};im.src=u})}
+function ocrDeskew(c){var a=ocrSkew(c);if(Math.abs(a)<.4)return{canvas:c,angle:0};
+ var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var y=c2.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,c2.width,c2.height);y.imageSmoothingQuality='high';
+ y.translate(c2.width/2,c2.height/2);y.rotate(a*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);return{canvas:c2,angle:a}}
+async function ocrPrepare(file){var L=await ocrLoad(file),im=L.im,w=im.naturalWidth,h=im.naturalHeight,tw=w<1600?1632:(w>2400?2400:w),f=tw/w,c=document.createElement('canvas');
+ c.width=tw;c.height=Math.round(h*f);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+ var dk=ocrDeskew(c);return{canvas:dk.canvas,url:L.url,angle:dk.angle}}
+function ocrWords(d){var w=[];d=d||{};
+ if(d.words&&d.words.length)d.words.forEach(function(k){if(k.bbox)w.push({text:k.text,x0:k.bbox.x0,y0:k.bbox.y0,x1:k.bbox.x1,y1:k.bbox.y1})});
+ else if(d.blocks)d.blocks.forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(k){if(k.bbox)w.push({text:k.text,x0:k.bbox.x0,y0:k.bbox.y0,x1:k.bbox.x1,y1:k.bbox.y1})})})})});
+ else if(d.tsv)String(d.tsv).split('\n').forEach(function(l){var c=l.split('\t');if(c[0]==='5'&&c.length>=12&&String(c[11]).trim())w.push({text:c[11],x0:+c[6],y0:+c[7],x1:+c[6]+ +c[8],y1:+c[7]+ +c[9]})});
+ return w}
+function ocrLoadLib(){return new Promise(function(res,rej){if(window.Tesseract)return res();var srcs=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'],i=0;
+ (function nx(){if(i>=srcs.length)return rej(new Error('mesin OCR tidak bisa dimuat — periksa koneksi internet'));var s=document.createElement('script');s.src=srcs[i++];s.onload=function(){window.Tesseract?res():nx()};s.onerror=nx;document.head.appendChild(s)})()})}
+/* jalankan OCR pada satu atau beberapa kanvas (halaman) lalu baca dengan pembaca rekening koran yang sama */
+async function ocrRun(cvs,urls,name){var el=$('ck_busy'),worker=null,pages=[],txt='';
+ try{worker=await Tesseract.createWorker('eng',1,{logger:function(m){if(m&&m.status==='recognizing text'){var e=$('ck_busy');if(e)e.textContent='Membaca gambar '+Math.round((m.progress||0)*100)+'% …'}}});
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  for(var i=0;i<cvs.length;i++){if(el&&cvs.length>1)el.textContent='Membaca halaman '+(i+1)+' dari '+cvs.length+' …';
+   var out=await worker.recognize(cvs[i],{},{blocks:true,tsv:true}),words=ocrWords(out.data);txt+=' '+cp(words.map(function(w){return w.text}).join(' '));
+   pages.push(ocrPages(words,cvs[i].width,cvs[i].height)[0])}}
+ finally{try{if(worker)await worker.terminate()}catch(e){}}
+ var Pp=parsePages(pages),r=resolve(Pp.raw,Pp.saldoAwal,Pp.footer);r.meta=Pp.meta;
+ return{r:r,P:Pp,strict:ocrStrict(Pp,r),isBku:txt.indexOf('BUKUKASUMUM')>-1,urls:urls,file:name}}
+async function fromImage(file){var el=$('ck_busy');if(el)el.textContent='Memuat mesin OCR (pertama kali perlu internet, ±10 MB) …';await ocrLoadLib();
+ if(el)el.textContent='Menyiapkan gambar …';var P=await ocrPrepare(file);return ocrRun([P.canvas],[P.url],file.name)}
+/* PDF hasil scan / foto (tanpa teks): setiap halaman dirender menjadi gambar lalu dibaca dengan OCR */
+async function fromScanPdf(buf,name){var el=$('ck_busy');if(el)el.textContent='Memuat mesin OCR (pertama kali perlu internet, ±10 MB) …';await ocrLoadLib();
+ if(!window.pdfjsLib)throw new Error('pdf.js belum termuat (periksa koneksi internet)');
+ var pdf=await pdfjsLib.getDocument({data:buf}).promise,n=Math.min(pdf.numPages,8),cvs=[],urls=[];
+ for(var i=1;i<=n;i++){if(el)el.textContent='Menyiapkan halaman '+i+' dari '+n+' …';var pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1632/v0.width}),c=document.createElement('canvas');
+  c.width=Math.round(vp.width);c.height=Math.round(vp.height);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp,canvas:c}).promise;
+  var dk=ocrDeskew(c);cvs.push(dk.canvas);urls.push(dk.canvas.toDataURL('image/jpeg',.85))}
+ var o=await ocrRun(cvs,urls,name);if(pdf.numPages>n)o.note='Hanya '+n+' halaman pertama yang dibaca';return o}
+window.bvOcr={prep:ocrPrepare,skew:ocrSkew};
+
+/* editor koreksi: gambar di kiri, tabel hasil bacaan di kanan; hanya bisa diterapkan bila saldo berjalan nyambung penuh */
+var OE=null;
+function oeNum(v){return parseInt(String(v||'').replace(/[^\d]/g,''),10)||0}
+function oeF(n){return n?N(n):''}
+function oeCalc(){var prev=OE.awal,all=true,sdb=0,skr=0;
+ OE.rows.forEach(function(r){var exp=prev+r.kr-r.db;r.exp=exp;r.ok=Math.abs(exp-r.sd)<1&&!!r.iso;if(!r.ok)all=false;prev=r.sd;sdb+=r.db;skr+=r.kr});
+ var hit=OE.awal+skr-sdb,last=OE.rows.length?OE.rows[OE.rows.length-1].sd:OE.awal;
+ OE.sum={hit:hit,all:all,ok:all&&OE.rows.length>0&&Math.abs(hit-OE.akhir)<1&&Math.abs(last-OE.akhir)<1&&OE.akhir>0,skr:skr,sdb:sdb,last:last}}
+function oeRefresh(){oeCalc();OE.rows.forEach(function(r,i){var e=$('oe_s'+i);if(e)e.innerHTML=r.ok?'<span style="color:#15803d">✔</span>':'<span style="color:#b91c1c">✖</span> <small>seharusnya <b>'+N(r.exp)+'</b></small> <button type="button" class="btn" style="padding:1px 8px;font-size:11px" onclick="oeFix('+i+')">pakai</button>'});
+ var s=OE.sum,e=$('oe_sum');if(e)e.innerHTML='Saldo awal '+rp(OE.awal)+' + masuk '+rp(s.skr)+' − keluar '+rp(s.sdb)+' = <b>'+rp(s.hit)+'</b> &nbsp;|&nbsp; Saldo akhir tercetak <b>'+rp(OE.akhir)+'</b> &nbsp;'+(s.ok?'<span style="color:#15803d;font-weight:800">✔ SEMUA NYAMBUNG</span>':'<span style="color:#b91c1c;font-weight:800">✖ belum nyambung'+(s.all&&OE.rows.length?' (selisih '+rp(s.hit-OE.akhir)+')':'')+'</span>');
+ var b=$('oe_apply');if(b){b.disabled=!s.ok;b.style.opacity=s.ok?'1':'.45'}}
+window.oeSet=function(i,k,v){var r=OE.rows[i];if(!r)return;if(k==='iso')r.iso=v;else if(k==='u')r.u=v;else r[k]=oeNum(v);OE.edited=true;oeRefresh()};
+window.oeTop=function(k,v){OE[k]=oeNum(v);OE.edited=true;oeRefresh()};
+window.oeFix=function(i){var r=OE.rows[i];if(r){r.sd=r.exp;OE.edited=true;var e=$('oe_sd'+i);if(e)e.value=oeF(r.sd);oeRefresh()}};
+window.oeFmt=function(el){var n=oeNum(el.value);el.value=oeF(n)};
+window.oeDel=function(i){OE.rows.splice(i,1);oeDraw()};
+window.oeAdd=function(){var l=OE.rows[OE.rows.length-1];OE.rows.push({iso:l?l.iso:'',u:'',db:0,kr:0,sd:l?l.sd:OE.awal});OE.edited=true;oeDraw()};
+window.oeZoom=function(v){Array.prototype.forEach.call(document.querySelectorAll('#ck_ocr_dlg .oe-img'),function(im){im.style.width=v+'%'})};
+function oeDraw(){oeCalc();var inp='border:1px solid #c9dcfb;border-radius:6px;padding:3px 5px;font-size:12px;width:100%;box-sizing:border-box;text-align:right';
+ var rows=OE.rows.map(function(r,i){return'<tr><td>'+(i+1)+'</td><td><input type="date" value="'+E(r.iso)+'" style="'+inp.replace('text-align:right','text-align:left')+'" onchange="oeSet('+i+',\'iso\',this.value)"></td>'
+  +'<td><input value="'+E(r.u||'')+'" style="'+inp.replace('text-align:right','text-align:left')+'" oninput="oeSet('+i+',\'u\',this.value)"></td>'
+  +'<td><input inputmode="numeric" value="'+oeF(r.db)+'" style="'+inp+'" oninput="oeSet('+i+',\'db\',this.value)" onblur="oeFmt(this)"></td>'
+  +'<td><input inputmode="numeric" value="'+oeF(r.kr)+'" style="'+inp+'" oninput="oeSet('+i+',\'kr\',this.value)" onblur="oeFmt(this)"></td>'
+  +'<td><input id="oe_sd'+i+'" inputmode="numeric" value="'+oeF(r.sd)+'" style="'+inp+'" oninput="oeSet('+i+',\'sd\',this.value)" onblur="oeFmt(this)"></td>'
+  +'<td id="oe_s'+i+'" style="font-size:12px;white-space:nowrap"></td><td><button type="button" class="btn" style="background:#dc2626;padding:1px 8px" onclick="oeDel('+i+')">🗑</button></td></tr>'}).join('');
+ $('oe_tbl').innerHTML='<table class="xt" style="min-width:640px"><tr><th>#</th><th>Tanggal</th><th>Keterangan</th><th>Debet (keluar)</th><th>Kredit (masuk)</th><th>Saldo akhir baris</th><th>Cek</th><th></th></tr>'+rows+'</table>';oeRefresh()}
+window.ckOcrEdit=function(o){var r=o.r,P=o.P;
+ OE={file:o.file,meta:r.meta||{},edited:false,awal:P.saldoAwal!=null?P.saldoAwal:(r.chk.awal||0),akhir:P.footer!=null?P.footer:(r.chk.lastSd||0),
+  rows:r.rows.map(function(x){return{iso:x.iso||'',u:String(x.u||'').replace(/\s+/g,' ').trim().slice(0,60),db:x.db||0,kr:x.kr||0,sd:x.sd||0}})};
+ if(!OE.rows.length)OE.rows.push({iso:'',u:'',db:0,kr:0,sd:OE.awal});
+ var d=$('ck_ocr_dlg');if(!d){d=document.createElement('div');d.className='dlg';d.id='ck_ocr_dlg';document.body.appendChild(d)}
+ d.innerHTML='<div class="dbox" style="max-width:1280px;width:97vw;max-height:94vh;overflow:auto;text-align:left"><h3 style="margin:0 0 4px;color:#0b3d91">🖼️ Periksa hasil baca gambar rekening koran</h3>'
+  +'<div class="rk-wn" style="margin:6px 0">Gambar belum terbaca <b>sepenuhnya akurat</b> oleh mesin OCR, sehingga <b>belum dipakai</b>. Bandingkan tabel dengan gambar, perbaiki angka yang salah atau tambah baris yang terlewat. Tombol <b>Terapkan</b> baru aktif bila <b>saldo berjalan nyambung penuh</b> dari saldo awal sampai saldo akhir. Kolom <b>Cek</b> menunjukkan saldo yang seharusnya; angka tetap harus sama dengan gambar asli.</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:12px"><div style="flex:1 1 300px;min-width:260px"><div style="font-size:12px;margin-bottom:4px">🔍 Perbesar: <input type="range" min="60" max="260" value="150" oninput="oeZoom(this.value)"></div><div style="border:1px solid #c9dcfb;border-radius:10px;overflow:auto;max-height:64vh;background:#f7faff">'+(o.urls||[]).map(function(u){return'<img class="oe-img" src="'+u+'" style="width:150%;display:block;margin-bottom:6px">'}).join('')+'</div></div>'
+  +'<div style="flex:2 1 520px;min-width:300px"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:12px"><label>Saldo awal <input inputmode="numeric" value="'+oeF(OE.awal)+'" style="border:1px solid #c9dcfb;border-radius:6px;padding:3px 6px;width:130px;text-align:right" oninput="oeTop(\'awal\',this.value)" onblur="oeFmt(this)"></label><label>Saldo akhir (tercetak) <input inputmode="numeric" value="'+oeF(OE.akhir)+'" style="border:1px solid #c9dcfb;border-radius:6px;padding:3px 6px;width:130px;text-align:right" oninput="oeTop(\'akhir\',this.value)" onblur="oeFmt(this)"></label></div>'
+  +'<div id="oe_tbl" style="overflow:auto;max-height:50vh;border:1px solid #e3ecfc;border-radius:10px"></div><div id="oe_sum" style="font-size:12.5px;margin:8px 0;line-height:1.6"></div>'
+  +'<div class="bv-tl"><button type="button" class="btn" onclick="oeAdd()">＋ Tambah baris</button><button type="button" id="oe_apply" class="btn g" onclick="oeApply()">✔ Terapkan sebagai rekening koran</button><button type="button" class="btn" style="background:#64748b" onclick="oeClose()">Batal</button></div></div></div></div>';
+ d.style.display='flex';oeDraw()};
+window.oeClose=function(){var d=$('ck_ocr_dlg');if(d)d.style.display='none';OE=null};
+window.oeApply=function(){if(!OE)return;oeCalc();if(!OE.sum.ok)return toast_('Saldo belum nyambung penuh — periksa baris bertanda ✖');
+ var rows=OE.rows.filter(function(r){return r.db||r.kr}).map(function(r){return{iso:r.iso,u:r.u,db:r.db,kr:r.kr,sd:r.sd,w:''}}),f=finish(rows,OE.awal,OE.akhir,['Dibaca dari gambar (OCR) dan diperiksa manual']);
+ if(!f.chk.ok)return toast_('Pengujian saldo gagal — periksa kembali angka');
+ BK={rows:f.rows,file:OE.file+' (foto)',meta:OE.meta||{},chk:f.chk,warn:f.warn,ocr:1,edited:OE.edited};bkSave();oeClose();render();render_auto();ckAutoFill();toast_('Rekening koran dari gambar diterapkan ('+f.rows.length+' mutasi)')};
 async function pdfPages(buf){if(!window.pdfjsLib)throw new Error('pdf.js belum termuat (periksa koneksi internet)');
  if(pdfjsLib.GlobalWorkerOptions&&!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  var pdf=await pdfjsLib.getDocument({data:buf}).promise,pages=[];
@@ -426,18 +536,24 @@ function bkuSource(){if(CK.bku&&CK.bku.rows.length)return{rows:CK.bku.rows,chk:C
 function kindOf(pages){var c=cp(pages.map(function(p){return p.map(function(i){return i.s}).join(' ')}).join(' '));
  if(c.indexOf('BUKUKASUMUM')>-1)return'bku';if(c.indexOf('MUTASIREKENING')>-1||(c.indexOf('MUTASIDEBET')>-1&&c.indexOf('SALDOAKHIR')>-1))return'bank';
  if(c.indexOf('SUMBERDANA')>-1&&c.indexOf('NPSN')>-1)return'bku';return''}
-window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||[]);if(!fs.length)return;window.__ckbusy=1;var bad=[],gb=0,gk=0,el=$('ck_busy');
+window.ckFiles=async function(inp){var fs=Array.prototype.slice.call(inp.files||[]);if(!fs.length)return;window.__ckbusy=1;var bad=[],gb=0,gk=0,ed=null,el=$('ck_busy');
  for(var i=0;i<fs.length;i++){var f=fs[i];if(el)el.textContent='Membaca '+(i+1)+'/'+fs.length+': '+f.name+' …';
   try{var buf=await f.arrayBuffer();
-   if(/\.pdf$/i.test(f.name)){var pg=await pdfPages(buf);
-    if(!pg.some(function(p){return p.length}))throw new Error('PDF tidak berisi teks (mungkin hasil scan/foto) — gunakan PDF asli dari aplikasi BKU / dari bank');
+   if(/\.pdf$/i.test(f.name)){var pg=await pdfPages(buf.slice(0));
+    if(!pg.some(function(p){return p.length})){var so=await fromScanPdf(buf,f.name);if(so.isBku)throw new Error('BKU harus berupa PDF asli (bukan hasil scan). Pilih PDF hasil scan ini hanya untuk rekening koran.');
+     if(so.strict){BK={rows:so.r.rows,file:f.name+' (scan)',meta:so.r.meta||{},chk:so.r.chk,warn:so.r.warn||[],ocr:1};bkSave();gk=1}else{ed=so}
+     if(so.note)bad.push(f.name+' — '+so.note);continue}
     var k=kindOf(pg);
     if(k==='bku'){var b=parseBku(pg);if(!b.rows.length)throw new Error('tidak ada baris transaksi BKU terbaca');CK.bku={meta:b.meta,rows:b.rows,chk:b.chk,file:f.name};ckSave();gb=1}
     else if(k==='bank'){var P=parsePages(pg),r=resolve(P.raw,P.saldoAwal,P.footer);r.meta=P.meta;if(!r.rows.length)throw new Error('tidak ada mutasi rekening terbaca');BK={rows:r.rows,file:f.name,meta:r.meta||{},chk:r.chk,warn:r.warn||[]};bkSave();gk=1}
     else throw new Error('bukan BKU tahunan atau rekening koran')}
+   else if(/^image\//.test(f.type||'')||/\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name)){var io=await fromImage(f);
+    if(io.isBku)throw new Error('BKU harus berupa PDF, bukan gambar. Pilih gambar ini hanya untuk rekening koran.');
+    if(io.strict){BK={rows:io.r.rows,file:f.name+' (foto)',meta:io.r.meta||{},chk:io.r.chk,warn:io.r.warn||[],ocr:1};bkSave();gk=1}
+    else{ed=io}}
    else{var r2=fromSheet(XLSX.read(buf,{type:'array'}));BK={rows:r2.rows,file:f.name,meta:r2.meta||{},chk:r2.chk,warn:r2.warn||[]};bkSave();gk=1}}
   catch(e){bad.push(f.name+' — '+(e.message||e))}}
- inp.value='';window.__ckbusy=0;render();render_auto();
+ inp.value='';window.__ckbusy=0;render();render_auto();if(ed)ckOcrEdit(ed);
  if(gb||gk)ckAutoFill();
  var ban=$('ck_bad');if(ban)ban.innerHTML=bad.length?'<div class="rk-wn">⚠ File tidak bisa dibaca:<br>'+bad.map(E).join('<br>')+'</div>':'';
  toast_(fs.length-bad.length+' file terbaca'+(bad.length?', '+bad.length+' gagal':''))};
@@ -508,9 +624,10 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">'+stp(1,'Impor BKU',!!S)+stp(2,'Impor Rekening Koran',hasB)+stp(3,'Lihat hasil &amp; isi formulir',!!S&&hasB)+'</div>'
  +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 6px">'
  +zone(!!S,'📘','Impor BKU (PDF)',S?E(S.label)+' — '+S.rows.length+' baris':'BKU tahunan dari aplikasi BOSP','.pdf')
- +zone(hasB,'🏦','Impor Rekening Koran (PDF / Excel)',hasB?E(BK.file)+' — '+BK.rows.length+' mutasi':'Mutasi rekening BJB','.pdf,.xlsx,.xls,.csv')+'</div>'
+ +zone(hasB,'🏦','Impor Rekening Koran (PDF / Excel / Foto)',hasB?E(BK.file)+' — '+BK.rows.length+' mutasi':'Mutasi rekening BJB — PDF, Excel, atau gambar (PNG/JPG)','.pdf,.xlsx,.xls,.csv,image/*')+'</div>'
  +'<div><span id="ck_busy" style="font-size:12px;color:#0b3d91"></span></div><div id="ck_bad"></div>'
- +'<div class="x-nt">Jenis file dikenali otomatis (tidak masalah bila tertukar kotak). Aplikasi <b>memverifikasi keakuratan bacaan</b> kedua file, lalu menampilkan apakah BKU sudah balance, penyebab selisih, dan langkah perbaikannya.</div>';
+ +'<div class="x-nt">Jenis file dikenali otomatis (tidak masalah bila tertukar kotak). Aplikasi <b>memverifikasi keakuratan bacaan</b> kedua file, lalu menampilkan apakah BKU sudah balance, penyebab selisih, dan langkah perbaikannya.</div>'
+ +'<details style="margin:6px 0;font-size:12.5px"><summary style="cursor:pointer;font-weight:700;color:#0b3d91">📷 Rekening koran hanya berupa foto? Baca tips ini</summary><div style="padding:6px 4px;line-height:1.6;color:#243b6b">Kotak rekening koran menerima <b>gambar (PNG/JPG)</b> dan <b>PDF hasil scan</b>; teksnya dibaca otomatis (OCR) di perangkat Anda. Hasil hanya diterima bila <b>saldo berjalan nyambung penuh</b>; bila tidak, Anda diminta memeriksa dan mengoreksi lewat tabel di samping gambar. Agar terbaca baik: cahaya merata, kamera lurus dari atas, <b>seluruh tabel masuk bingkai</b>, tidak buram — atau pakai aplikasi pemindai (mis. Google Drive › Pindai). <b>BKU harus tetap PDF asli.</b></div></details>';
  h+='<div class="rk-s" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><div class="rk-c"><small>BKU</small><b style="font-size:12.5px">'+(S?E(S.label)+' — '+S.rows.length+' baris':'belum ada')+'</b>'+(S&&S.own?'<button class="btn" style="margin-top:4px" onclick="ckDelBku()">Hapus</button>':'')+'</div><div class="rk-c"><small>Rekening koran</small><b style="font-size:12.5px">'+(hasB?E(BK.file)+' — '+BK.rows.length+' mutasi':'belum ada')+'</b>'+(hasB?'<button class="btn" style="margin-top:4px" onclick="bvClr()">Hapus</button>':'')+'</div></div>';
  if(!S||!hasB){h+='<div class="x-nt">'+(!S&&!hasB?'Belum ada file. Pilih file BKU dan rekening koran di atas.':!S?'Tinggal BKU: pilih file BKU tahunan (PDF) di atas, atau impor di menu <b>Persiapan SP3B</b>.':'Tinggal rekening koran: pilih file rekening koran BJB (PDF / Excel) di atas.')+'</div></div></div>';el.innerHTML=h;return}
  var bkuObj={rows:S.rows,chk:S.chk},bankObj={rows:BK.rows,chk:BK.chk},ev=evalSchool(bkuObj,bankObj),X=MR(1),M=X&&X.M,vc=VC[ev.status]||['#eef2fb','#0b3d91','●'];
@@ -525,6 +642,7 @@ function render_auto(){var el=$('bv_auto');if(!el)return;
  var ck=[];
  ck.push([S.chk.ok,S.own?(S.chk.ok?'BKU terbaca akurat: '+S.chk.n+' baris, saldo berjalan nyambung'+(S.chk.foot?', total penerimaan, pengeluaran & saldo akhir sama dengan baris "Jumlah" pada PDF':''):'BKU belum terbaca akurat: '+(S.chk.notes||[]).join('; ')):(S.chk.ok?'Saldo berjalan BKU nyambung ('+S.rows.length+' baris)':'BKU: '+(S.chk.notes||[]).join('; '))]);
  var bc=BK.chk||{};ck.push([!!bc.ok,bc.ok?'Rekening koran terbaca akurat: '+BK.rows.length+' mutasi, saldo awal '+rp(bc.awal||0)+' + mutasi = saldo akhir '+rp(bc.tercetak||0):'Rekening koran belum terbaca akurat'+(bc.diff!=null?' (selisih hitungan '+rp(bc.diff)+')':'')]);
+ if(BK.ocr)ck.push([false,'Rekening koran berasal dari gambar (OCR)'+(BK.edited?' dan dikoreksi manual':'')+': setiap baris lolos uji saldo berjalan, namun tetap cocokkan angka penting dengan gambar aslinya.']);
  var by=BK.rows[0].iso.slice(0,4),ky=S.rows[0].iso.slice(0,4);ck.push([by===ky,'Tahun BKU '+ky+(by===ky?' sama dengan':' BERBEDA dari')+' tahun rekening koran '+by]);
  var bt=cp(BK.file+' '+((BK.meta&&BK.meta.nama)||'')+' '+BK.rows.slice(0,80).map(function(r){return r.u}).join(' ')),nm=S.meta&&S.meta.nama;
  if(nm)ck.push([mscore(nm,bt)>=.6,mscore(nm,bt)>=.6?'Nama lembaga "'+nm+'" ditemukan di rekening koran':'Nama lembaga "'+nm+'" tidak ditemukan di rekening koran — pastikan kedua file milik lembaga yang sama']);

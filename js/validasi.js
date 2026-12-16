@@ -319,16 +319,64 @@ function ocrWords(d){var w=[];d=d||{};
  return w}
 function ocrLoadLib(){return new Promise(function(res,rej){if(window.Tesseract)return res();var srcs=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'],i=0;
  (function nx(){if(i>=srcs.length)return rej(new Error('mesin OCR tidak bisa dimuat — periksa koneksi internet'));var s=document.createElement('script');s.src=srcs[i++];s.onload=function(){window.Tesseract?res():nx()};s.onerror=nx;document.head.appendChild(s)})()})}
+/* ---------- khusus FOTO: bersihkan bayangan, lalu susun baris dari posisi angka dan uji rangkaian saldo ---------- */
+function ocrClean(cv){var w=cv.width,h=cv.height,c=document.createElement('canvas'),s=document.createElement('canvas');c.width=w;c.height=h;s.width=Math.max(1,w>>5);s.height=Math.max(1,h>>5);
+ var x=c.getContext('2d'),y=s.getContext('2d');y.drawImage(cv,0,0,s.width,s.height);x.imageSmoothingQuality='high';x.drawImage(s,0,0,w,h);var bg=x.getImageData(0,0,w,h).data;
+ x.drawImage(cv,0,0);var im=x.getImageData(0,0,w,h),d=im.data;
+ for(var i=0;i<d.length;i+=4){var g=d[i]*.299+d[i+1]*.587+d[i+2]*.114,b=bg[i]*.299+bg[i+1]*.587+bg[i+2]*.114,v=Math.min(255,g*235/Math.max(1,b));d[i]=d[i+1]=d[i+2]=v}
+ x.putImageData(im,0,0);return c}
+var OCR_MON={jan:1,feb:2,mar:3,apr:4,may:5,mei:5,jun:6,jul:7,aug:8,agu:8,ags:8,sep:9,oct:10,okt:10,nov:11,dec:12,des:12};
+/* passes = [daftar kata, ...]; semua dari kanvas berukuran sama */
+function ocrBuild(passes){var T=[];
+ passes.forEach(function(ws,p){ws.forEach(function(w){String(w.text||'').split('|').forEach(function(q){var m=ocrTok(q.trim()).match(/^(\()?(\d{1,3}(?:,\d{3})*)\.\d\d\)?$/);
+  if(m)T.push({v:+m[2].replace(/,/g,''),x:w.x1,y:(w.y0+w.y1)/2,h:w.y1-w.y0,p:p})})})});
+ if(T.length<4)return null;
+ var hs=T.map(function(t){return t.h}).sort(function(a,b){return a-b}),mh=hs[hs.length>>1]||10;
+ var cl=[];T.slice().sort(function(a,b){return a.x-b.x}).forEach(function(t){var c=cl[cl.length-1];if(c&&t.x-c[c.length-1].x<mh*3)c.push(t);else cl.push([t])});
+ var col=cl.filter(function(c){return c.length>=3}).pop();if(!col)return null;var left=col[0].x-mh;
+ var G=[];T.slice().sort(function(a,b){return a.y-b.y}).forEach(function(t){var g=G[G.length-1];if(!g||t.y-g.y>mh*.9)G.push(g={y:t.y,n:0,S:{},M:{}});g.y=(g.y*g.n+t.y)/(g.n+1);g.n++;
+  var o=t.x>=left?g.S:g.M;(o[t.v]||(o[t.v]={})) [t.p]=1});
+ function list(o){return Object.keys(o).map(function(k){return{v:+k,n:Object.keys(o[k]).length}}).sort(function(a,b){return b.n-a.n})}
+ var R=G.map(function(g){return{y:g.y,S:list(g.S),M:list(g.M)}}),awal=null,akhir=null;
+ function has(a,v){return a.some(function(c){return c.v===v})}
+ if(R.length>1){var f=R[0],m0=f.M.filter(function(m){return has(f.S,m.v)})[0];if(m0){awal=m0.v;R.shift()}}
+ if(R.length>1){var l=R[R.length-1];if(!l.M.length&&l.S.length){akhir=l.S[0].v;R.pop()}}
+ /* pilih satu bacaan per sel: utamakan yang membuat saldo nyambung, lalu yang paling sering terbaca */
+ var prev=[{v:awal,sc:0,path:[]}];
+ R.forEach(function(r){var next=(r.S.length?r.S:[{v:0,n:0}]).map(function(s){var best=null;
+  prev.forEach(function(p){var link=null,sg=0;r.M.forEach(function(m){[1,-1].forEach(function(k){if(!link&&p.v!==null&&s.v&&p.v+k*m.v===s.v){link=m;sg=k}})});
+   var mm=link||r.M[0],sc=p.sc+s.n+(link?100+link.n:0);
+   if(!best||sc>best.sc){var kr=link?sg>0:!!(mm&&p.v!==null&&s.v>p.v);
+    best={v:s.v||null,sc:sc,path:p.path.concat([{y:r.y,sd:s.v,db:mm&&!kr?mm.v:0,kr:mm&&kr?mm.v:0,ok:!!link}])}}});
+  return best});prev=next});
+ var fin=prev.sort(function(a,b){return((b.v===akhir)-(a.v===akhir))||(b.sc-a.sc)})[0],rows=fin.path;
+ if(!rows.length)return null;
+ var W=passes[0].slice().sort(function(a,b){return(a.y0+a.y1)-(b.y0+b.y1)||a.x0-b.x0});
+ rows.forEach(function(r){var band=W.filter(function(w){return Math.abs((w.y0+w.y1)/2-r.y)<mh*1.5&&w.x1<left}).sort(function(a,b){return a.x0-b.x0}),t=band.map(function(w){return w.text}).join(' '),
+   d=t.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(20\d\d)/),mo=d&&OCR_MON[d[2].toLowerCase()];
+  r.iso=mo?d[3]+'-'+p2(mo)+'-'+p2(+d[1]):'';r.u=t.replace(/\(?[\d.,]{6,}\)?/g,'').replace(/\s+/g,' ').trim().slice(0,60)});
+ return{rows:rows,awal:awal,akhir:akhir,links:rows.filter(function(r){return r.ok}).length}}
+RK.ocrBuild=ocrBuild;
 /* jalankan OCR pada satu atau beberapa kanvas (halaman) lalu baca dengan pembaca rekening koran yang sama */
-async function ocrRun(cvs,urls,name){var el=$('ck_busy'),worker=null,pages=[],txt='';
+async function ocrRun(cvs,urls,name){var el=$('ck_busy'),worker=null,pages=[],txt='',first=null;
  try{worker=await Tesseract.createWorker('eng',1,{logger:function(m){if(m&&m.status==='recognizing text'){var e=$('ck_busy');if(e)e.textContent='Membaca gambar '+Math.round((m.progress||0)*100)+'% …'}}});
   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
   for(var i=0;i<cvs.length;i++){if(el&&cvs.length>1)el.textContent='Membaca halaman '+(i+1)+' dari '+cvs.length+' …';
    var out=await worker.recognize(cvs[i],{},{blocks:true,tsv:true}),words=ocrWords(out.data);txt+=' '+cp(words.map(function(w){return w.text}).join(' '));
-   pages.push(ocrPages(words,cvs[i].width,cvs[i].height)[0])}}
+   pages.push(ocrPages(words,cvs[i].width,cvs[i].height)[0]);if(!i)first=words}
+  var Pp=null,r=null,fail=null,b=null;try{Pp=parsePages(pages);r=resolve(Pp.raw,Pp.saldoAwal,Pp.footer)}catch(e){fail=e}
+  /* bila belum pasti (hanya 1 halaman): baca ulang dua kali lagi dengan gambar bersih */
+  if(cvs.length===1&&!(r&&ocrStrict(Pp,r))){var clean=ocrClean(cvs[0]),all=[first],modes=['6','11'];
+   for(var k=0;k<modes.length;k++){if(el)el.textContent='Membaca ulang agar lebih teliti ('+(k+1)+'/2) …';
+    await worker.setParameters({tessedit_pageseg_mode:modes[k]});all.push(ocrWords((await worker.recognize(clean,{},{blocks:true,tsv:true})).data))}
+   b=ocrBuild(all)}}
  finally{try{if(worker)await worker.terminate()}catch(e){}}
- var Pp=parsePages(pages),r=resolve(Pp.raw,Pp.saldoAwal,Pp.footer);r.meta=Pp.meta;
- return{r:r,P:Pp,strict:ocrStrict(Pp,r),isBku:txt.indexOf('BUKUKASUMUM')>-1,urls:urls,file:name}}
+ var strict=!!r&&ocrStrict(Pp,r);
+ /* hasil penyusun foto selalu lewat jendela periksa, tidak pernah diterapkan otomatis */
+ if(!strict&&b&&(!r||b.rows.length>=r.rows.length)){Pp={saldoAwal:b.awal,footer:b.akhir,meta:Pp?Pp.meta:{}};r={rows:b.rows,chk:{awal:0,lastSd:b.rows[b.rows.length-1].sd}}}
+ else if(fail)throw fail;
+ r.meta=Pp.meta;
+ return{r:r,P:Pp,strict:strict,isBku:txt.indexOf('BUKUKASUMUM')>-1,urls:urls,file:name}}
 async function fromImage(file){var el=$('ck_busy');if(el)el.textContent='Memuat mesin OCR (pertama kali perlu internet, ±10 MB) …';await ocrLoadLib();
  if(el)el.textContent='Menyiapkan gambar …';var P=await ocrPrepare(file);return ocrRun([P.canvas],[P.url],file.name)}
 /* PDF hasil scan / foto (tanpa teks): setiap halaman dirender menjadi gambar lalu dibaca dengan OCR */
